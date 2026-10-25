@@ -5,7 +5,8 @@ Usage:
     python scripts/ingest.py --start 2015-01-01   # first-run backfill start date
     python scripts/ingest.py --checks-only        # just run the DQ checks
 
-Exit code is 1 if ingestion fails or any data-quality check fails.
+Exit code is 1 if ingestion fails or any error-level data-quality check fails
+(coverage gaps are warnings).
 """
 
 from __future__ import annotations
@@ -34,16 +35,17 @@ def main() -> int:
     args = p.parse_args()
 
     con = store.connect(args.db)
+    tickers = sorted(set(NIFTY_50.values())) + [BENCHMARK_INDEX]
     if not args.checks_only:
-        tickers = sorted(set(NIFTY_50.values())) + [BENCHMARK_INDEX]
         summary = ingest(con, tickers, default_start=args.start, end=args.end)
         print(json.dumps({"ingest": summary}))
 
-    results = quality.run_checks(con, max_business_days=args.max_stale_bdays)
+    results = quality.run_checks(con, max_business_days=args.max_stale_bdays, expected_tickers=tickers)
     for r in results:
-        print(f"[{'PASS' if r.passed else 'FAIL'}] {r.name}: {r.detail}")
+        status = "PASS" if r.passed else ("WARN" if r.severity == "warn" else "FAIL")
+        print(f"[{status}] {r.name}: {r.detail}")
     con.close()
-    return 0 if all(r.passed for r in results) else 1
+    return 1 if quality.failed(results) else 0
 
 
 if __name__ == "__main__":

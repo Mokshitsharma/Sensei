@@ -32,6 +32,7 @@ class CheckResult:
     name: str
     passed: bool
     detail: str
+    severity: str = "error"  # "error" fails the run; "warn" is reported only
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -105,12 +106,31 @@ def check_freshness(
     )
 
 
+def check_coverage(con: duckdb.DuckDBPyConnection, expected: list[str]) -> CheckResult:
+    """Warn (not fail) when an expected ticker has no rows at all, e.g. a
+    symbol that was renamed or delisted on Yahoo."""
+    have = {t for (t,) in con.execute("SELECT DISTINCT ticker FROM prices_daily").fetchall()}
+    missing = sorted(set(expected) - have)
+    return CheckResult(
+        "coverage",
+        not missing,
+        f"no data for: {', '.join(missing)}" if missing else f"all {len(expected)} expected tickers present",
+        severity="warn",
+    )
+
+
+def failed(results: list[CheckResult]) -> list[CheckResult]:
+    return [r for r in results if not r.passed and r.severity == "error"]
+
+
 def run_checks(
     con: duckdb.DuckDBPyConnection,
     as_of: Optional[pd.Timestamp] = None,
     max_business_days: int = 4,
+    expected_tickers: Optional[list[str]] = None,
 ) -> list[CheckResult]:
-    return [
+    extra = [check_coverage(con, expected_tickers)] if expected_tickers else []
+    return extra + [
         check_schema(con),
         check_not_empty(con),
         check_nulls(con),

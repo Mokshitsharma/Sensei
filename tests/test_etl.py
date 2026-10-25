@@ -98,3 +98,11 @@ def test_quality_detects_schema_drift():
     c = duckdb.connect(":memory:")
     c.execute("CREATE TABLE prices_daily (ticker VARCHAR, date VARCHAR, close DOUBLE)")
     assert not quality.check_schema(c).passed
+
+
+def test_coverage_warns_on_missing_ticker(con, fixture_fetcher):
+    ingest(con, TICKERS, default_start="2024-01-01", fetcher=fixture_fetcher)
+    results = quality.run_checks(con, as_of=AS_OF, expected_tickers=TICKERS + ["GONE.NS"])
+    cov = next(r for r in results if r.name == "coverage")
+    assert not cov.passed and cov.severity == "warn" and "GONE.NS" in cov.detail
+    assert quality.failed(results) == []
