@@ -1,0 +1,54 @@
+# Daily ingestion of Nifty 50 bars into DuckDB + data-quality checks.
+# Runs on GitHub-hosted runners (free for public repos). The DuckDB file is
+# carried between runs with actions/cache, so each run is incremental, and is
+# also uploaded as a build artifact. Nothing is committed back to the repo.
+name: ingest
+
+on:
+  schedule:
+    - cron: "30 13 * * 1-5"   # 13:30 UTC = 19:00 IST, after NSE close
+  workflow_dispatch:
+  push:
+    paths: ["src/etl/**", "scripts/ingest.py", "tests/**", ".github/workflows/ingest.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements-pipeline.txt
+      - run: python -m pytest -q tests
+
+  ingest:
+    needs: test
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements-pipeline.txt
+      - name: Restore DuckDB from previous run
+        uses: actions/cache/restore@v4
+        with:
+          path: data/market.duckdb
+          key: market-duckdb-${{ github.run_id }}
+          restore-keys: market-duckdb-
+      - name: Ingest + data-quality checks
+        run: python scripts/ingest.py
+      - name: Save DuckDB for next run
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/market.duckdb
+          key: market-duckdb-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: market-duckdb
+          path: data/market.duckdb
+          retention-days: 7

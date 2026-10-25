@@ -31,3 +31,7 @@ Thumbs.db
 # Local SQLite persistence (prediction-accuracy log, paper trading)
 data/sensei.db
 data/sensei.db-*
+
+# DuckDB market-data warehouse (rebuilt by scripts/ingest.py)
+data/*.duckdb
+data/*.duckdb.wal

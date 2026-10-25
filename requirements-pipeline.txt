@@ -1,0 +1,8 @@
+# Data pipeline, walk-forward backtest and tests (no torch / web stack needed).
+pandas==2.1.4
+numpy==1.26.4
+scikit-learn==1.3.2
+hmmlearn==0.3.2
+yfinance==1.6.0
+duckdb==1.1.3
+pytest==8.3.3
