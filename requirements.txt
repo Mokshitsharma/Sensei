@@ -19,3 +19,8 @@ stable-baselines3==2.3.2
 fastapi==0.141.1
 uvicorn[standard]==0.52.3
 PyJWT[crypto]==2.10.1
+
+# Streamlit app (app.py). Streamlit Community Cloud only installs this file, so these must live here.
+streamlit==1.32.2
+streamlit-lightweight-charts==0.7.20
+matplotlib==3.8.2
