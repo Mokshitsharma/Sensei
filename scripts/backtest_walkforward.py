@@ -2,7 +2,9 @@
 with and without the HMM regime filter, against equal-weight buy-and-hold.
 
 Reads prices from the DuckDB warehouse (run scripts/ingest.py first) and
-writes results/backtest_walkforward.json.
+writes results/runs/<ts>-backtest-walkforward/ (manifest.json,
+backtest_walkforward.json, oos_panel.csv.gz). scripts/backtest_stats.py then
+adds metrics.json and report.md with bootstrap CIs and tests.
 
     python scripts/backtest_walkforward.py
     python scripts/backtest_walkforward.py --cost-bps 20 --end 2026-09-30
@@ -106,8 +108,13 @@ def main() -> int:
     p.add_argument("--first-test-year", type=int, default=2018)
     p.add_argument("--cost-bps", type=float, default=20.0, help="per-side cost in basis points")
     p.add_argument("--sensitivity-bps", default="0,10,20,30")
-    p.add_argument("--out", default=str(ROOT / "results" / "backtest_walkforward.json"))
+    p.add_argument("--run-dir", default=None, help="default results/runs/<UTC timestamp>-backtest-walkforward")
     args = p.parse_args()
+    started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    run_dir = Path(args.run_dir) if args.run_dir else (
+        ROOT / "results" / "runs" / (time.strftime("%Y%m%d-%H%M%S", time.gmtime()) + "-backtest-walkforward"))
+    run_dir.mkdir(parents=True, exist_ok=True)
+    args.out = str(run_dir / "backtest_walkforward.json")
 
     t0 = time.time()
     np.random.seed(0)  # MarketRegimeHMM.fit adds tiny random jitter
@@ -171,6 +178,9 @@ def main() -> int:
     oos["pos_rf"] = (oos["pred"] > 0).astype(float)
     oos["pos_rf_hmm"] = ((oos["pred"] > 0) & (oos["bull_prob"] > 0.5)).astype(float)
     oos["pos_bh"] = 1.0
+    # Per ticker-day signals/returns for scripts/backtest_stats.py (git-ignored).
+    oos[["date", "ticker", "asset_ret", "pred", "bull_prob", TARGET_RETURN, "pos_rf", "pos_rf_hmm"]].to_csv(
+        run_dir / "oos_panel.csv.gz", index=False, compression="gzip")
 
     def run(pos_col: str, cost: float) -> tuple[pd.Series, dict]:
         sleeves = {}
@@ -240,6 +250,18 @@ def main() -> int:
     }
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(out, indent=2))
+    manifest = {
+        "run_id": run_dir.name, "project": "sensei", "started_at": started,
+        "finished_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "git_sha": git_commit(), "git_dirty": bool(subprocess.run(
+            ["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True).stdout.strip()),
+        "config_hash": hashlib.sha256(json.dumps(out["config"], sort_keys=True).encode()).hexdigest()[:16],
+        "dataset_hash": data_hash, "seed": 0,
+        "versions": {"python": platform.python_version(), "sklearn": sklearn.__version__,
+                     "numpy": np.__version__, "pandas": pd.__version__},
+        "command": "python " + " ".join(sys.argv),
+    }
+    (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2))
     print(json.dumps({"results": results, "verdict": verdict}, indent=2))
     print(f"wrote {args.out}")
     return 0
