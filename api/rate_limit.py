@@ -37,12 +37,28 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
 
         if len(hits) >= limit:
             self._hits[key] = hits
+            retry_after = max(1, int(hits[0] + self.window_seconds - now) + 1)
             return JSONResponse(
                 status_code=429,
                 content={"detail": "Rate limit exceeded. Please slow down."},
+                headers={"Retry-After": str(retry_after)},
             )
 
         hits.append(now)
         self._hits[key] = hits
+        if len(self._hits) > 50_000:  # bound memory under IP-spraying
+            self._hits = defaultdict(list, {k: v for k, v in self._hits.items() if v and v[-1] > window_start})
 
         return await call_next(request)
+
+
+class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next):
+        response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "no-referrer")
+        response.headers.setdefault("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+        response.headers.setdefault("X-Disclaimer", "Educational use only. Not investment advice.")
+        return response

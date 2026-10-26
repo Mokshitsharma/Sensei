@@ -34,7 +34,7 @@ _JWKS_URL = os.environ.get("CLERK_JWKS_URL", _default_jwks_url())
 
 @ttl_cache(3600)
 def _jwks_client() -> PyJWKClient:
-    return PyJWKClient(_JWKS_URL)
+    return PyJWKClient(_JWKS_URL, timeout=5)
 
 
 def get_current_user_id(authorization: str | None = Header(default=None)) -> str:
@@ -48,7 +48,7 @@ def get_current_user_id(authorization: str | None = Header(default=None)) -> str
             token,
             signing_key.key,
             algorithms=["RS256"],
-            options={"verify_aud": False},
+            options={"verify_aud": False, "require": ["exp", "sub"]},
         )
     except Exception:
         raise HTTPException(status_code=401, detail="Invalid or expired token")

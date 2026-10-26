@@ -1,3 +1,4 @@
+from src.security.validation import TIMEFRAMES, is_valid_ticker
 from fastapi import APIRouter, HTTPException
 
 from api import compute
@@ -6,9 +7,11 @@ from api.serializers import df_to_records, to_jsonable
 router = APIRouter(prefix="/stocks/{ticker}")
 
 
-def _validate(ticker: str) -> None:
-    if ticker not in compute.TICKER_TO_COMPANY:
-        raise HTTPException(status_code=404, detail=f"Unknown ticker: {ticker}")
+def _validate(ticker: str, timeframe: str = "1y") -> None:
+    if not is_valid_ticker(ticker, compute.TICKER_TO_COMPANY):
+        raise HTTPException(status_code=404, detail="Unknown ticker")
+    if timeframe not in TIMEFRAMES:
+        raise HTTPException(status_code=400, detail=f"timeframe must be one of {sorted(TIMEFRAMES)}")
 
 
 @router.get("/quote")
@@ -19,7 +22,7 @@ def get_quote(ticker: str):
 
 @router.get("/price")
 def get_price(ticker: str, timeframe: str = "1y"):
-    _validate(ticker)
+    _validate(ticker, timeframe)
     df = compute.prices(ticker, timeframe)
     if df.empty:
         raise HTTPException(status_code=502, detail="No price data available")
@@ -45,13 +48,13 @@ def get_news(ticker: str):
 
 @router.get("/support-resistance")
 def get_support_resistance_route(ticker: str, timeframe: str = "1y"):
-    _validate(ticker)
+    _validate(ticker, timeframe)
     return to_jsonable(compute.support_resistance(ticker, timeframe))
 
 
 @router.get("/setup")
 def get_setup(ticker: str, mode: str = "swing", timeframe: str = "1y"):
-    _validate(ticker)
+    _validate(ticker, timeframe)
     if mode not in ("intraday", "swing"):
         raise HTTPException(status_code=400, detail="mode must be 'intraday' or 'swing'")
     return to_jsonable(compute.trade_setup(ticker, timeframe, mode))
@@ -59,7 +62,7 @@ def get_setup(ticker: str, mode: str = "swing", timeframe: str = "1y"):
 
 @router.get("/backtest")
 def get_backtest(ticker: str, timeframe: str = "1y"):
-    _validate(ticker)
+    _validate(ticker, timeframe)
     return to_jsonable(compute.backtest(ticker, timeframe))
 
 
@@ -77,7 +80,7 @@ def get_analysis(ticker: str, timeframe: str = "1y"):
     """Combined endpoint mirroring what the Streamlit detail view renders:
     signals, AI decision, news forecast, support/resistance, both trade
     setups. Heaviest endpoint — hits the ML pipeline (cached per ticker)."""
-    _validate(ticker)
+    _validate(ticker, timeframe)
 
     signals = compute.signal_pipeline(ticker, timeframe)
     dec = compute.decision(ticker, timeframe)

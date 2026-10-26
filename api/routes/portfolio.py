@@ -1,5 +1,6 @@
 import datetime as dt
 
+from src.security.validation import MAX_TRADE_QTY, is_valid_ticker
 from fastapi import APIRouter, Depends, HTTPException
 
 from api import compute, db
@@ -81,11 +82,11 @@ def place_trade(body: dict, user_id: str = Depends(get_current_user_id)):
     side = body.get("side")
     quantity = body.get("quantity")
 
-    if ticker not in compute.TICKER_TO_COMPANY:
-        raise HTTPException(status_code=404, detail=f"Unknown ticker: {ticker}")
+    if not is_valid_ticker(ticker, compute.TICKER_TO_COMPANY):
+        raise HTTPException(status_code=404, detail="Unknown ticker")
     if side not in ("BUY", "SELL"):
         raise HTTPException(status_code=400, detail="side must be BUY or SELL")
-    if not isinstance(quantity, (int, float)) or quantity <= 0:
+    if isinstance(quantity, bool) or not isinstance(quantity, (int, float)) or not (0 < quantity <= MAX_TRADE_QTY) or quantity != quantity:
         raise HTTPException(status_code=400, detail="quantity must be a positive number")
 
     quote = compute.stock_quote(ticker)

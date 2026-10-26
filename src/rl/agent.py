@@ -2,6 +2,8 @@
 
 import functools
 
+from src.security.model_integrity import verify_model_file
+
 from src.utils import numpy_compat
 from stable_baselines3 import PPO
 from stable_baselines3.common.vec_env import DummyVecEnv
@@ -16,6 +18,7 @@ def _load_ppo_cached(model_path: str) -> PPO:
     only calls `model.predict()`, which doesn't need one, so a single
     inference-only instance is safe to share across requests/tickers."""
     numpy_compat.patch()
+    verify_model_file(model_path)
     return PPO.load(model_path, env=None)
 
 
@@ -70,6 +73,7 @@ class PPOTradingAgent:
         Load trained agent.
         """
         numpy_compat.patch()
+        verify_model_file(path)
         self.model = PPO.load(path, env=self.env)
 
     def act(self, observation):

@@ -131,4 +131,6 @@ def load_model(
     path = MODEL_DIR / f"{name}.joblib"
     if not path.exists():
         raise FileNotFoundError(f"Model not found: {path}")
+    from src.security.model_integrity import verify_model_file
+    verify_model_file(path)
     return joblib.load(path)

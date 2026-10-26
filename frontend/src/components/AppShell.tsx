@@ -16,6 +16,13 @@ export function AppShell({
       <TopBar stocks={stocks} />
       <TickerStrip indices={indices} />
       <main className="flex-1 min-w-0">{children}</main>
+      <footer
+        role="note"
+        className="border-t px-4 py-3 text-center text-xs opacity-70"
+      >
+        Educational and research use only. Not investment advice. Model
+        signals have not beaten buy-and-hold out of sample.
+      </footer>
     </div>
   );
 }

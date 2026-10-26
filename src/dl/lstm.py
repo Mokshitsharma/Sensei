@@ -149,6 +149,8 @@ def load_model(
     import os
     if not os.path.exists(path) or os.path.getsize(path) == 0:
          raise ValueError(f"Invalid model file: {path}")
-    model.load_state_dict(torch.load(path, map_location=device))
+    from src.security.model_integrity import verify_model_file
+    verify_model_file(path)
+    model.load_state_dict(torch.load(path, map_location=device, weights_only=True))
     model.eval()
     return model

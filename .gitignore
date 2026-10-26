@@ -35,3 +35,11 @@ data/sensei.db-*
 # DuckDB market-data warehouse (rebuilt by scripts/ingest.py)
 data/*.duckdb
 data/*.duckdb.wal
+
+# Test / results artefacts
+.coverage
+coverage.xml
+htmlcov/
+results/**/items.jsonl
+results/**/*.parquet
+results/index.sqlite

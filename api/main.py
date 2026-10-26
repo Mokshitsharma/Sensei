@@ -12,7 +12,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from api.rate_limit import RateLimitMiddleware
+from api.rate_limit import RateLimitMiddleware, SecurityHeadersMiddleware
 from api.routes import meta, stock, screener, predictions, portfolio
 from api import accuracy, compute, db
 
@@ -110,8 +110,9 @@ app.add_middleware(
     RateLimitMiddleware,
     default_limit=60,
     window_seconds=60,
-    path_limits={"/analysis": 20},
+    path_limits={"/analysis": 20, "/trade": 20, "/portfolio": 60, "/history": 60},
 )
+app.add_middleware(SecurityHeadersMiddleware)
 
 # Set ALLOWED_ORIGINS (comma-separated) once the frontend has a real domain,
 # e.g. "https://sensei-ai.vercel.app,https://senseiai.app". Defaults to "*"
@@ -121,7 +122,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"] if _allowed_origins == "*" else _allowed_origins.split(","),
     allow_methods=["GET", "POST"],
-    allow_headers=["*"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 app.include_router(meta.router, prefix="/api")
@@ -131,6 +132,28 @@ app.include_router(predictions.router, prefix="/api")
 app.include_router(portfolio.router, prefix="/api")
 
 
+DISCLAIMER = "Sensei AI is for education and research only. It is not investment advice."
+
+
 @app.get("/api/health")
 def health():
-    return {"status": "ok"}
+    return {"status": "ok", "disclaimer": DISCLAIMER}
+
+
+@app.get("/api/live")
+def live():
+    return {"status": "alive"}
+
+
+@app.get("/api/ready")
+def ready():
+    from fastapi.responses import JSONResponse
+
+    from src.security.outbound import BREAKERS
+
+    try:
+        with db.cursor() as cur:
+            cur.execute("SELECT 1")
+    except Exception:
+        return JSONResponse(status_code=503, content={"status": "db unavailable"})
+    return {"status": "ready", "breakers": {k: b.state for k, b in BREAKERS.items()}}

@@ -10,6 +10,9 @@ from datetime import datetime, timezone
 from typing import Dict, List, Optional
 
 import feedparser
+from urllib.parse import quote_plus
+
+from src.security import outbound
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -142,21 +145,24 @@ def fetch_news(
     max_items: int = 10,
 ) -> List[Dict]:
     results = []
-    queries = [company.replace(" ", "+") + "+stock+India"]
+    queries = [f"{company} stock India"]
     if ticker:
         clean_ticker = ticker.replace(".NS", "").replace(".BO", "")
         if clean_ticker.lower() not in company.lower():
-            queries.append(clean_ticker + "+NSE")
+            queries.append(f"{clean_ticker} NSE")
 
     seen_titles = set()
 
     for query in queries:
         url = (
-            f"https://news.google.com/rss/search?q={query}"
+            f"https://news.google.com/rss/search?q={quote_plus(query[:100])}"
             f"&hl=en-IN&gl=IN&ceid=IN:en"
         )
         try:
-            feed = feedparser.parse(url)
+            # Timeout, size cap, host allowlist, rate limit and circuit breaker;
+            # feedparser.parse(url) itself has no timeout.
+            body = outbound.guard("google_news", outbound.fetch_bytes, url)
+            feed = feedparser.parse(body)
             for entry in feed.entries:
                 title = _clean_text(entry.get("title", ""))
                 if not title or title in seen_titles:

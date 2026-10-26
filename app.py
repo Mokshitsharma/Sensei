@@ -36,6 +36,11 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
+st.caption(
+    "Educational and research use only. Sensei AI is not investment advice; "
+    "out-of-sample backtests have not beaten buy-and-hold (see README)."
+)
+
 GREEN = "#00b386"
 RED = "#ff4d4f"
 AMBER = "#f0a500"

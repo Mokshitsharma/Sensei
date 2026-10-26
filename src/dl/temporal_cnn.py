@@ -146,6 +146,8 @@ def load_model(
     """Cached per (path, num_features, device) — see src/dl/lstm.py's
     load_model for why."""
     model = TemporalCNN(num_features=num_features)
-    model.load_state_dict(torch.load(path, map_location=device))
+    from src.security.model_integrity import verify_model_file
+    verify_model_file(path)
+    model.load_state_dict(torch.load(path, map_location=device, weights_only=True))
     model.eval()
     return model

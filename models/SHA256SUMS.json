@@ -1,0 +1,9 @@
+{
+  "models/lstm_general.pt": "4496d6f0db3f53fd90b669fdb820688e75cc927945415919d9803fe21721be8d",
+  "models/lstm_HDFCBANK_NS.pt": "eeddc42c61c7ed73e6d6d476d5243f6948830f3f9a0a07cf06983556b0d3f505",
+  "models/ml_return_model.joblib": "3e58e7dea7b976060ec54427796808c196d3612d45e5ad4607b03a898c0c582d",
+  "models/ppo_general.zip": "452acdf87affe552bb31951182333e8ed5d2bee1aa05879fac7dec655eb3150a",
+  "models/ppo_hdfc.zip": "cf45df735b815aafbbc8b5ceb16c352ec98140688f32f2fb9e02120da2bfea42",
+  "models/tcn_general.pt": "573bc0f1fcfb72acf238b644292c91980afd6d8b70e57af714ff9c6b1fe852d6",
+  "models/tcn_HDFCBANK_NS.pt": "cd462af3087f91666447e895894c0fdafa7339a0d6b96fb1d6cfc96f7d86abf5"
+}
