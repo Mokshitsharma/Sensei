@@ -1,0 +1,18 @@
+{
+  "run_id": "20261027-181028-latency-benchmark",
+  "project": "sensei",
+  "started_at": "2026-10-27T18:10:28Z",
+  "finished_at": "2026-10-27T18:10:35Z",
+  "git_sha": "9c3a794",
+  "git_dirty": true,
+  "config_hash": "aefad691e3ddc3ae",
+  "dataset_hash": "3bb2c56e487453f5",
+  "seed": null,
+  "versions": {
+    "python": "3.11.9",
+    "torch": "2.2.2+cpu",
+    "sklearn": "1.3.2",
+    "numpy": "1.26.4"
+  },
+  "command": "python scripts/benchmark_pipeline.py --repeats 5"
+}
