@@ -20,7 +20,7 @@ function tileColor(pct: number | null): "green" | "red" | "default" {
   return pct >= 50 ? "green" : "red";
 }
 
-function TrendChart({ trend }: { trend: AccuracyBreakdown["trend"] }) {
+function TrendChart({ trend, baselinePct }: { trend: AccuracyBreakdown["trend"]; baselinePct?: number | null }) {
   const points = trend.filter((t) => t.cumulative_pct_correct !== null);
   if (points.length < 2) {
     return (
@@ -42,31 +42,35 @@ function TrendChart({ trend }: { trend: AccuracyBreakdown["trend"] }) {
     .map((p, i) => `${i === 0 ? "M" : "L"} ${xFor(i)} ${yFor(p.cumulative_pct_correct!)}`)
     .join(" ");
 
-  const fiftyY = yFor(50);
+  const baseY = baselinePct !== null && baselinePct !== undefined ? yFor(baselinePct) : null;
   const last = points[points.length - 1];
 
   return (
     <div>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" preserveAspectRatio="none">
-        {/* 50% reference line — the "no real signal" baseline for a directional call */}
-        <line
-          x1={PAD}
-          y1={fiftyY}
-          x2={W - PAD}
-          y2={fiftyY}
-          stroke="currentColor"
-          className="text-border"
-          strokeWidth={1}
-          strokeDasharray="4 4"
-        />
-        <text
-          x={W - PAD}
-          y={fiftyY - 6}
-          textAnchor="end"
-          className="fill-muted text-[10px]"
-        >
-          50% (coin flip)
-        </text>
+        {/* Dynamic baseline reference line from API — not hardcoded */}
+        {baseY !== null && (
+          <>
+            <line
+              x1={PAD}
+              y1={baseY}
+              x2={W - PAD}
+              y2={baseY}
+              stroke="currentColor"
+              className="text-border"
+              strokeWidth={1}
+              strokeDasharray="4 4"
+            />
+            <text
+              x={W - PAD}
+              y={baseY - 6}
+              textAnchor="end"
+              className="fill-muted text-[10px]"
+            >
+              Always-up baseline ({baselinePct!.toFixed(1)}%)
+            </text>
+          </>
+        )}
 
         <path d={linePath} fill="none" className="stroke-accent" strokeWidth={2} />
 
@@ -135,6 +139,13 @@ export function AccuracyBreakdownView() {
             value={overallPct === null ? "—" : `${overallPct.toFixed(1)}%`}
             color={tileColor(overallPct)}
           />
+          {data.overall_always_up_pct !== undefined && data.overall_always_up_pct !== null && (
+            <StatTile
+              label="Always-Up Baseline"
+              value={`${data.overall_always_up_pct.toFixed(1)}%`}
+              color="default"
+            />
+          )}
           {data.by_horizon.map((h) => (
             <StatTile
               key={h.horizon}
@@ -154,7 +165,7 @@ export function AccuracyBreakdownView() {
 
       <div className="rounded-xl border border-border bg-surface p-5">
         <h2 className="mb-4 text-sm font-semibold text-foreground">Accuracy Over Time</h2>
-        <TrendChart trend={data.trend} />
+        <TrendChart trend={data.trend} baselinePct={data.overall_always_up_pct} />
       </div>
     </div>
   );

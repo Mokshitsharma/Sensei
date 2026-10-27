@@ -139,10 +139,16 @@ def get_accuracy(horizon: Optional[str] = None, limit: int = 100) -> dict:
         params = (horizon,)
 
     with db.cursor() as cur:
-        cur.execute(f"SELECT COUNT(*), SUM(correct) FROM prediction_log {where}", params)
-        total, correct = cur.fetchone()
+        cur.execute(
+            f"SELECT COUNT(*), SUM(correct), "
+            f"SUM(CASE WHEN actual_move_pct > 0 THEN 1 ELSE 0 END) "
+            f"FROM prediction_log {where}",
+            params,
+        )
+        total, correct, up_count = cur.fetchone()
         total = total or 0
         correct = correct or 0
+        up_count = up_count or 0
 
         cur.execute(
             f"""SELECT ticker, company, horizon, predicted_at, target_date,
@@ -163,6 +169,7 @@ def get_accuracy(horizon: Optional[str] = None, limit: int = 100) -> dict:
         "total": total,
         "correct": correct,
         "pct_correct": (correct / total * 100) if total else None,
+        "always_up_pct": (up_count / total * 100) if total else None,
         "pending": pending,
         "rows": rows,
     }
@@ -175,15 +182,21 @@ def get_accuracy_breakdown() -> dict:
     cumulative accuracy-over-time series so the trend — not a single
     point-in-time number — is what gets shown."""
     by_horizon = []
+    tot_overall, up_overall = 0, 0
     for horizon in HORIZONS:
         with db.cursor() as cur:
             cur.execute(
-                "SELECT COUNT(*), SUM(correct) FROM prediction_log WHERE evaluated_at IS NOT NULL AND horizon = ?",
+                "SELECT COUNT(*), SUM(correct), "
+                "SUM(CASE WHEN actual_move_pct > 0 THEN 1 ELSE 0 END) "
+                "FROM prediction_log WHERE evaluated_at IS NOT NULL AND horizon = ?",
                 (horizon,),
             )
-            total, correct = cur.fetchone()
+            total, correct, up_count = cur.fetchone()
             total = total or 0
             correct = correct or 0
+            up_count = up_count or 0
+            tot_overall += total
+            up_overall += up_count
             cur.execute(
                 "SELECT COUNT(*) FROM prediction_log WHERE evaluated_at IS NULL AND horizon = ?",
                 (horizon,),
@@ -194,6 +207,7 @@ def get_accuracy_breakdown() -> dict:
             "total": total,
             "correct": correct,
             "pct_correct": (correct / total * 100) if total else None,
+            "always_up_pct": (up_count / total * 100) if total else None,
             "pending": pending,
         })
 
@@ -222,4 +236,9 @@ def get_accuracy_breakdown() -> dict:
             "cumulative_pct_correct": round(cum_correct / cum_total * 100, 1) if cum_total else None,
         })
 
-    return {"by_horizon": by_horizon, "trend": trend}
+    overall_always_up_pct = (up_overall / tot_overall * 100) if tot_overall else None
+    return {
+        "by_horizon": by_horizon,
+        "overall_always_up_pct": overall_always_up_pct,
+        "trend": trend,
+    }

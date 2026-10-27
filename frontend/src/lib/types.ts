@@ -255,6 +255,7 @@ export type AccuracySummary = {
   total: number;
   correct: number;
   pct_correct: number | null;
+  always_up_pct?: number | null;
   pending: number;
   rows: AccuracyRow[];
 };
@@ -264,6 +265,7 @@ export type AccuracyByHorizon = {
   total: number;
   correct: number;
   pct_correct: number | null;
+  always_up_pct?: number | null;
   pending: number;
 };
 
@@ -278,6 +280,7 @@ export type AccuracyTrendPoint = {
 
 export type AccuracyBreakdown = {
   by_horizon: AccuracyByHorizon[];
+  overall_always_up_pct?: number | null;
   trend: AccuracyTrendPoint[];
 };
 

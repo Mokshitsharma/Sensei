@@ -48,7 +48,7 @@ export function PredictionAccuracyRow() {
       {data !== null && data.rows.length > 0 && (
         <div className="rounded-xl border border-border bg-surface overflow-hidden">
           {data.pct_correct !== null && (
-            <div className="p-4 border-b border-border">
+            <div className="p-4 border-b border-border flex items-center gap-3">
               <div className="max-w-[180px]">
                 <StatTile
                   label={`Correct (${data.total} calls)`}
@@ -56,6 +56,15 @@ export function PredictionAccuracyRow() {
                   color={data.pct_correct >= 50 ? "green" : "red"}
                 />
               </div>
+              {data.always_up_pct !== null && data.always_up_pct !== undefined && (
+                <div className="max-w-[180px]">
+                  <StatTile
+                    label="Always-Up Baseline"
+                    value={`${data.always_up_pct.toFixed(0)}%`}
+                    color="default"
+                  />
+                </div>
+              )}
             </div>
           )}
           <div className="divide-y divide-border">
