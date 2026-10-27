@@ -143,3 +143,19 @@ def _analysis(ticker: str, timeframe: str = "1y") -> dict:
     from api.routes.stock import build_analysis
 
     return build_analysis(ticker, timeframe)
+
+
+@handler("scheduler_tick")
+def _scheduler_tick(skip_ingest: bool = False) -> dict:
+    """Daily batch work (ingest, fill signal outcomes, accuracy agent), run by
+    the worker when the scheduler (EventBridge) calls the internal endpoint."""
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    cmd = [sys.executable, str(root / "scripts" / "scheduler.py")] + (["--skip-ingest"] if skip_ingest else [])
+    proc = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=3600)
+    if proc.returncode != 0:
+        raise RuntimeError(f"scheduler exited {proc.returncode}: {proc.stderr[-300:]}")
+    return {"stdout_tail": proc.stdout[-500:]}

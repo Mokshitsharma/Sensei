@@ -1,0 +1,18 @@
+{
+  "run_id": "20261027-111713-backtest-walkforward",
+  "project": "sensei",
+  "started_at": "2026-10-27T11:17:13Z",
+  "finished_at": "2026-10-27T11:59:19Z",
+  "git_sha": "f5d4d6f",
+  "git_dirty": true,
+  "config_hash": "fe095c2fa855505f",
+  "dataset_hash": "4cf172540c06481b",
+  "seed": 0,
+  "versions": {
+    "python": "3.11.9",
+    "sklearn": "1.3.2",
+    "numpy": "1.26.4",
+    "pandas": "2.1.4"
+  },
+  "command": "python scripts/backtest_walkforward.py --db data/market.duckdb"
+}

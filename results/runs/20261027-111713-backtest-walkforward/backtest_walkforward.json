@@ -1,0 +1,409 @@
+{
+  "generated_by": "scripts/backtest_walkforward.py",
+  "git_commit": "f5d4d6f",
+  "config": {
+    "start": "2015-01-01",
+    "end": "2026-09-30",
+    "universe_start": "2015-03-31",
+    "first_test_year": 2018,
+    "cost_bps_per_side": 20.0,
+    "horizon_days": 5,
+    "features": [
+      "rsi_norm",
+      "ema_spread",
+      "macd_diff",
+      "atr_pct",
+      "volatility_10",
+      "return_1",
+      "return_5",
+      "return_10",
+      "range_position"
+    ],
+    "label": "future_return_5d",
+    "model": "RandomForestRegressor(n_estimators=300, max_depth=6, random_state=42), pooled, refit yearly",
+    "sharpe_risk_free_rate": 0.0
+  },
+  "data": {
+    "source": "Yahoo Finance via yfinance (auto_adjust=True), stored in DuckDB",
+    "universe_size": 45,
+    "universe": [
+      "ADANIENT.NS",
+      "ADANIPORTS.NS",
+      "APOLLOHOSP.NS",
+      "ASIANPAINT.NS",
+      "AXISBANK.NS",
+      "BAJAJ-AUTO.NS",
+      "BAJAJFINSV.NS",
+      "BAJFINANCE.NS",
+      "BHARTIARTL.NS",
+      "BPCL.NS",
+      "BRITANNIA.NS",
+      "CIPLA.NS",
+      "COALINDIA.NS",
+      "DIVISLAB.NS",
+      "DRREDDY.NS",
+      "EICHERMOT.NS",
+      "GRASIM.NS",
+      "HCLTECH.NS",
+      "HDFCBANK.NS",
+      "HEROMOTOCO.NS",
+      "HINDALCO.NS",
+      "HINDUNILVR.NS",
+      "ICICIBANK.NS",
+      "INDUSINDBK.NS",
+      "INFY.NS",
+      "ITC.NS",
+      "JSWSTEEL.NS",
+      "KOTAKBANK.NS",
+      "LT.NS",
+      "MARUTI.NS",
+      "NESTLEIND.NS",
+      "NTPC.NS",
+      "ONGC.NS",
+      "POWERGRID.NS",
+      "RELIANCE.NS",
+      "SBIN.NS",
+      "SUNPHARMA.NS",
+      "TATACONSUM.NS",
+      "TATASTEEL.NS",
+      "TCS.NS",
+      "TECHM.NS",
+      "TITAN.NS",
+      "ULTRACEMCO.NS",
+      "UPL.NS",
+      "WIPRO.NS"
+    ],
+    "excluded_tickers": [
+      "HDFCLIFE.NS",
+      "LTIM.NS",
+      "SBILIFE.NS",
+      "TATAMOTORS.NS"
+    ],
+    "oos_start": "2018-01-01",
+    "oos_end": "2026-09-30",
+    "price_data_sha256_16": "4cf172540c06481b"
+  },
+  "results": {
+    "buy_and_hold_equal_weight": {
+      "total_return": 2.8228828883575154,
+      "cagr": 0.16926829598799764,
+      "ann_volatility": 0.1869567436714715,
+      "sharpe": 0.9326730661069812,
+      "max_drawdown": -0.3621837977884337,
+      "days": 2161,
+      "avg_exposure": 1.0,
+      "annual_turnover_per_sleeve": 0.0
+    },
+    "rf": {
+      "total_return": 1.6194523598955137,
+      "cagr": 0.11884170765487734,
+      "ann_volatility": 0.15805948318903573,
+      "sharpe": 0.7919411148053397,
+      "max_drawdown": -0.3442919880924188,
+      "days": 2161,
+      "avg_exposure": 0.9342793973983237,
+      "annual_turnover_per_sleeve": 11.51614993058769
+    },
+    "rf_hmm": {
+      "total_return": 0.09462240317291837,
+      "cagr": 0.010598662219043709,
+      "ann_volatility": 0.06292914449139562,
+      "sharpe": 0.20030770696113218,
+      "max_drawdown": -0.19806376655701385,
+      "days": 2161,
+      "avg_exposure": 0.2529384544192504,
+      "annual_turnover_per_sleeve": 17.214622859787134
+    },
+    "nifty50_price_index_buy_and_hold": {
+      "total_return": 1.1619206582963715,
+      "cagr": 0.09430180055454129,
+      "ann_volatility": 0.1687388903913229,
+      "sharpe": 0.6208295352796279,
+      "max_drawdown": -0.38439852452742096,
+      "days": 2156
+    }
+  },
+  "verdict_vs_equal_weight_buy_and_hold": {
+    "rf": {
+      "beats_benchmark_total_return": false,
+      "beats_benchmark_sharpe": false,
+      "smaller_max_drawdown": true
+    },
+    "rf_hmm": {
+      "beats_benchmark_total_return": false,
+      "beats_benchmark_sharpe": false,
+      "smaller_max_drawdown": true
+    }
+  },
+  "cost_sensitivity": {
+    "0bps": {
+      "buy_and_hold_equal_weight": {
+        "total_return": 2.830543976310135,
+        "cagr": 0.16954130393965983,
+        "ann_volatility": 0.1869567436714714,
+        "sharpe": 0.9326730661069796,
+        "max_drawdown": -0.3621837977884337,
+        "days": 2161,
+        "avg_exposure": 1.0,
+        "annual_turnover_per_sleeve": 0.0
+      },
+      "rf": {
+        "total_return": 2.2334182286036652,
+        "cagr": 0.14665570893946667,
+        "ann_volatility": 0.15913830885469854,
+        "sharpe": 0.9407598849025514,
+        "max_drawdown": -0.3431358381588663,
+        "days": 2161,
+        "avg_exposure": 0.9342793973983237,
+        "annual_turnover_per_sleeve": 11.51614993058769
+      },
+      "rf_hmm": {
+        "total_return": 0.48227891727563943,
+        "cagr": 0.046966045835743264,
+        "ann_volatility": 0.06388577488057043,
+        "sharpe": 0.7509624988851271,
+        "max_drawdown": -0.17116139766189198,
+        "days": 2161,
+        "avg_exposure": 0.2529384544192504,
+        "annual_turnover_per_sleeve": 17.214622859787134
+      }
+    },
+    "10bps": {
+      "buy_and_hold_equal_weight": {
+        "total_return": 2.82671343233383,
+        "cagr": 0.16940486031713342,
+        "ann_volatility": 0.18695674367147155,
+        "sharpe": 0.9326730661069821,
+        "max_drawdown": -0.362183797788434,
+        "days": 2161,
+        "avg_exposure": 1.0,
+        "annual_turnover_per_sleeve": 0.0
+      },
+      "rf": {
+        "total_return": 1.9095767636006378,
+        "cagr": 0.1326309842778639,
+        "ann_volatility": 0.1585924644363668,
+        "sharpe": 0.8664489908251063,
+        "max_drawdown": -0.34371467330433325,
+        "days": 2161,
+        "avg_exposure": 0.9342793973983237,
+        "annual_turnover_per_sleeve": 11.51614993058769
+      },
+      "rf_hmm": {
+        "total_return": 0.2725525645453033,
+        "cagr": 0.028505260666619403,
+        "ann_volatility": 0.06339522390718946,
+        "sharpe": 0.47599450002015015,
+        "max_drawdown": -0.17523621458812966,
+        "days": 2161,
+        "avg_exposure": 0.2529384544192504,
+        "annual_turnover_per_sleeve": 17.214622859787134
+      }
+    },
+    "20bps": {
+      "buy_and_hold_equal_weight": {
+        "total_return": 2.8228828883575154,
+        "cagr": 0.16926829598799764,
+        "ann_volatility": 0.1869567436714715,
+        "sharpe": 0.9326730661069812,
+        "max_drawdown": -0.3621837977884337,
+        "days": 2161,
+        "avg_exposure": 1.0,
+        "annual_turnover_per_sleeve": 0.0
+      },
+      "rf": {
+        "total_return": 1.6194523598955137,
+        "cagr": 0.11884170765487734,
+        "ann_volatility": 0.15805948318903573,
+        "sharpe": 0.7919411148053397,
+        "max_drawdown": -0.3442919880924188,
+        "days": 2161,
+        "avg_exposure": 0.9342793973983237,
+        "annual_turnover_per_sleeve": 11.51614993058769
+      },
+      "rf_hmm": {
+        "total_return": 0.09462240317291837,
+        "cagr": 0.010598662219043709,
+        "ann_volatility": 0.06292914449139562,
+        "sharpe": 0.20030770696113218,
+        "max_drawdown": -0.19806376655701385,
+        "days": 2161,
+        "avg_exposure": 0.2529384544192504,
+        "annual_turnover_per_sleeve": 17.214622859787134
+      }
+    },
+    "30bps": {
+      "buy_and_hold_equal_weight": {
+        "total_return": 2.819052344381206,
+        "cagr": 0.16913161072435878,
+        "ann_volatility": 0.18695674367147166,
+        "sharpe": 0.9326730661069806,
+        "max_drawdown": -0.3621837977884338,
+        "days": 2161,
+        "avg_exposure": 1.0,
+        "annual_turnover_per_sleeve": 0.0
+      },
+      "rf": {
+        "total_return": 1.3594284660066922,
+        "cagr": 0.10528430102871056,
+        "ann_volatility": 0.1575396998134361,
+        "sharpe": 0.7172560561701511,
+        "max_drawdown": -0.35868419098044657,
+        "days": 2161,
+        "avg_exposure": 0.9342793973983237,
+        "annual_turnover_per_sleeve": 11.51614993058769
+      },
+      "rf_hmm": {
+        "total_return": -0.05655871303596893,
+        "cagr": -0.006766328333078109,
+        "ann_volatility": 0.0624886963766431,
+        "sharpe": -0.07570650998656162,
+        "max_drawdown": -0.22377536036905,
+        "days": 2161,
+        "avg_exposure": 0.2529384544192504,
+        "annual_turnover_per_sleeve": 17.214622859787134
+      }
+    }
+  },
+  "calendar_year_returns": {
+    "buy_and_hold_equal_weight": {
+      "2018": 0.06549788056100514,
+      "2019": 0.14761025735063282,
+      "2020": 0.30757535170121564,
+      "2021": 0.526611688984939,
+      "2022": 0.2174045625981178,
+      "2023": 0.10222208061983706,
+      "2024": 0.06540625476441786,
+      "2025": 0.08100197502226147,
+      "2026": 0.013451365389809622
+    },
+    "rf": {
+      "2018": 0.008671405106199792,
+      "2019": 0.055268639658817786,
+      "2020": 0.13287028405543855,
+      "2021": 0.4085156734030988,
+      "2022": 0.09498336877129199,
+      "2023": 0.229453317092293,
+      "2024": 0.06586875512400892,
+      "2025": 0.08677403740112655,
+      "2026": -0.011006717316689563
+    },
+    "rf_hmm": {
+      "2018": -0.0028667071443272407,
+      "2019": -0.0003910490131068256,
+      "2020": -0.005641484263434804,
+      "2021": 0.13038926701167974,
+      "2022": -0.033396017619800045,
+      "2023": 0.06150370660373783,
+      "2024": 0.044823165698369305,
+      "2025": -0.025323725200549152,
+      "2026": -0.06494604085584688
+    }
+  },
+  "folds": [
+    {
+      "test_year": 2018,
+      "test_start": "2018-01-01",
+      "test_end": "2018-12-31",
+      "train_rows": 32220,
+      "test_rows": 11070,
+      "rf_directional_hit_rate": 0.5107497741644084,
+      "rf_base_rate_up": 0.5100271002710027,
+      "rf_spearman_ic": 0.003908524513468241,
+      "rf_fraction_predicted_up": 0.844263775971093
+    },
+    {
+      "test_year": 2019,
+      "test_start": "2019-01-01",
+      "test_end": "2019-12-31",
+      "train_rows": 43290,
+      "test_rows": 10935,
+      "rf_directional_hit_rate": 0.5161408321902149,
+      "rf_base_rate_up": 0.5175125743026978,
+      "rf_spearman_ic": 0.028546420332801168,
+      "rf_fraction_predicted_up": 0.8064014631915867
+    },
+    {
+      "test_year": 2020,
+      "test_start": "2020-01-01",
+      "test_end": "2020-12-31",
+      "train_rows": 54225,
+      "test_rows": 11295,
+      "rf_directional_hit_rate": 0.5296148738379814,
+      "rf_base_rate_up": 0.5515714918105357,
+      "rf_spearman_ic": -0.007615641861422558,
+      "rf_fraction_predicted_up": 0.801859229747676
+    },
+    {
+      "test_year": 2021,
+      "test_start": "2021-01-01",
+      "test_end": "2021-12-31",
+      "train_rows": 65520,
+      "test_rows": 11160,
+      "rf_directional_hit_rate": 0.5470430107526881,
+      "rf_base_rate_up": 0.5503584229390681,
+      "rf_spearman_ic": -0.01510559527993038,
+      "rf_fraction_predicted_up": 0.9952508960573476
+    },
+    {
+      "test_year": 2022,
+      "test_start": "2022-01-01",
+      "test_end": "2022-12-31",
+      "train_rows": 76680,
+      "test_rows": 11160,
+      "rf_directional_hit_rate": 0.532258064516129,
+      "rf_base_rate_up": 0.5363799283154121,
+      "rf_spearman_ic": -0.0046404631132337575,
+      "rf_fraction_predicted_up": 0.9924731182795699
+    },
+    {
+      "test_year": 2023,
+      "test_start": "2023-01-01",
+      "test_end": "2023-12-31",
+      "train_rows": 87840,
+      "test_rows": 11025,
+      "rf_directional_hit_rate": 0.5808616780045351,
+      "rf_base_rate_up": 0.5817687074829933,
+      "rf_spearman_ic": 0.021851111516638645,
+      "rf_fraction_predicted_up": 0.9951020408163266
+    },
+    {
+      "test_year": 2024,
+      "test_start": "2024-01-01",
+      "test_end": "2024-12-31",
+      "train_rows": 98865,
+      "test_rows": 11070,
+      "rf_directional_hit_rate": 0.5305329719963866,
+      "rf_base_rate_up": 0.5330623306233062,
+      "rf_spearman_ic": -0.019732328447570918,
+      "rf_fraction_predicted_up": 0.9956639566395664
+    },
+    {
+      "test_year": 2025,
+      "test_start": "2025-01-01",
+      "test_end": "2025-12-31",
+      "train_rows": 109935,
+      "test_rows": 11205,
+      "rf_directional_hit_rate": 0.5294065149486836,
+      "rf_base_rate_up": 0.5302097278000892,
+      "rf_spearman_ic": 0.052423188486914095,
+      "rf_fraction_predicted_up": 0.9966979027219991
+    },
+    {
+      "test_year": 2026,
+      "test_start": "2026-01-01",
+      "test_end": "2026-09-30",
+      "train_rows": 121140,
+      "test_rows": 8325,
+      "rf_directional_hit_rate": 0.46271604938271604,
+      "rf_base_rate_up": 0.4604938271604938,
+      "rf_spearman_ic": 0.036693262042347616,
+      "rf_fraction_predicted_up": 0.9955555555555555
+    }
+  ],
+  "environment": {
+    "python": "3.11.9",
+    "sklearn": "1.3.2",
+    "runtime_seconds": 2526.2
+  }
+}

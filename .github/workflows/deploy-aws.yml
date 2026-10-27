@@ -1,0 +1,54 @@
+# Manual deploy to the AWS staging stack in infra/ (never runs on push).
+# Auth: GitHub OIDC -> IAM role (no long-lived AWS keys in GitHub).
+# Rollback: re-run this workflow with the previous image tag (images are
+# immutable, tagged by git SHA); ECS deployment circuit breaker also rolls
+# back automatically when the new task never becomes healthy.
+name: deploy-aws
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Image tag to deploy (default: this commit SHA)"
+        required: false
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: ap-south-1
+  CLUSTER: sensei-staging
+  SERVICE: sensei-staging
+  REPO: sensei-staging
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Build and push (skipped when deploying an existing tag)
+        if: ${{ !inputs.image_tag }}
+        run: |
+          docker build -t ${{ steps.ecr.outputs.registry }}/$REPO:${{ github.sha }} .
+          docker push ${{ steps.ecr.outputs.registry }}/$REPO:${{ github.sha }}
+      - name: Upload model files to S3 (hash-checked by the app on load)
+        run: aws s3 sync models/ s3://$(aws ssm get-parameter --name /sensei/staging/models-bucket --query Parameter.Value --output text 2>/dev/null || echo "${{ vars.MODELS_BUCKET }}")/models/
+      - name: Deploy
+        working-directory: infra
+        run: |
+          terraform init
+          terraform apply -auto-approve -var image_tag=${{ inputs.image_tag || github.sha }}
+      - name: Smoke test
+        run: |
+          URL=http://$(terraform -chdir=infra output -raw alb_dns_name)
+          for i in $(seq 1 30); do curl -fsS $URL/api/ready && break; sleep 10; done
+          curl -fsS $URL/api/health | grep -q "not investment advice"
+          test "$(curl -s -o /dev/null -w '%{http_code}' $URL/api/portfolio)" = "401"

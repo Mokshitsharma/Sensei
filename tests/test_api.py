@@ -230,3 +230,15 @@ def test_metrics_exposes_cache_and_queue(client):
     assert 'sensei_job_queue_depth{status="queued"}' in text
     assert "sensei_http_requests_total" in text
     assert 'sensei_circuit_open{dependency="yahoo"}' in text
+
+
+def test_scheduler_trigger_requires_token(client, monkeypatch):
+    monkeypatch.delenv("SENSEI_SCHEDULER_TOKEN", raising=False)
+    assert client.post("/api/internal/scheduler-tick").status_code == 404
+    monkeypatch.setenv("SENSEI_SCHEDULER_TOKEN", "s3cret-token-for-tests")
+    assert client.post("/api/internal/scheduler-tick").status_code == 401
+    assert client.post("/api/internal/scheduler-tick", headers={"X-Scheduler-Token": "wrong"}).status_code == 401
+    r = client.post("/api/internal/scheduler-tick", headers={"X-Scheduler-Token": "s3cret-token-for-tests"})
+    assert r.status_code == 202
+    from api import jobs
+    assert jobs.get(r.json()["job_id"])["kind"] == "scheduler_tick"

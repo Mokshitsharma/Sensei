@@ -44,3 +44,6 @@ results/**/items.jsonl
 results/**/*.parquet
 results/index.sqlite
 !.env.example
+infra/.terraform/
+*.tfstate
+*.tfstate.*
