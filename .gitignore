@@ -43,3 +43,4 @@ htmlcov/
 results/**/items.jsonl
 results/**/*.parquet
 results/index.sqlite
+!.env.example

@@ -1,7 +1,8 @@
 import datetime as dt
+import json
 
 from src.security.validation import MAX_TRADE_QTY, is_valid_ticker
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 
 from api import compute, db
 from api.auth import get_current_user_id
@@ -77,7 +78,21 @@ def get_history(user_id: str = Depends(get_current_user_id)):
 
 
 @router.post("/trade")
-def place_trade(body: dict, user_id: str = Depends(get_current_user_id)):
+def place_trade(body: dict, user_id: str = Depends(get_current_user_id),
+                idempotency_key: str | None = Header(default=None)):
+    """Optional `Idempotency-Key` header: a retried request with the same key
+    (per user) returns the original trade instead of executing twice."""
+    if idempotency_key is not None:
+        if not (0 < len(idempotency_key) <= 64 and idempotency_key.replace("-", "").isalnum()):
+            raise HTTPException(status_code=400, detail="Idempotency-Key must be 1-64 alphanumeric characters")
+        with db.cursor() as cur:
+            cur.execute("SELECT response_json FROM idempotency_keys WHERE user_id = ? AND idem_key = ?",
+                        (user_id, idempotency_key))
+            row = cur.fetchone()
+        if row is not None:
+            return json.loads(row["response_json"])
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=400, detail="body must be an object")
     ticker = body.get("ticker")
     side = body.get("side")
     quantity = body.get("quantity")
@@ -138,8 +153,13 @@ def place_trade(body: dict, user_id: str = Depends(get_current_user_id)):
             (user_id, ticker, side, quantity, price, executed_at),
         )
         trade_id = cur.lastrowid
+        result = {
+            "id": trade_id, "ticker": ticker, "side": side,
+            "quantity": quantity, "price": price, "executed_at": executed_at,
+        }
+        if idempotency_key is not None:
+            # Same transaction as the trade: either both are stored or neither.
+            cur.execute("INSERT INTO idempotency_keys (user_id, idem_key, response_json, created_at) "
+                        "VALUES (?, ?, ?, ?)", (user_id, idempotency_key, json.dumps(result), executed_at))
 
-    return {
-        "id": trade_id, "ticker": ticker, "side": side,
-        "quantity": quantity, "price": price, "executed_at": executed_at,
-    }
+    return result

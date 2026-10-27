@@ -75,13 +75,9 @@ def get_outlook(ticker: str, horizon: str = "30d"):
     return to_jsonable(compute.outlook(ticker, horizon))
 
 
-@router.get("/analysis")
-def get_analysis(ticker: str, timeframe: str = "1y"):
-    """Combined endpoint mirroring what the Streamlit detail view renders:
-    signals, AI decision, news forecast, support/resistance, both trade
-    setups. Heaviest endpoint — hits the ML pipeline (cached per ticker)."""
-    _validate(ticker, timeframe)
-
+def build_analysis(ticker: str, timeframe: str = "1y") -> dict:
+    """Signals, AI decision, news forecast, support/resistance and both trade
+    setups. Used by the synchronous route and by the background job."""
     signals = compute.signal_pipeline(ticker, timeframe)
     dec = compute.decision(ticker, timeframe)
     forecast = compute.news_price_forecast(ticker, timeframe)
@@ -100,4 +96,14 @@ def get_analysis(ticker: str, timeframe: str = "1y"):
             "intraday": intraday_setup,
             "swing": swing_setup,
         },
+        "disclaimer": "Educational use only. Not investment advice.",
     })
+
+
+@router.get("/analysis")
+def get_analysis(ticker: str, timeframe: str = "1y"):
+    """Combined endpoint mirroring what the Streamlit detail view renders.
+    Heaviest endpoint — hits the ML pipeline (cached per ticker). For a cold
+    ticker prefer POST /api/jobs/analysis and poll the job."""
+    _validate(ticker, timeframe)
+    return build_analysis(ticker, timeframe)

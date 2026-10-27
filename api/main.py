@@ -13,8 +13,14 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from api.rate_limit import RateLimitMiddleware, SecurityHeadersMiddleware
-from api.routes import meta, stock, screener, predictions, portfolio
-from api import accuracy, compute, db
+from api.observability import RequestLogMiddleware, metrics_text
+from api.routes import meta, stock, screener, predictions, portfolio, jobs as jobs_routes
+from api import accuracy, compute, db, jobs
+
+# Process role (12-factor): "all" (default; API + in-process worker + loops,
+# used by the single free Hugging Face container), "api" (serve requests
+# only), or run scripts/worker.py / scripts/scheduler.py for the other roles.
+ROLE = os.environ.get("SENSEI_ROLE", "all")
 
 logger = logging.getLogger("sensei.prewarm")
 
@@ -91,17 +97,21 @@ def _accuracy_snapshot_loop():
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     db.init_db()
+    stop = threading.Event()
 
-    # Prewarm disabled for local dev — the concurrent startup burst (full ML
-    # pipeline across ~50+ tickers) was getting the process hard-killed by a
-    # resource limit in this environment within ~15s of boot. Re-enable
-    # before deploying.
-    if os.environ.get("SENSEI_ENABLE_PREWARM") == "1":
-        threading.Thread(target=_prewarm_loop, daemon=True).start()
-        threading.Thread(target=_prediction_prewarm_loop, daemon=True).start()
-
-    threading.Thread(target=_accuracy_snapshot_loop, daemon=True).start()
+    if ROLE == "all":
+        # Prewarm disabled by default for local dev — the concurrent startup
+        # burst (full ML pipeline across ~50+ tickers) was getting the process
+        # hard-killed by a resource limit within ~15s of boot. With the
+        # stale-while-revalidate cache the 240 s loop refreshes in the
+        # background and never stampedes (single-flight per key).
+        if os.environ.get("SENSEI_ENABLE_PREWARM") == "1":
+            threading.Thread(target=_prewarm_loop, daemon=True).start()
+            threading.Thread(target=_prediction_prewarm_loop, daemon=True).start()
+        threading.Thread(target=_accuracy_snapshot_loop, daemon=True).start()
+        threading.Thread(target=jobs.worker_loop, args=(stop,), daemon=True, name="job-worker").start()
     yield
+    stop.set()  # graceful shutdown: worker finishes its current job, claims no more
 
 
 app = FastAPI(title="Sensei AI API", version="0.1.0", lifespan=lifespan)
@@ -113,11 +123,12 @@ app.add_middleware(
     path_limits={"/analysis": 20, "/trade": 20, "/portfolio": 60, "/history": 60},
 )
 app.add_middleware(SecurityHeadersMiddleware)
+app.add_middleware(RequestLogMiddleware)
 
-# Set ALLOWED_ORIGINS (comma-separated) once the frontend has a real domain,
-# e.g. "https://sensei-ai.vercel.app,https://senseiai.app". Defaults to "*"
-# so local dev keeps working without any env setup.
-_allowed_origins = os.environ.get("ALLOWED_ORIGINS", "*")
+# Strict allowlist: set ALLOWED_ORIGINS (comma-separated) to the deployed
+# frontend, e.g. "https://sensei-ai.vercel.app". Defaults to local dev only.
+# "*" is still accepted for a throwaway demo but is not the default.
+_allowed_origins = os.environ.get("ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"] if _allowed_origins == "*" else _allowed_origins.split(","),
@@ -130,6 +141,7 @@ app.include_router(stock.router, prefix="/api")
 app.include_router(screener.router, prefix="/api")
 app.include_router(predictions.router, prefix="/api")
 app.include_router(portfolio.router, prefix="/api")
+app.include_router(jobs_routes.router, prefix="/api")
 
 
 DISCLAIMER = "Sensei AI is for education and research only. It is not investment advice."
@@ -157,3 +169,10 @@ def ready():
     except Exception:
         return JSONResponse(status_code=503, content={"status": "db unavailable"})
     return {"status": "ready", "breakers": {k: b.state for k, b in BREAKERS.items()}}
+
+
+@app.get("/api/metrics")
+def metrics():
+    from fastapi.responses import PlainTextResponse
+
+    return PlainTextResponse(metrics_text(), media_type="text/plain; version=0.0.4")

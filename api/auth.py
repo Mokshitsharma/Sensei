@@ -14,8 +14,10 @@ import os
 import jwt
 from fastapi import Header, HTTPException
 from jwt import PyJWKClient
+from jwt.exceptions import PyJWKClientConnectionError
 
 from api.cache import ttl_cache
+from src.security.outbound import BREAKERS
 
 
 def _default_jwks_url() -> str:
@@ -34,16 +36,33 @@ _JWKS_URL = os.environ.get("CLERK_JWKS_URL", _default_jwks_url())
 
 @ttl_cache(3600)
 def _jwks_client() -> PyJWKClient:
-    return PyJWKClient(_JWKS_URL, timeout=5)
+    # lifespan=3600: the fetched key set is reused for an hour, so a Clerk
+    # outage shorter than that does not affect logged-in users (cached fallback).
+    return PyJWKClient(_JWKS_URL, timeout=5, lifespan=3600)
 
 
 def get_current_user_id(authorization: str | None = Header(default=None)) -> str:
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Missing bearer token")
     token = authorization.removeprefix("Bearer ").strip()
+    if not token or len(token) > 4096:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
 
+    breaker = BREAKERS["clerk_jwks"]
+    if not breaker.allow():
+        raise HTTPException(status_code=503, detail="Sign-in service unavailable, retry shortly",
+                            headers={"Retry-After": "60"})
     try:
         signing_key = _jwks_client().get_signing_key_from_jwt(token)
+        breaker.record(True)
+    except PyJWKClientConnectionError:
+        breaker.record(False)  # only network failures count towards opening the circuit
+        raise HTTPException(status_code=503, detail="Sign-in service unavailable, retry shortly",
+                            headers={"Retry-After": "30"})
+    except Exception:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+
+    try:
         payload = jwt.decode(
             token,
             signing_key.key,
