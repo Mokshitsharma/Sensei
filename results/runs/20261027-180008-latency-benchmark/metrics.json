@@ -1,0 +1,32 @@
+{
+  "pipeline_cold_p50_seconds": {
+    "value": 0.40731419999792706,
+    "ci_low": null,
+    "ci_high": null,
+    "n": 5
+  },
+  "pipeline_cold_p95_seconds": {
+    "value": 0.6679208999987167,
+    "ci_low": null,
+    "ci_high": null,
+    "n": 5
+  },
+  "pipeline_warm_p50_seconds": {
+    "value": 0.19966800000111107,
+    "ci_low": null,
+    "ci_high": null,
+    "n": 5
+  },
+  "pipeline_warm_p95_seconds": {
+    "value": 0.2051539199987019,
+    "ci_low": null,
+    "ci_high": null,
+    "n": 5
+  },
+  "speedup_median_cold_over_warm": {
+    "value": 2.03259118645245,
+    "ci_low": null,
+    "ci_high": null,
+    "n": 5
+  }
+}

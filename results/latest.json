@@ -1,3 +1,4 @@
 {
-  "backtest": "results/runs/20261027-111713-backtest-walkforward"
+  "backtest": "results/runs/20261027-111713-backtest-walkforward",
+  "latency": "results/runs/20261027-180008-latency-benchmark"
 }

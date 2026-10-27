@@ -1,0 +1,46 @@
+{
+  "generated_by": "scripts/benchmark_pipeline.py",
+  "ticker": "HDFCBANK.NS",
+  "rows": 497,
+  "repeats": 5,
+  "cold": {
+    "n": 5,
+    "p50_s": 0.40731419999792706,
+    "p95_s": 0.6679208999987167,
+    "mean_s": 0.46407409999883387,
+    "min_s": 0.3801783999988402,
+    "max_s": 0.7298373999983596
+  },
+  "warm": {
+    "n": 5,
+    "p50_s": 0.19966800000111107,
+    "p95_s": 0.2051539199987019,
+    "mean_s": 0.19909150000021328,
+    "min_s": 0.19218460000047344,
+    "max_s": 0.20634449999852222
+  },
+  "cold_seconds": [
+    0.40731419999792706,
+    0.4202549000001454,
+    0.3801783999988402,
+    0.7298373999983596,
+    0.38278559999889694
+  ],
+  "warm_seconds": [
+    0.20039159999942058,
+    0.19218460000047344,
+    0.20634449999852222,
+    0.19966800000111107,
+    0.19686880000153906
+  ],
+  "cold_median_s": 0.40731419999792706,
+  "warm_median_s": 0.19966800000111107,
+  "speedup_median": 2.03259118645245,
+  "scope": "run_signal_pipeline only; excludes network fetches, FinBERT news, fundamentals",
+  "machine": {
+    "python": "3.11.9",
+    "processor": "Intel64 Family 6 Model 142 Stepping 9, GenuineIntel",
+    "cpu_count": 4,
+    "os": "Windows-10-10.0.19045-SP0"
+  }
+}
