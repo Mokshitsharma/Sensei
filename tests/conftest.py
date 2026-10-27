@@ -12,13 +12,23 @@ FIXTURE = ROOT / "tests" / "fixtures" / "yahoo_daily_sample.csv"
 
 @pytest.fixture(autouse=True)
 def no_network(monkeypatch):
-    """Tests must never hit the network: any socket connect raises."""
+    """Tests must never hit the network: any non-loopback socket connect
+    raises. Loopback stays allowed because asyncio's event loop on Windows
+    builds its self-pipe with a local socketpair."""
     import socket
+
+    real_connect = socket.socket.connect
+
+    def guard_connect(self, address, *args, **kwargs):
+        host = address[0] if isinstance(address, tuple) else address
+        if host in ("127.0.0.1", "::1", "localhost"):
+            return real_connect(self, address, *args, **kwargs)
+        raise RuntimeError("network access is disabled in tests")
 
     def guard(*args, **kwargs):
         raise RuntimeError("network access is disabled in tests")
 
-    monkeypatch.setattr(socket.socket, "connect", guard)
+    monkeypatch.setattr(socket.socket, "connect", guard_connect)
     monkeypatch.setattr(socket, "create_connection", guard)
 
 
