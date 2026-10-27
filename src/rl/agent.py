@@ -40,6 +40,7 @@ class PPOTradingAgent:
         gamma: float = 0.99,
         n_steps: int = 2048,
         batch_size: int = 64,
+        seed: Optional[int] = 42,
     ) -> None:
         self.env = DummyVecEnv([lambda: env])
 
@@ -54,6 +55,7 @@ class PPOTradingAgent:
                 n_steps=n_steps,
                 batch_size=batch_size,
                 verbose=1,
+                seed=seed,  # fixed seed: same data + timesteps -> same policy
             )
 
     def train(self, timesteps: int = 100_000) -> None:

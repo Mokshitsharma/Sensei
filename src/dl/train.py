@@ -28,12 +28,14 @@ def train_dl_models_pooled(
     epochs: int = 30,
     device: str = "cpu",
     model_name: str = "general",
+    seed: int = 42,
 ) -> None:
     """Trains one LSTM and one Temporal CNN on data pooled across every
     given ticker (defaults to all NIFTY 50). Each ticker's rolling
     sequence windows are built independently (via its own
     TimeSeriesDataset) and only combined at the dataset level — a training
     sequence never spans two different stocks' price histories."""
+    torch.manual_seed(seed)  # weight init + DataLoader shuffling are reproducible
     tickers = list(tickers or NIFTY_50.values())
 
     print(f"Building pooled dataset from {len(tickers)} tickers...")
