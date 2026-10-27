@@ -77,26 +77,18 @@ def analyse(run: Path) -> dict:
     sc["hit"] = ((sc["pred"] > 0) == (sc[label] > 0)).astype(int)
     sc["up"] = (sc[label] > 0).astype(int)
     g = sc.groupby("date").agg(h=("hit", "sum"), u=("up", "sum"), n=("hit", "size"))
-    hr = S.hit_rate_cluster_bootstrap(g["h"].values, g["n"].values, n_boot=N_BOOT, block=BLOCK, seed=SEED)
-    base = S.hit_rate_cluster_bootstrap(g["u"].values, g["n"].values, n_boot=N_BOOT, block=BLOCK, seed=SEED)
-    rng = np.random.default_rng(SEED)
-    hv, uv, nv = g["h"].values, g["u"].values, g["n"].values
-    diffs = []
-    for _ in range(N_BOOT):
-        i = S.stationary_bootstrap_indices(len(g), BLOCK, rng)
-        diffs.append((hv[i].sum() - uv[i].sum()) / nv[i].sum())
-    lo, hi = np.percentile(diffs, [2.5, 97.5])
+    dchr = S.day_clustered_hit_rate(g["h"].values, g["u"].values, g["n"].values, n_boot=N_BOOT, seed=SEED)
     nonoverlap_dates = g.index[::5]  # 5-day labels overlap; keep every 5th date
     gn = g.loc[nonoverlap_dates]
+    p_base = dchr["always_up_baseline"]["value"]
+    b_test = S.binomial_vs_baseline(int(gn["h"].sum()), int(gn["n"].sum()), p_base)
     out["hit_rate"] = {
-        "rf_directional": hr,
-        "always_up_baseline": base,
-        "rf_minus_always_up": S.metric((hv.sum() - uv.sum()) / nv.sum(), float(lo), float(hi), n=int(nv.sum())),
-        "binomial_vs_50pct_all_ticker_days": S.binomial_vs_half(int(hv.sum()), int(nv.sum())),
-        "binomial_vs_50pct_non_overlapping": S.binomial_vs_half(int(gn["h"].sum()), int(gn["n"].sum())),
-        "note": "All-ticker-days binomial assumes independence, which overlapping 5-day labels and "
-                "cross-sectional correlation violate; prefer the cluster-bootstrap CI and the "
-                "non-overlapping test.",
+        "rf_directional": dchr["rf_directional"],
+        "always_up_baseline": dchr["always_up_baseline"],
+        "rf_minus_always_up": dchr["rf_minus_always_up"],
+        "binomial_vs_always_up_non_overlapping": b_test,
+        "note": "Day-clustered bootstrap (10,000 resamples, fixed seed) resamples trading days "
+                "keeping all tickers of a day together. Binomial test tests against the always-up base rate.",
     }
 
     out["permutation"] = {
@@ -165,15 +157,20 @@ def results_block(a: dict) -> str:
                      f"| {pct(p['max_drawdown']['value'])} [{pct(p['max_drawdown']['ci_low'])}, {pct(p['max_drawdown']['ci_high'])}] "
                      f"| {pct(p['total_return']['value'])} | {d} |")
     h = a["hit_rate"]
-    b = h["binomial_vs_50pct_non_overlapping"]
+    b = h.get("binomial_vs_always_up_non_overlapping")
     lines += [
         "",
         f"- RF 5-day directional hit rate: {pct(h['rf_directional']['value'])} "
         f"[{pct(h['rf_directional']['ci_low'])}, {pct(h['rf_directional']['ci_high'])}] (n = {h['rf_directional']['n']:,} ticker-days); "
-        f"always-predict-up baseline: {pct(h['always_up_baseline']['value'])}; difference "
+        f"always-predict-up baseline: {pct(h['always_up_baseline']['value'])} "
+        f"[{pct(h['always_up_baseline']['ci_low'])}, {pct(h['always_up_baseline']['ci_high'])}]; difference "
         f"{pct(h['rf_minus_always_up']['value'])} [{pct(h['rf_minus_always_up']['ci_low'])}, {pct(h['rf_minus_always_up']['ci_high'])}].",
-        f"- Binomial test vs 50% (non-overlapping 5-day windows, n = {b['n']:,}): hit rate {pct(b['hit_rate'])}, p = {b['p_value']:.3g}.",
     ]
+    if b:
+        lines.append(
+            f"- Binomial test vs always-up baseline ({pct(b['baseline_p0'])}, non-overlapping 5-day windows, n = {b['n']:,}): "
+            f"hit rate {pct(b['hit_rate'])}, p = {b['p_value']:.3g}."
+        )
     for k in ("rf", "rf_hmm"):
         circ, shuf = a["permutation"][k]
         pt = a["paired_across_tickers"][k]["sharpe"]
@@ -233,6 +230,21 @@ def replace_block(path: Path, block: str, tag: str = "RESULTS") -> None:
     path.write_text(f"{pre}{start}\n{block}\n{end}{post}", encoding="utf-8")
 
 
+
+
+def limitations_markdown() -> str:
+    return (
+        "## Limitations\n\n"
+        "- **Survivorship bias:** The backtest universe applies today's Nifty 50 constituents retrospectively from 2018 to 2026 "
+        "(and only the 45 tickers with continuous price history across the window), ignoring historical index additions and deletions.\n"
+        "- **Execution cost assumptions:** A flat 20 bps cost per side is assumed with no slippage or market impact modeled; "
+        "real-world execution in volatile conditions would degrade net performance further.\n"
+        "- **No demonstrated edge over buy-and-hold:** The strategy fails to achieve a statistically significant edge over equal-weight "
+        "buy-and-hold; the paired Sharpe difference 95% bootstrap confidence interval includes zero and is predominantly negative.\n"
+        "- **Educational and research use only:** Not investment advice, a recommendation, or an offer to buy/sell securities. "
+        "Past backtest results do not guarantee future live performance."
+    )
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run-dir", default=None)
@@ -244,7 +256,7 @@ def main() -> int:
     (run / "analysis.json").write_text(json.dumps(a, indent=2))
     (run / "metrics.json").write_text(json.dumps(m, indent=2))
     block = results_block(a)
-    (run / "report.md").write_text("# Walk-forward backtest report\n\n" + block + "\n", encoding="utf-8")
+    (run / "report.md").write_text("# Walk-forward backtest report\n\n" + block + "\n\n" + limitations_markdown() + "\n", encoding="utf-8")
     update_index(run, a, m)
     store_in_duckdb(run, m)
     write_latest("backtest", run)

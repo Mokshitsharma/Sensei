@@ -65,3 +65,23 @@ def test_hit_rate_cluster_bootstrap():
     out = S.hit_rate_cluster_bootstrap(h, n, n_boot=500, block=2, seed=0)
     assert out["value"] == pytest.approx(10 / 16)
     assert out["n"] == 16 and out["n_dates"] == 4
+
+
+def test_day_clustered_hit_rate():
+    h = np.array([3, 2, 4, 1])
+    u = np.array([2, 3, 3, 2])
+    n = np.array([4, 4, 4, 4])
+    out = S.day_clustered_hit_rate(h, u, n, n_boot=1000, seed=42)
+    assert out["rf_directional"]["value"] == pytest.approx(10 / 16)
+    assert out["always_up_baseline"]["value"] == pytest.approx(10 / 16)
+    assert out["rf_minus_always_up"]["value"] == pytest.approx(0.0)
+    assert out["rf_directional"]["ci_low"] <= out["rf_directional"]["value"] <= out["rf_directional"]["ci_high"]
+
+
+def test_binomial_vs_baseline():
+    b = S.binomial_vs_baseline(55, 100, 0.53)
+    assert b["k"] == 55
+    assert b["n"] == 100
+    assert b["baseline_p0"] == 0.53
+    assert b["hit_rate"] == 0.55
+    assert 0 <= b["p_value"] <= 1.0

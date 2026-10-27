@@ -95,6 +95,44 @@ def bootstrap_portfolio(returns: dict[str, np.ndarray], *, n_boot: int, block: f
     return out
 
 
+def day_clustered_hit_rate(hits_by_date: np.ndarray, ups_by_date: np.ndarray, counts_by_date: np.ndarray, *,
+                           n_boot: int = 10_000, seed: int = 20261026, alpha: float = 0.05) -> dict:
+    """Hit rate pooled over ticker-days with day-clustered bootstrap.
+    Resamples trading days with replacement, keeping all tickers of a day together.
+    Returns point estimates and percentile 95% CIs for RF hit rate, always-up baseline,
+    and their paired difference.
+    """
+    hits = np.asarray(hits_by_date, float)
+    ups = np.asarray(ups_by_date, float)
+    counts = np.asarray(counts_by_date, float)
+    n_days = len(hits)
+    total_n = int(counts.sum())
+
+    rf_obs = float(hits.sum() / total_n)
+    base_obs = float(ups.sum() / total_n)
+    diff_obs = float(rf_obs - base_obs)
+
+    rng = np.random.default_rng(seed)
+    boot_rf = np.empty(n_boot)
+    boot_base = np.empty(n_boot)
+    boot_diff = np.empty(n_boot)
+
+    for b in range(n_boot):
+        idx = rng.integers(0, n_days, size=n_days)
+        h_sum = hits[idx].sum()
+        u_sum = ups[idx].sum()
+        n_sum = counts[idx].sum()
+        boot_rf[b] = h_sum / n_sum
+        boot_base[b] = u_sum / n_sum
+        boot_diff[b] = (h_sum - u_sum) / n_sum
+
+    return {
+        "rf_directional": metric(rf_obs, *_ci(boot_rf, alpha), n=total_n, n_dates=n_days),
+        "always_up_baseline": metric(base_obs, *_ci(boot_base, alpha), n=total_n, n_dates=n_days),
+        "rf_minus_always_up": metric(diff_obs, *_ci(boot_diff, alpha), n=total_n, n_dates=n_days),
+    }
+
+
 def hit_rate_cluster_bootstrap(hits_by_date: np.ndarray, counts_by_date: np.ndarray, *, n_boot: int,
                                block: float, seed: int) -> dict:
     """Hit rate pooled over ticker-days; CI by stationary bootstrap of dates
@@ -109,6 +147,13 @@ def hit_rate_cluster_bootstrap(hits_by_date: np.ndarray, counts_by_date: np.ndar
         bs[b] = hits_by_date[i].sum() / counts_by_date[i].sum()
     return metric(hits_by_date.sum() / counts_by_date.sum(), *_ci(bs), n=int(counts_by_date.sum()),
                   n_dates=n)
+
+
+def binomial_vs_baseline(k: int, n: int, p0: float) -> dict:
+    r = sps.binomtest(int(k), int(n), float(p0), alternative="two-sided")
+    ci = r.proportion_ci(confidence_level=0.95, method="exact")
+    return {"k": int(k), "n": int(n), "baseline_p0": float(p0), "hit_rate": k / n, "p_value": float(r.pvalue),
+            "clopper_pearson_low": float(ci.low), "clopper_pearson_high": float(ci.high)}
 
 
 def binomial_vs_half(k: int, n: int) -> dict:
