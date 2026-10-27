@@ -2,6 +2,7 @@
 near 1:1 port of the caching layer that lived in app.py — same functions,
 same TTLs, just keyed by plain args instead of st.cache_data."""
 
+import logging
 import os
 
 os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
@@ -82,13 +83,38 @@ def signal_pipeline(ticker: str, timeframe: str) -> dict:
 def decision(ticker: str, timeframe: str) -> dict:
     signals = signal_pipeline(ticker, timeframe)
     news_result = news(ticker)
-    return make_final_decision(
+    result = make_final_decision(
         signals=signals,
         news_sentiment=news_result["sentiment_score"],
         shap_values=signals.get("shap_values"),
         feature_values=signals.get("feature_values"),
         company=company_for(ticker),
     )
+    _log_signal(ticker, timeframe, result)
+    return result
+
+
+def _log_signal(ticker: str, timeframe: str, result: dict) -> None:
+    """Best effort: record the served decision in data/signals.duckdb (one row
+    per bar/ticker/model version). Never fails the request."""
+    if os.environ.get("SENSEI_SIGNAL_LOG", "1") != "1":
+        return
+    try:
+        from src.etl import signal_log
+
+        df = prices(ticker, timeframe)
+        if df is None or df.empty:
+            return
+        con = signal_log.connect()
+        try:
+            signal_log.record_signal(
+                con, ticker=ticker, as_of_date=df["date"].iloc[-1], signal=result.get("action", "HOLD"),
+                confidence=result.get("confidence"), score=result.get("score"),
+                price=float(df["close"].iloc[-1]), version=signal_log.model_version())
+        finally:
+            con.close()
+    except Exception:
+        logging.getLogger("sensei.signal_log").warning("signal log write failed", exc_info=True)
 
 
 @ttl_cache(1800, should_cache=lambda v: v.get("current_price", 0) > 0)
