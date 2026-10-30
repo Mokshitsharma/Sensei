@@ -27,6 +27,8 @@ ENV KMP_DUPLICATE_LIB_OK=TRUE \
     PORT=7860
 
 USER sensei
+# Bake FinBERT (~440 MB) into the image so the first news request doesn't download it.
+RUN python -c "from transformers import pipeline; pipeline('text-classification', model='ProsusAI/finbert')"
 # HF Spaces (Docker) expects the app on 7860; Render/Railway inject $PORT.
 EXPOSE 7860
 

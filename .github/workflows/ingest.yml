@@ -52,3 +52,16 @@ jobs:
           name: market-duckdb
           path: data/market.duckdb
           retention-days: 7
+      # Hand the fresh warehouse to the HF Space (api/hf_sync.py pulls it at boot).
+      # Needs secret HF_TOKEN (write) and variable SENSEI_HF_DATASET; skipped if unset.
+      - name: Publish DuckDB to HF Dataset
+        if: vars.SENSEI_HF_DATASET != ''
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          pip install huggingface_hub==0.26.2
+          python -c "from huggingface_hub import HfApi; HfApi().upload_file(path_or_fileobj='data/market.duckdb', path_in_repo='market.duckdb', repo_id='${{ vars.SENSEI_HF_DATASET }}', repo_type='dataset', commit_message='daily ingest')"
+      # Free Spaces sleep after ~48 h idle; a daily request keeps the demo awake.
+      - name: Ping HF Space
+        if: vars.SENSEI_SPACE_URL != ''
+        run: curl -fsS --retry 3 --max-time 60 "${{ vars.SENSEI_SPACE_URL }}/api/live" || true

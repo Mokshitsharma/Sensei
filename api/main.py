@@ -15,7 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from api.rate_limit import RateLimitMiddleware, SecurityHeadersMiddleware
 from api.observability import RequestLogMiddleware, metrics_text
 from api.routes import meta, stock, screener, predictions, portfolio, internal, jobs as jobs_routes
-from api import accuracy, compute, db, jobs
+from api import accuracy, compute, db, hf_sync, jobs
 
 # Process role (12-factor): "all" (default; API + in-process worker + loops,
 # used by the single free Hugging Face container), "api" (serve requests
@@ -96,8 +96,10 @@ def _accuracy_snapshot_loop():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    hf_sync.restore()
     db.init_db()
     stop = threading.Event()
+    threading.Thread(target=hf_sync.backup_loop, args=(stop,), daemon=True, name="hf-backup").start()
 
     if ROLE == "all":
         # Prewarm disabled by default for local dev — the concurrent startup
@@ -112,6 +114,10 @@ async def lifespan(app: FastAPI):
         threading.Thread(target=jobs.worker_loop, args=(stop,), daemon=True, name="job-worker").start()
     yield
     stop.set()  # graceful shutdown: worker finishes its current job, claims no more
+    try:
+        hf_sync.backup()  # last snapshot before the Space container goes away
+    except Exception as e:
+        logging.getLogger("sensei").warning("hf_sync: final backup failed: %s", e)
 
 
 app = FastAPI(title="Sensei AI API", version="0.1.0", lifespan=lifespan)
