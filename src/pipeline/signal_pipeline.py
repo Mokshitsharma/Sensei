@@ -14,8 +14,6 @@ from src.dl.lstm import load_model as load_lstm
 from src.dl.temporal_cnn import load_model as load_tcn
 
 from src.regimes.hmm import MarketRegimeHMM
-from src.rl.agent import PPOTradingAgent
-from src.rl.env import TradingEnv
 import numpy as np
 
 
@@ -25,7 +23,7 @@ def run_signal_pipeline(
     company: str,
     lstm_model_path: str,
     tcn_model_path: str,
-    ppo_model_path: str,
+    ppo_model_path: str = None,  # deprecated: PPO no longer used
 ) -> Dict[str, object]:
     """
     Full inference pipeline.
@@ -33,9 +31,11 @@ def run_signal_pipeline(
     Returns all intermediate signals required by decision_engine.
     """
 
-    # Clean data
+    # Clean data: carry the last known price forward over gaps, then drop
+    # leading rows that have no price yet. Never fill with 0 — a zero price
+    # poisons every rolling indicator that touches it.
     price_df = price_df.replace([np.inf, -np.inf], np.nan)
-    price_df = price_df.fillna(0)
+    price_df = price_df.ffill().dropna(subset=["close"]).reset_index(drop=True)
 
     # -----------------------------
     # Indicators
@@ -67,7 +67,9 @@ def run_signal_pipeline(
         company=company,
     )
 
-    ml_prob_up = ml_out["confidence"] / 100
+    # Share of RF trees predicting a positive 5d return (a probability in
+    # [0, 1]); "confidence" is |predicted return| and is not a probability.
+    ml_prob_up = ml_out.get("prob_up", 0.5)
 
     # -----------------------------
     # Deep Learning (LSTM + TCN)
@@ -95,24 +97,6 @@ def run_signal_pipeline(
     hmm = MarketRegimeHMM()
     hmm.fit(df)
     regime = hmm.predict(df)
-
-    # -----------------------------
-    # Reinforcement Learning (PPO)
-    # -----------------------------
-    env = TradingEnv(
-        df=feature_df,
-        feature_cols=feature_cols,
-    )
-
-    agent = PPOTradingAgent(env, model_path=ppo_model_path)
-    obs, _ = env.reset()
-
-    obs = np.array(obs, dtype=np.float32)
-
-    # Replace NaN / inf
-    obs = np.nan_to_num(obs, nan=0.0, posinf=0.0, neginf=0.0)
-
-    ppo_action = agent.act(obs)
 
     # ─────────────────────────────────────────────────────────────────────
     # SHAP values for the ML model
@@ -159,7 +143,6 @@ def run_signal_pipeline(
         "lstm_return":    lstm_return,
         "tcn_return":     tcn_return,
         "regime":         regime,
-        "ppo_action":     ppo_action,
         # New fields for explainability
         "shap_values":    shap_values,
         "feature_values": feature_values,

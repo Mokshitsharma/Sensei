@@ -75,7 +75,6 @@ def signal_pipeline(ticker: str, timeframe: str) -> dict:
         company=company_for(ticker),
         lstm_model_path="models/lstm_general.pt",
         tcn_model_path="models/tcn_general.pt",
-        ppo_model_path="models/ppo_general.zip",
     )
 
 

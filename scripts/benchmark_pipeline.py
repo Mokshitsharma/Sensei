@@ -1,4 +1,4 @@
-"""Time run_signal_pipeline (RF + LSTM + TCN + HMM + PPO + SHAP) with the
+"""Time run_signal_pipeline (RF + LSTM + TCN + HMM + SHAP) with the
 in-process model cache cleared ("cold") vs populated ("warm").
 
 Offline: prices come from the DuckDB warehouse (run scripts/ingest.py
@@ -38,14 +38,12 @@ from src.dl import lstm, temporal_cnn  # noqa: E402
 from src.etl import store  # noqa: E402
 from src.ml import model as ml_model  # noqa: E402
 from src.pipeline.signal_pipeline import run_signal_pipeline  # noqa: E402
-from src.rl import agent  # noqa: E402
 
 
 def clear_caches() -> None:
     lstm.load_model.cache_clear()
     temporal_cnn.load_model.cache_clear()
     ml_model.load_model.cache_clear()
-    agent._load_ppo_cached.cache_clear()
 
 
 def main() -> int:
@@ -72,7 +70,6 @@ def main() -> int:
             price_df=df, fundamentals={}, company=args.ticker,
             lstm_model_path="models/lstm_general.pt",
             tcn_model_path="models/tcn_general.pt",
-            ppo_model_path="models/ppo_general.zip",
         )
         return time.perf_counter() - t
 

@@ -43,7 +43,7 @@ def build_narrative(
             "trend"       – EMA / regime paragraph
             "momentum"    – RSI / MACD paragraph
             "volatility"  – ATR / vol paragraph
-            "ai_models"   – LSTM / TCN / PPO / ML summary paragraph
+            "ai_models"   – LSTM / TCN / ML summary paragraph
             "shap_story"  – top SHAP drivers in plain English
             "news"        – news sentiment line
             "summary"     – final 2-sentence synthesis
@@ -67,7 +67,6 @@ def build_narrative(
     ml_prob  = signals.get("ml_prob_up", 0.5)
     lstm_ret = signals.get("lstm_return", 0.0)
     tcn_ret  = signals.get("tcn_return", 0.0)
-    ppo_act  = signals.get("ppo_action", "HOLD")
 
     narrative = {}
 
@@ -87,7 +86,7 @@ def build_narrative(
 
     # ── AI Models ────────────────────────────────────────────────────────────
     narrative["ai_models"] = _ai_models_paragraph(
-        ml_prob, lstm_ret, tcn_ret, ppo_act
+        ml_prob, lstm_ret, tcn_ret
     )
 
     # ── SHAP Story ───────────────────────────────────────────────────────────
@@ -299,7 +298,6 @@ def _ai_models_paragraph(
     ml_prob: float,
     lstm_ret: float,
     tcn_ret: float,
-    ppo_act: str,
 ) -> str:
     ml_pct = ml_prob * 100
 
@@ -355,15 +353,7 @@ def _ai_models_paragraph(
     else:
         tcn_line = "The Temporal CNN returns a neutral forecast."
 
-    # PPO
-    ppo_phrases = {
-        "BUY":  "The PPO reinforcement-learning agent has decided to BUY, having learned this maximises portfolio value in similar past conditions.",
-        "SELL": "The PPO reinforcement-learning agent recommends SELL, based on reward signals from historical trading simulations.",
-        "HOLD": "The PPO reinforcement-learning agent recommends HOLD, choosing not to enter a new position at this juncture.",
-    }
-    ppo_line = ppo_phrases.get(ppo_act, "The PPO agent returned an ambiguous signal.")
-
-    return " ".join([ml_line, lstm_line, tcn_line, ppo_line])
+    return " ".join([ml_line, lstm_line, tcn_line])
 
 
 # Human-readable labels for technical feature names

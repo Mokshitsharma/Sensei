@@ -12,6 +12,9 @@ from typing import Dict, Optional, List
 
 from src.explainability.narrator import build_narrative
 
+# ML 1 + LSTM 1 + TCN 0.5 + regime 1. PPO and news no longer vote.
+MAX_SCORE = 3.5
+
 
 def make_final_decision(
     signals: Dict,
@@ -43,7 +46,6 @@ def make_final_decision(
     lstm_ret  = signals.get("lstm_return", 0.0)
     tcn_ret   = signals.get("tcn_return", 0.0)
     regime    = signals.get("regime", "NEUTRAL")
-    ppo_act   = signals.get("ppo_action", "HOLD")
 
     # ── ML Ensemble ──────────────────────────────────────────────────────────
     if ml_prob > 0.6:
@@ -80,25 +82,10 @@ def make_final_decision(
     else:
         explanation.append("HMM regime is NEUTRAL")
 
-    # ── PPO Agent ────────────────────────────────────────────────────────────
-    if ppo_act == "BUY":
-        score += 1
-        explanation.append("RL agent recommends BUY")
-    elif ppo_act == "SELL":
-        score -= 1
-        explanation.append("RL agent recommends SELL")
-    else:
-        explanation.append("RL agent recommends HOLD")
-
-    # ── News Sentiment ───────────────────────────────────────────────────────
-    if news_sentiment > 0.2:
-        score += 1
-        explanation.append(f"Positive news sentiment ({news_sentiment:.2f})")
-    elif news_sentiment < -0.2:
-        score -= 1
-        explanation.append(f"Negative news sentiment ({news_sentiment:.2f})")
-    else:
-        explanation.append(f"Neutral news sentiment ({news_sentiment:.2f})")
+    # ── News Sentiment (info only) ───────────────────────────────────────────
+    # Headlines have no point-in-time archive, so sentiment cannot be
+    # backtested; it is reported but does not vote.
+    explanation.append(f"News sentiment {news_sentiment:+.2f} (info only, not scored)")
 
     # ── Final Decision ───────────────────────────────────────────────────────
     if score >= 2:
@@ -108,7 +95,7 @@ def make_final_decision(
     else:
         action = "HOLD"
 
-    confidence = min(abs(score) / 5.0, 1.0)
+    confidence = min(abs(score) / MAX_SCORE, 1.0)
 
     # ── SHAP Ranking ─────────────────────────────────────────────────────────
     shap_ranked: List[Dict] = []

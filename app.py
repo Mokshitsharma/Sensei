@@ -219,7 +219,6 @@ def _cached_signal_pipeline(ticker: str, company: str, price_df: pd.DataFrame, f
         company=company,
         lstm_model_path="models/lstm_HDFCBANK_NS.pt",
         tcn_model_path="models/tcn_HDFCBANK_NS.pt",
-        ppo_model_path="models/ppo_hdfc.zip",
     )
 
 
@@ -666,8 +665,7 @@ def _render_detail_view() -> None:
                     "LSTM Forecast": f"{signals['lstm_return'] * 100:.3f}%",
                     "TCN Forecast": f"{signals['tcn_return'] * 100:.3f}%",
                     "HMM Regime": signals["regime"],
-                    "PPO Action": signals["ppo_action"],
-                    "Ensemble Score": f"{decision['score']:.1f} / 5.0",
+                    "Ensemble Score": f"{decision['score']:.1f} / 3.5",
                 }
                 st.table(pd.DataFrame.from_dict(raw_signals, orient="index", columns=["Value"]))
 

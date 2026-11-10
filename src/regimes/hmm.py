@@ -85,3 +85,20 @@ class MarketRegimeHMM:
             return "BULL"
         else:
             return "BEAR"
+
+    # =====================================================
+    # PREDICT REGIME SERIES
+    # =====================================================
+    def predict_series(self, df: pd.DataFrame) -> pd.Series:
+        """Regime label for every row that has a return, indexed like df.
+        Uses Viterbi over the whole input, so only pass data up to the
+        date you are labelling (it looks ahead within its input)."""
+        if not self.fitted:
+            raise ValueError("HMM model not fitted")
+        col = "close" if "close" in df.columns else "Close"
+        returns = df[col].pct_change().dropna()
+        returns = returns[abs(returns) < 0.5]
+        states = self.model.predict(returns.values.reshape(-1, 1))
+        bull_state = int(np.argmax(self.model.means_.flatten()))
+        labels = np.where(states == bull_state, "BULL", "BEAR")
+        return pd.Series(labels, index=returns.index, name="regime")

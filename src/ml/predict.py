@@ -26,6 +26,7 @@ def predict_next_week(
             "prediction": 0.0,
             "direction": "NEUTRAL",
             "confidence": 0.0,
+            "prob_up": 0.5,
         }
 
     # Must match the exact 9-column schema the model was trained on
@@ -37,18 +38,34 @@ def predict_next_week(
     latest_X = df[feature_cols].iloc[-1:].values
     y_pred = predict(model, latest_X)[0]
 
+    prob_up = 0.5
     if task == "classification":
         prob = predict_proba(model, latest_X)[0]
         confidence = prob * 100
         direction = "UP" if prob >= 0.5 else "DOWN"
         prediction = prob
+        prob_up = float(prob)
     else:
         direction = "UP" if y_pred > 0 else "DOWN"
         confidence = min(abs(y_pred) * 100, 100)
         prediction = y_pred
+        prob_up = tree_vote_prob_up(model, latest_X)
 
     return {
         "prediction": float(prediction),
         "direction": direction,
         "confidence": round(float(confidence), 2),
+        "prob_up": prob_up,
     }
+
+
+def tree_vote_prob_up(model, X) -> float:
+    """Fraction of an ensemble regressor's trees that predict a positive
+    return for the single row X. Falls back to 1/0 on the sign of the
+    prediction for models without `estimators_`."""
+    trees = getattr(model, "estimators_", None)
+    if trees is None:
+        return 1.0 if float(model.predict(X)[0]) > 0 else 0.0
+    trees = list(trees.ravel()) if hasattr(trees, "ravel") else list(trees)
+    votes = [float(t.predict(X)[0]) > 0 for t in trees]
+    return float(np.mean(votes)) if votes else 0.5
