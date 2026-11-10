@@ -7,10 +7,12 @@ re-running an ingestion over the same window leaves the table unchanged.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
-import duckdb
 import pandas as pd
+
+if TYPE_CHECKING:
+    import duckdb
 
 DEFAULT_DB_PATH = Path("data") / "market.duckdb"
 DEFAULT_PARQUET_PATH = Path("data") / "prices.parquet"
@@ -44,6 +46,8 @@ CREATE TABLE IF NOT EXISTS ingest_runs (
 
 
 def connect(db_path: Optional[str | Path] = None) -> duckdb.DuckDBPyConnection:
+    import duckdb  # lazy: parquet readers and the lean API do not need DuckDB
+
     path = Path(db_path) if db_path is not None else DEFAULT_DB_PATH
     if str(path) != ":memory:":
         path.parent.mkdir(parents=True, exist_ok=True)
