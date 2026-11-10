@@ -14,7 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from api.rate_limit import RateLimitMiddleware, SecurityHeadersMiddleware
 from api.observability import RequestLogMiddleware, metrics_text
-from api.routes import meta, stock, screener, predictions, portfolio, internal, jobs as jobs_routes
+from api.routes import meta, stock, screener, predictions, portfolio, internal, horizon, jobs as jobs_routes
 from api import accuracy, compute, db, hf_sync, jobs
 
 # Process role (12-factor): "all" (default; API + in-process worker + loops,
@@ -153,6 +153,7 @@ app.include_router(predictions.router, prefix="/api")
 app.include_router(portfolio.router, prefix="/api")
 app.include_router(jobs_routes.router, prefix="/api")
 app.include_router(internal.router, prefix="/api")
+app.include_router(horizon.router, prefix="/api")
 
 
 DISCLAIMER = "Sensei AI is for education and research only. It is not investment advice."
