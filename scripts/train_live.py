@@ -23,13 +23,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from src.data.clean import clean_prices, trading_calendar  # noqa: E402
 from src.data.nifty50 import INDEX_TICKER, backtest_universe  # noqa: E402
 from src.etl.store import DEFAULT_PARQUET_PATH, read_prices_parquet  # noqa: E402
 from src.horizon.features import FEATURES, build_panel  # noqa: E402
-from src.horizon.model import HorizonModel  # noqa: E402
+from src.horizon.model import HorizonModel, SeqContext  # noqa: E402
 from src.horizon.regime import calm_probability, fit_regime, index_log_returns  # noqa: E402
 
 TEST_KEYS = ["buy_precision", "buy_coverage", "base_rate", "buy_edge", "buy_precision_lo", "buy_precision_hi",
@@ -68,7 +69,12 @@ def main() -> int:
     for h in hs:
         t0 = time.time()
         train = panel[panel[f"end_{h}"].notna() & (panel[f"end_{h}"] <= last) & (pos % stride == 0)]
-        m = HorizonModel(horizon=h, cost=cost).fit(train)
+        kind = run["horizons"][str(h)].get("model_kind", "lgbm")
+        seq = None
+        if kind == "tcn":
+            from src.horizon.deep import NUM, sequence_index
+            seq = SeqContext(panel[NUM].to_numpy(np.float32), sequence_index(panel))
+        m = HorizonModel(horizon=h, cost=cost, kind=kind).fit(train, seq)
         m.save(out)
         r = run["horizons"][str(h)]
         bundle["horizons"][str(h)] = {
@@ -77,7 +83,7 @@ def main() -> int:
             "validation": {k: r["validation"].get(k) for k in TEST_KEYS},
             "train_meta": m.meta,
         }
-        print(f"h={h}: {len(train)} rows, {time.time() - t0:.0f}s")
+        print(f"h={h} ({kind}): {len(train)} rows, {time.time() - t0:.0f}s")
     (out / "bundle.json").write_text(json.dumps(bundle, indent=2, default=str))
     size = sum(f.stat().st_size for f in out.iterdir())
     print(f"wrote {out} ({size / 1e6:.1f} MB)")

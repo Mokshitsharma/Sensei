@@ -98,8 +98,8 @@ def build_report(run: dict) -> str:
     L.append("")
 
     L.append("## Validation period (where thresholds were chosen)\n")
-    L.append("| Horizon | Mode | Validation period | Threshold | Regime filter | BUY precision [95% CI] | Coverage | Base rate | Precision − base [95% CI] | MAPE (flat) | 10–90% band hit | Target met on validation |")
-    L.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
+    L.append("| Horizon | Classifier (validation AUC) | Mode | Validation period | Threshold | Regime filter | BUY precision [95% CI] | Coverage | Base rate | Precision − base [95% CI] | MAPE (flat) | 10–90% band hit | Target met on validation |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for h in cfg["horizons"]:
         r = run["horizons"].get(str(h))
         if not r:
@@ -107,7 +107,10 @@ def build_report(run: dict) -> str:
         sp, rule, m = r["split"], r["rule"], r["validation"]
         mode = "held-out test follows" if sp["mode"] == "held_out_test" else \
             "**validation only: insufficient history for held-out test; numbers are in-sample for the tuning**"
-        L.append(f"| {HORIZON_LABELS.get(h, h)} | {mode} | {sp['val_start']} → {sp['val_end']} | "
+        sel = r.get("model_selection") or []
+        auc = ", ".join(f"{c['kind'].upper()} {c['validation_auc']:.3f}" for c in sel)
+        clf = r.get("model_kind", "lgbm").upper() + (f" ({auc})" if auc else "")
+        L.append(f"| {HORIZON_LABELS.get(h, h)} | {clf} | {mode} | {sp['val_start']} → {sp['val_end']} | "
                  f"P ≥ {rule['buy_threshold']:.2f} | {'on' if rule['use_regime'] else 'off'} | "
                  f"{_p(m.get('buy_precision'))}{_ci(m.get('buy_precision_lo'), m.get('buy_precision_hi'))} | "
                  f"{_p(m.get('buy_coverage'))} | {_p(m.get('base_rate'))} | {_pp(m.get('buy_edge'))}"

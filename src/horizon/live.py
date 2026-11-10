@@ -21,7 +21,7 @@ import pandas as pd
 
 from src.data.nifty50 import INDEX_TICKER
 from src.horizon.features import HORIZON_LABELS, build_panel
-from src.horizon.model import HorizonModel
+from src.horizon.model import HorizonModel, SeqContext
 from src.horizon.regime import RegimeParams, calm_probability, index_log_returns
 from src.horizon.signal import Calibrator, SignalRule
 
@@ -54,12 +54,17 @@ def latest_signals(bars: pd.DataFrame, bundle: dict | None = None, as_of: str | 
     panel["p_calm"] = panel["date"].map(p_calm).astype("float32")
     if as_of is not None:
         panel = panel[panel["date"] <= pd.Timestamp(as_of)]
-    latest = panel.loc[panel.groupby("ticker")["date"].idxmax()].reset_index(drop=True)
+    panel = panel.reset_index(drop=True)
+    latest = panel.loc[panel.groupby("ticker")["date"].idxmax()]  # keeps panel row positions (TCN windows)
+    seq = None
+    if any(bundle["horizons"][h]["model"].kind == "tcn" for h in hs):
+        from src.horizon.deep import NUM, sequence_index
+        seq = SeqContext(panel[NUM].to_numpy(np.float32), sequence_index(panel))
 
     rows = []
     for h in hs:
         spec = bundle["horizons"][h]
-        pred = spec["model"].predict(latest)
+        pred = spec["model"].predict(latest, seq)
         p_cal = spec["calibrator"](pred["p_raw"])
         sig = spec["rule"].decide(p_cal, latest["p_calm"], latest["idx_ret_63"])
         t = spec.get("test") or {}

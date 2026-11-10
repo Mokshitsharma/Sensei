@@ -78,6 +78,8 @@ def run_batch(args) -> int:
     cfg = EngineConfig(cost=args.cost, refit_every=args.refit_every, cutoff_every=args.cutoff_every)
     if args.horizons:
         cfg.horizons = [int(x) for x in args.horizons.split(",")]
+    if args.tcn_horizons:
+        cfg.tcn_horizons = [int(x) for x in args.tcn_horizons.split(",")]
     run_id = time.strftime("%Y%m%d-%H%M%S", time.gmtime())
     out = Path(args.out or OUT_ROOT / run_id)
     for sub in ("horizons", "predictions", "per_stock"):
@@ -146,6 +148,7 @@ def run_horizon(panel, cal, regimes, h: int, cfg: EngineConfig, out: Path) -> No
             "curve_validation": precision_coverage_curve(val, cfg.cost),
             "curve_test": precision_coverage_curve(test, cfg.cost) if len(test) else [],
             "folds": folds_to_records(folds),
+            "model_kind": "tcn" if h in cfg.tcn_horizons else "lgbm",
         }
         if len(test):
             ps = per_stock(test, h, cfg.cost, cfg.cutoff_every)
@@ -200,11 +203,30 @@ def assemble(out: Path) -> dict:
     return run
 
 
+def validation_auc(run_dir: Path, h: int) -> float:
+    """AUC of the raw probability on the horizon's validation days. All
+    validation labels resolve before the test window, so choosing a model
+    on it does not touch the test period."""
+    from sklearn.metrics import roc_auc_score
+
+    p = pd.read_parquet(run_dir / "predictions" / f"h{h}.parquet", columns=["period", "p_raw", "fwd"])
+    p = p[p["period"].astype(str) == "validation"]
+    cost = json.loads((run_dir / "meta.json").read_text())["config"]["cost"]
+    return float(roc_auc_score(p["fwd"] > np.log1p(cost), p["p_raw"]))
+
+
+IGNORE_CFG = {"horizons", "tcn_horizons"}
+
+
 def merge(args) -> int:
+    """Combine batch folders. When several folders hold the same horizon
+    (e.g. a LightGBM and a TCN classifier), keep the one with the higher
+    validation AUC and record every candidate's numbers."""
     srcs = [Path(s) for s in args.merge]
     metas = [json.loads((s / "meta.json").read_text()) for s in srcs]
     hashes = {m["data"]["sha256_16"] for m in metas}
-    cfgs = {json.dumps({k: v for k, v in m["config"].items() if k != "horizons"}, sort_keys=True) for m in metas}
+    cfgs = {json.dumps({k: v for k, v in m["config"].items() if k not in IGNORE_CFG}, sort_keys=True)
+            for m in metas}
     if len(hashes) > 1 or len(cfgs) > 1:
         print("refusing to merge: batches used different price data or settings", file=sys.stderr)
         return 1
@@ -212,11 +234,35 @@ def merge(args) -> int:
     out = Path(args.out or OUT_ROOT / run_id)
     for sub in ("horizons", "predictions", "per_stock"):
         (out / sub).mkdir(parents=True, exist_ok=True)
+    cands: dict[int, list[Path]] = {}
     for s in srcs:
-        for sub in ("horizons", "predictions", "per_stock"):
-            for f in (s / sub).glob("*"):
-                shutil.copy2(f, out / sub / f.name)
+        for f in (s / "horizons").glob("h*.json"):
+            cands.setdefault(int(f.stem[1:]), []).append(s)
+    tcn_final = []
+    for h, dirs in sorted(cands.items()):
+        scored = []
+        for d in dirs:
+            rec = json.loads((d / "horizons" / f"h{h}.json").read_text())
+            kind = rec.get("model_kind") or ("tcn" if h in json.loads((d / "meta.json").read_text())["config"]
+                                             .get("tcn_horizons", []) else "lgbm")
+            scored.append({"dir": d, "kind": kind, "val_auc": validation_auc(d, h), "test": rec["test"]})
+        best = max(scored, key=lambda c: c["val_auc"])
+        rec = json.loads((best["dir"] / "horizons" / f"h{h}.json").read_text())
+        rec["model_kind"] = best["kind"]
+        rec["model_selection"] = [{"kind": c["kind"], "run": c["dir"].name,
+                                   "validation_auc": round(c["val_auc"], 4), "test": c["test"]} for c in scored]
+        (out / "horizons" / f"h{h}.json").write_text(json.dumps(rec, indent=2, default=str))
+        shutil.copy2(best["dir"] / "predictions" / f"h{h}.parquet", out / "predictions" / f"h{h}.parquet")
+        ps = best["dir"] / "per_stock" / f"h{h}.csv"
+        if ps.exists():
+            shutil.copy2(ps, out / "per_stock" / ps.name)
+        if best["kind"] == "tcn":
+            tcn_final.append(h)
+        if len(scored) > 1:
+            print(f"h={h}: " + ", ".join(f"{c['kind']} val AUC {c['val_auc']:.4f}" for c in scored)
+                  + f" -> {best['kind']}")
     meta = {**metas[0], "run_id": out.name, "merged_from": [s.name for s in srcs]}
+    meta["config"] = {**meta["config"], "tcn_horizons": tcn_final}
     (out / "meta.json").write_text(json.dumps(meta, indent=2))
     run = assemble(out)
     OUT_ROOT.mkdir(parents=True, exist_ok=True)
@@ -248,6 +294,7 @@ def main() -> int:
     p.add_argument("--refit-every", type=int, default=63)
     p.add_argument("--cutoff-every", type=int, default=10)
     p.add_argument("--out", default=None)
+    p.add_argument("--tcn-horizons", default=None, help="horizons whose classifier is the TCN")
     p.add_argument("--replay", nargs=2, metavar=("TICKER", "DATE"))
     p.add_argument("--merge", nargs="+", metavar="RUN_DIR")
     args = p.parse_args()

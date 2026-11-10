@@ -35,36 +35,58 @@ def log_cost(cost: float) -> float:
 
 
 @dataclass
+class SeqContext:
+    """Full-panel numeric features (rows aligned with the panel's RangeIndex,
+    p_calm filled for the current regime fit) and each row's lookback window.
+    Needed only by the TCN classifier."""
+    numeric: np.ndarray
+    seq_idx: np.ndarray
+
+
+@dataclass
 class HorizonModel:
     horizon: int
     cost: float
+    kind: str = "lgbm"  # classifier: "lgbm" or "tcn"; quantiles are always LightGBM
     clf: lgb.Booster | None = None
+    tcn: object | None = None
     quantiles: dict[float, lgb.Booster] = field(default_factory=dict)
     meta: dict = field(default_factory=dict)
 
-    def fit(self, train: pd.DataFrame) -> "HorizonModel":
+    def fit(self, train: pd.DataFrame, seq: SeqContext | None = None) -> "HorizonModel":
         X = train[FEATURES]
         y_ret = train[f"fwd_{self.horizon}"].to_numpy()
         y_cls = (y_ret > log_cost(self.cost)).astype(int)
-        clf = lgb.LGBMClassifier(objective="binary", n_estimators=N_TREES_CLF, **BASE_PARAMS)
-        clf.fit(X, y_cls, categorical_feature=CATEGORICAL)
-        self.clf = clf.booster_
+        if self.kind == "tcn":
+            from src.horizon.deep import Scaler, TCNClassifier
+
+            rows = train.index.to_numpy()
+            scaler = Scaler.fit(seq.numeric[rows])
+            self.tcn = TCNClassifier(scaler).fit(scaler(seq.numeric[seq.seq_idx[rows]]), y_cls)
+        else:
+            clf = lgb.LGBMClassifier(objective="binary", n_estimators=N_TREES_CLF, **BASE_PARAMS)
+            clf.fit(X, y_cls, categorical_feature=CATEGORICAL)
+            self.clf = clf.booster_
         for q in QUANTILES:
             reg = lgb.LGBMRegressor(objective="quantile", alpha=q, n_estimators=N_TREES_Q, **BASE_PARAMS)
             reg.fit(X, y_ret, categorical_feature=CATEGORICAL)
             self.quantiles[q] = reg.booster_
         self.meta = {
-            "horizon": self.horizon, "cost": self.cost, "train_rows": int(len(train)),
+            "horizon": self.horizon, "cost": self.cost, "kind": self.kind, "train_rows": int(len(train)),
             "train_max_date": str(pd.Timestamp(train["date"].max()).date()),
             "train_max_target_end": str(pd.Timestamp(train[f"end_{self.horizon}"].max()).date()),
             "train_base_rate": float(y_cls.mean()),
         }
         return self
 
-    def predict(self, X: pd.DataFrame) -> pd.DataFrame:
+    def predict(self, X: pd.DataFrame, seq: SeqContext | None = None) -> pd.DataFrame:
         X = X[FEATURES]
         out = pd.DataFrame(index=X.index)
-        out["p_raw"] = self.clf.predict(X)
+        if self.kind == "tcn":
+            rows = X.index.to_numpy()
+            out["p_raw"] = self.tcn.predict(self.tcn.scaler(seq.numeric[seq.seq_idx[rows]]))
+        else:
+            out["p_raw"] = self.clf.predict(X)
         qs = np.column_stack([self.quantiles[q].predict(X) for q in QUANTILES])
         qs.sort(axis=1)  # quantile regressors are fitted separately and can cross
         out["q10"], out["q50"], out["q90"] = qs[:, 0], qs[:, 1], qs[:, 2]
@@ -74,7 +96,10 @@ class HorizonModel:
     def save(self, directory: str | Path) -> None:
         d = Path(directory)
         d.mkdir(parents=True, exist_ok=True)
-        _save(self.clf, d / f"h{self.horizon}_clf.txt.gz")
+        if self.kind == "tcn":
+            self.tcn.save(d, self.horizon)
+        else:
+            _save(self.clf, d / f"h{self.horizon}_clf.txt.gz")
         for q, b in self.quantiles.items():
             _save(b, d / f"h{self.horizon}_q{int(q * 100)}.txt.gz")
         (d / f"h{self.horizon}_meta.json").write_text(json.dumps(self.meta, indent=2))
@@ -83,8 +108,12 @@ class HorizonModel:
     def load(cls, directory: str | Path, horizon: int) -> "HorizonModel":
         d = Path(directory)
         meta = json.loads((d / f"h{horizon}_meta.json").read_text())
-        m = cls(horizon=horizon, cost=meta["cost"], meta=meta)
-        m.clf = _load(d / f"h{horizon}_clf.txt.gz")
+        m = cls(horizon=horizon, cost=meta["cost"], kind=meta.get("kind", "lgbm"), meta=meta)
+        if m.kind == "tcn":
+            from src.horizon.deep import TCNClassifier
+            m.tcn = TCNClassifier.load(d, horizon)
+        else:
+            m.clf = _load(d / f"h{horizon}_clf.txt.gz")
         m.quantiles = {q: _load(d / f"h{horizon}_q{int(q * 100)}.txt.gz") for q in QUANTILES}
         return m
 

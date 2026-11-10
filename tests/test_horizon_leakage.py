@@ -134,3 +134,24 @@ def test_tune_rule_picks_lowest_threshold_meeting_target():
     assert rule.buy_target_met
     assert 0.55 <= rule.buy_threshold <= 0.65  # mean P(up | p>=t) = (1+t)/2 >= 0.8 at t~0.6
     assert rule.val_buy_precision >= 0.8
+
+
+def test_tcn_predictions_unchanged_when_future_prices_change():
+    """TCN classifier: lookback windows and scaler use only past rows."""
+    import dataclasses
+    cfg = dataclasses.replace(CFG, tcn_horizons=[H])
+
+    def run_tcn(bars):
+        cal = trading_calendar(bars)
+        panel = build_panel(bars, horizons=[H])
+        rc = RegimeCache(index_log_returns(bars[bars.ticker == "^NSEI"].set_index("date")["close"]))
+        return walk_forward(panel, cal, rc, H, cfg, log=lambda *_: None)[0]
+
+    k = 800
+    a = run_tcn(synthetic_bars())
+    b = run_tcn(synthetic_bars(perturb_from=k))
+    cut = pd.bdate_range("2012-01-02", periods=N)[k - 1]
+    pa = a.loc[a.date <= cut, "p_raw"].to_numpy()
+    pb = b.loc[b.date <= cut, "p_raw"].to_numpy()
+    assert len(pa) > 100
+    np.testing.assert_allclose(pa, pb, rtol=0, atol=1e-6)

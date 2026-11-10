@@ -23,8 +23,11 @@ def current_rss_bytes() -> int:
 
         pmc = PMC()
         pmc.cb = ctypes.sizeof(PMC)
-        proc = ctypes.windll.kernel32.GetCurrentProcess()
-        ctypes.windll.psapi.GetProcessMemoryInfo(proc, ctypes.byref(pmc), pmc.cb)
+        k32, psapi = ctypes.WinDLL("kernel32"), ctypes.WinDLL("psapi")
+        k32.GetCurrentProcess.restype = wintypes.HANDLE  # default c_int truncates the 64-bit pseudo-handle
+        psapi.GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(PMC), wintypes.DWORD]
+        psapi.GetProcessMemoryInfo.restype = wintypes.BOOL
+        psapi.GetProcessMemoryInfo(k32.GetCurrentProcess(), ctypes.byref(pmc), pmc.cb)
         return int(pmc.WorkingSetSize)
     try:
         with open("/proc/self/statm") as f:

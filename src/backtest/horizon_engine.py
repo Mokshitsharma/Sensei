@@ -30,7 +30,7 @@ import numpy as np
 import pandas as pd
 
 from src.horizon.features import HORIZONS
-from src.horizon.model import HorizonModel
+from src.horizon.model import HorizonModel, SeqContext
 from src.horizon.regime import RegimeParams, calm_probability, fit_regime
 from src.horizon.signal import Calibrator, SignalRule, tune_rule
 
@@ -48,6 +48,7 @@ class EngineConfig:
     min_val_days: int = 252
     target_precision: float = 0.80
     min_coverage: float = 0.05
+    tcn_horizons: list[int] = field(default_factory=list)  # classifier = TCN for these (validation ablation)
 
 
 @dataclass(frozen=True)
@@ -96,6 +97,13 @@ def walk_forward(panel: pd.DataFrame, calendar: pd.DatetimeIndex, regimes: Regim
     end = panel[f"end_{h}"]
     trainable = end.notna() & (pos % cfg.train_stride == 0)
 
+    kind = "tcn" if h in cfg.tcn_horizons else "lgbm"
+    if kind == "tcn":
+        from src.horizon.deep import NUM, sequence_index
+        if not isinstance(panel.index, pd.RangeIndex) or panel.index.start != 0:
+            raise ValueError("TCN needs a panel with a RangeIndex sorted by (ticker, date)")
+        seq_idx = sequence_index(panel)
+        base_num = panel[NUM[:-1]].to_numpy(dtype=np.float32)
     r0 = first_refit_position(panel, pos, h, cfg, calendar)
     last = int(pos.max())
     refits = list(range(r0, last + 1, cfg.refit_every))
@@ -107,7 +115,10 @@ def walk_forward(panel: pd.DataFrame, calendar: pd.DatetimeIndex, regimes: Regim
         train_mask = trainable & (end <= R)
         train = panel.loc[train_mask].copy()
         train["p_calm"] = train["date"].map(p_calm).astype("float32")
-        model = HorizonModel(horizon=h, cost=cfg.cost).fit(train)
+        seq = None
+        if kind == "tcn":  # lookback windows only reach earlier rows of the same ticker
+            seq = SeqContext(np.column_stack([base_num, panel["date"].map(p_calm).to_numpy(np.float32)]), seq_idx)
+        model = HorizonModel(horizon=h, cost=cfg.cost, kind=kind).fit(train, seq)
 
         fold = Fold(h, str(R.date()), str(calendar[nxt - 1].date()), int(len(train)),
                     model.meta["train_max_date"], model.meta["train_max_target_end"], params.fit_end)
@@ -120,12 +131,13 @@ def walk_forward(panel: pd.DataFrame, calendar: pd.DatetimeIndex, regimes: Regim
         test_mask = (pos >= rp) & (pos < nxt)
         test = panel.loc[test_mask].copy()
         test["p_calm"] = test["date"].map(p_calm).astype("float32")
-        pred = model.predict(test)
+        pred = model.predict(test, seq)
         keep = test[["ticker", "date", "close", "sma_cross_up", "idx_ret_63", "p_calm",
                      f"fwd_{h}", f"end_{h}"]].rename(columns={f"fwd_{h}": "fwd", f"end_{h}": "end"})
         keep = pd.concat([keep, pred], axis=1)
         keep["refit_date"] = R
         out.append(keep)
+        del seq
         if i % 8 == 0 or i == len(refits) - 1:
             log(f"  h={h} refit {i + 1}/{len(refits)} {R.date()} train={len(train)}")
     preds = pd.concat(out, ignore_index=True)
