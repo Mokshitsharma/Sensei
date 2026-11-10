@@ -119,9 +119,13 @@ def read_prices_parquet(
     tickers: Optional[list[str]] = None,
     start: Optional[str] = None,
     end: Optional[str] = None,
+    columns: Optional[list[str]] = None,
 ) -> pd.DataFrame:
-    """Parquet twin of read_prices (same columns, same filters, same order)."""
-    df = pd.read_parquet(path)
+    """Parquet twin of read_prices (same columns, same filters, same order).
+    Ticker filtering is pushed down to the parquet reader; `columns` limits
+    what is loaded."""
+    filters = [("ticker", "in", list(tickers))] if tickers else None
+    df = pd.read_parquet(path, columns=columns, filters=filters)
     df["date"] = pd.to_datetime(df["date"])
     if tickers:
         df = df[df["ticker"].isin(list(tickers))]

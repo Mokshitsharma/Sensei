@@ -89,7 +89,8 @@ def _predictions(path: str) -> pd.DataFrame:
 
 
 def predictions() -> pd.DataFrame:
-    return _predictions(str(backtest_dir() / "predictions.parquet"))
+    d = backtest_dir()
+    return _predictions(str(d / "predictions" if (d / "predictions").is_dir() else d / "predictions.parquet"))
 
 
 def _clean(v):

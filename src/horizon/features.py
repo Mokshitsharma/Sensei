@@ -105,7 +105,7 @@ def build_panel(bars: pd.DataFrame, horizons: list[int] = HORIZONS,
     g = panel.groupby("ticker")
     lc = np.log(panel["close"])
     for h in horizons:
-        panel[f"fwd_{h}"] = g["close"].shift(-h).pipe(np.log) - lc
+        panel[f"fwd_{h}"] = (g["close"].shift(-h).pipe(np.log) - lc).astype("float32")
         panel[f"end_{h}"] = g["date"].shift(-h)
 
     panel = panel.replace([np.inf, -np.inf], np.nan)

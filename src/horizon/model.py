@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -22,7 +23,7 @@ QUANTILES = (0.1, 0.5, 0.9)
 
 BASE_PARAMS = dict(
     learning_rate=0.03, num_leaves=15, min_child_samples=300, subsample=0.7, subsample_freq=1,
-    colsample_bytree=0.7, reg_lambda=1.0, verbose=-1, n_jobs=4, random_state=42,
+    colsample_bytree=0.7, reg_lambda=1.0, verbose=-1, n_jobs=max(1, (os.cpu_count() or 2) - 1), random_state=42,
     deterministic=True, force_row_wise=True,
 )
 N_TREES_CLF = 300

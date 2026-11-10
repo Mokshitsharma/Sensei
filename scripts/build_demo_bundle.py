@@ -39,8 +39,9 @@ def main() -> int:
     bt.mkdir(parents=True, exist_ok=True)
     for f in ("run.json", "metrics_by_horizon.csv", "metrics_by_stock.csv", "REPORT.md"):
         shutil.copy2(run_dir / f, bt / f)
-    p = pd.read_parquet(run_dir / "predictions.parquet")
-    p = p[p["ticker"].isin(tks)].copy()
+    src = run_dir / "predictions"
+    p = pd.read_parquet(src if src.is_dir() else run_dir / "predictions.parquet",
+                        filters=[("ticker", "in", tks)])
     p["ticker"] = p["ticker"].astype(str)
     p.to_parquet(bt / "predictions.parquet", index=False, compression="zstd")
     print(f"predictions: {len(p)} rows, {(bt / 'predictions.parquet').stat().st_size / 1e6:.1f} MB")
