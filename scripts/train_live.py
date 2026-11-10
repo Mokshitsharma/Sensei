@@ -43,6 +43,7 @@ def main() -> int:
     ap.add_argument("--run", default=None)
     ap.add_argument("--out", default=str(ROOT / "models" / "horizon"))
     ap.add_argument("--parquet", default=str(ROOT / DEFAULT_PARQUET_PATH))
+    ap.add_argument("--from-store", default=None, metavar="DUCKDB", help="read features from features_daily")
     args = ap.parse_args()
     runs = ROOT / "results" / "horizon"
     run_id = args.run or (runs / "LATEST").read_text().strip()
@@ -58,7 +59,11 @@ def main() -> int:
     cal = trading_calendar(bars)
     last = cal[-1]
     hs = [int(h) for h in run["horizons"]]
-    panel = build_panel(bars, horizons=hs)
+    if args.from_store:
+        from src.horizon.feature_store import training_panel
+        panel = training_panel(bars, hs, args.from_store)
+    else:
+        panel = build_panel(bars, horizons=hs)
     returns = index_log_returns(bars[bars.ticker == INDEX_TICKER].set_index("date")["close"])
     regime = fit_regime(returns, last)
     panel["p_calm"] = panel["date"].map(calm_probability(regime, returns)).astype("float32")

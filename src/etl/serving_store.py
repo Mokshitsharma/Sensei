@@ -178,5 +178,5 @@ def read_features(con, start: str | None = None, tickers: list[str] | None = Non
         q += " AND ticker IN (SELECT * FROM UNNEST(?))"
         params.append(list(tickers))
     df = con.execute(q + " ORDER BY ticker, date", params).df()
-    df["date"] = pd.to_datetime(df["date"])
+    df["date"] = pd.to_datetime(df["date"]).astype("datetime64[ns]")
     return df

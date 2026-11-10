@@ -118,7 +118,11 @@ def run_batch(args) -> int:
     meta_path.write_text(json.dumps(meta, indent=2))
 
     if todo:
-        panel = build_panel(bars, horizons=todo)  # labels only for this batch
+        if args.from_store:
+            from src.horizon.feature_store import training_panel
+            panel = training_panel(bars, todo, args.from_store)
+        else:
+            panel = build_panel(bars, horizons=todo)  # labels only for this batch
         regimes = RegimeCache(index_log_returns(bars[bars.ticker == INDEX_TICKER].set_index("date")["close"]))
         del bars
         gc.collect()
@@ -317,6 +321,8 @@ def main() -> int:
     p.add_argument("--cutoff-every", type=int, default=10)
     p.add_argument("--out", default=None)
     p.add_argument("--tcn-horizons", default=None, help="horizons whose classifier is the TCN")
+    p.add_argument("--from-store", default=None, metavar="DUCKDB",
+                   help="build the panel from features_daily in this serving DB (synced first)")
     p.add_argument("--replay", nargs=2, metavar=("TICKER", "DATE"))
     p.add_argument("--merge", nargs="+", metavar="RUN_DIR")
     args = p.parse_args()

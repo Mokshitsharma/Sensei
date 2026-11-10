@@ -69,3 +69,20 @@ def universe_ranks(rows: pd.DataFrame, reference: pd.DataFrame) -> pd.DataFrame:
             if len(vals) and pd.notna(r[src]):
                 rows.at[i, rank_col] = (np.sum(vals < r[src]) + 1) / (len(vals) + 1)
     return rows
+
+
+def training_panel(bars: pd.DataFrame, horizons: list[int], db_path) -> pd.DataFrame:
+    """Sync the full history into features_daily, then read the panel back
+    from it (float32 like build_panel). Training, backtest and live then all
+    read the same stored feature rows."""
+    con = ss.connect(db_path)
+    try:
+        sync(con, bars, tail=10 ** 7)
+        panel = panel_from_store(con, horizons)
+    finally:
+        con.close()
+    cols = [c for c in STOCK_FEATURES + INDEX_FEATURES if c in panel]
+    panel[cols] = panel[cols].astype("float32")
+    panel["sector"] = panel["sector"].astype(int)
+    panel["filled"] = panel["filled"].astype(bool)
+    return panel.reset_index(drop=True)
