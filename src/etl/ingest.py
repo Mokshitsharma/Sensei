@@ -53,29 +53,37 @@ def normalize_ohlcv(raw: pd.DataFrame, ticker: str, source: str = "yahoo") -> pd
     return out[store.PRICE_COLUMNS]
 
 
-def fetch_yahoo(tickers: list[str], start: str, end: Optional[str] = None) -> pd.DataFrame:
-    """Download daily bars for `tickers` from Yahoo Finance (network)."""
+def fetch_yahoo(
+    tickers: list[str],
+    start: str,
+    end: Optional[str] = None,
+    retries: int = 4,
+    pause_s: float = 1.0,
+) -> pd.DataFrame:
+    """Download daily bars for `tickers` from Yahoo Finance (network).
+
+    One ticker per request, sequentially, with exponential backoff: a single
+    threaded multi-ticker call gets rate-limited and silently returns empty
+    frames for most symbols."""
+    import time
+
     import yfinance as yf
 
-    raw = yf.download(
-        tickers,
-        start=start,
-        end=end,
-        interval="1d",
-        auto_adjust=True,
-        group_by="ticker",
-        progress=False,
-        threads=True,
-    )
     frames = []
     for t in tickers:
-        if isinstance(raw.columns, pd.MultiIndex):
-            if t not in raw.columns.get_level_values(0):
-                continue
-            sub = raw[t]
-        else:
-            sub = raw
-        frames.append(normalize_ohlcv(sub, t))
+        sub = pd.DataFrame()
+        for attempt in range(retries):
+            try:
+                sub = yf.download(t, start=start, end=end, interval="1d", auto_adjust=True,
+                                  progress=False, threads=False)
+            except Exception:
+                sub = pd.DataFrame()
+            if sub is not None and not sub.empty:
+                break
+            time.sleep(pause_s * 2 ** (attempt + 1))
+        if sub is not None and not sub.empty:
+            frames.append(normalize_ohlcv(sub, t))
+        time.sleep(pause_s)
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=store.PRICE_COLUMNS)
 
 

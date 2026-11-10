@@ -13,6 +13,7 @@ import duckdb
 import pandas as pd
 
 DEFAULT_DB_PATH = Path("data") / "market.duckdb"
+DEFAULT_PARQUET_PATH = Path("data") / "prices.parquet"
 
 PRICE_COLUMNS = ["ticker", "date", "open", "high", "low", "close", "volume", "source", "ingested_at"]
 
@@ -98,3 +99,30 @@ def read_prices(
     df = con.execute(sql, params).df()
     df["date"] = pd.to_datetime(df["date"])
     return df
+
+
+def export_parquet(con: duckdb.DuckDBPyConnection, path: str | Path = DEFAULT_PARQUET_PATH) -> int:
+    """Write every stored bar to one parquet file. Returns the row count."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    df = read_prices(con)
+    df.to_parquet(path, index=False)
+    return len(df)
+
+
+def read_prices_parquet(
+    path: str | Path = DEFAULT_PARQUET_PATH,
+    tickers: Optional[list[str]] = None,
+    start: Optional[str] = None,
+    end: Optional[str] = None,
+) -> pd.DataFrame:
+    """Parquet twin of read_prices (same columns, same filters, same order)."""
+    df = pd.read_parquet(path)
+    df["date"] = pd.to_datetime(df["date"])
+    if tickers:
+        df = df[df["ticker"].isin(list(tickers))]
+    if start:
+        df = df[df["date"] >= pd.Timestamp(start)]
+    if end:
+        df = df[df["date"] <= pd.Timestamp(end)]
+    return df.sort_values(["ticker", "date"]).reset_index(drop=True)
