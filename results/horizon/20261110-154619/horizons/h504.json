@@ -1,0 +1,1229 @@
+{
+  "horizon": 504,
+  "label": "2Y",
+  "split": {
+    "horizon": 504,
+    "mode": "held_out_test",
+    "first_pred": "2012-01-20",
+    "val_start": "2017-08-29",
+    "val_end": "2020-09-24",
+    "test_start": "2022-10-10",
+    "test_end": "2024-10-24",
+    "last_label_known": "2024-10-24"
+  },
+  "rule": {
+    "horizon": 504,
+    "buy_threshold": 0.65,
+    "sell_threshold": 0.64,
+    "use_regime": false,
+    "buy_target_met": true,
+    "sell_target_met": false,
+    "val_buy_precision": 0.8004806449945734,
+    "val_buy_coverage": 0.946554802729741,
+    "val_sell_precision": 0.5397509578544061,
+    "val_sell_coverage": 0.05107257295208277,
+    "val_base_rate": 0.7821588435290953
+  },
+  "calibrator": {
+    "x": [
+      0.18195518721247866,
+      0.2004976351373968,
+      0.20098184857508652,
+      0.24749199875948444,
+      0.248495238634335,
+      0.2552832407702686,
+      0.2567768882099907,
+      0.32652922041274973,
+      0.3265336933924338,
+      0.3695935285246873,
+      0.36970039700928464,
+      0.4251021099116939,
+      0.425547607865948,
+      0.4544721612655271,
+      0.4550566652079623,
+      0.4670938936040193,
+      0.4670983464086685,
+      0.4676374217612384,
+      0.46805475631116833,
+      0.4814935525704144,
+      0.48150493898615304,
+      0.4838957855968227,
+      0.4843279544221023,
+      0.4862506637698375,
+      0.4863164844202406,
+      0.4921226193000992,
+      0.4923307321032474,
+      0.5064022020992813,
+      0.5065256003511296,
+      0.5247732373976733,
+      0.5250134306140195,
+      0.5281829231273805,
+      0.528226160428364,
+      0.552193829018717,
+      0.5523561650030255,
+      0.5555576595425317,
+      0.5555754719423949,
+      0.5628285799143452,
+      0.5628475546911789,
+      0.5751517961031587,
+      0.575186001140289,
+      0.5858633631992749,
+      0.5859060529365626,
+      0.6049359249716943,
+      0.6049768466107358,
+      0.6906968030203379,
+      0.6907049601787739,
+      0.7263709974779512,
+      0.7263965302349711,
+      0.7505942814169134,
+      0.7506046554922723,
+      0.7517081309151558,
+      0.7517103403595479,
+      0.9780473677977465,
+      0.9780493878443145,
+      0.9791750251736921,
+      0.9791801548566005,
+      0.9800804348651299,
+      0.9800826578670119,
+      0.9817385942338895,
+      0.9817399901117014,
+      0.9855314085947015,
+      0.9855356310669414,
+      0.9865556807246242,
+      0.9865562907075403,
+      0.9880836245058667,
+      0.9880917323699356,
+      0.9904966041323173,
+      0.9905144176106262,
+      0.9906283720812603,
+      0.990630507363796,
+      0.9907963590529202,
+      0.9907991888540549,
+      0.9924685697893747,
+      0.992473426926407,
+      0.9927963636918823,
+      0.9928058916393486,
+      0.9942916861650958,
+      0.9943031778343369,
+      0.9958528386518704
+    ],
+    "y": [
+      0.0,
+      0.0,
+      0.20689655172413793,
+      0.20689655172413793,
+      0.3157894736842105,
+      0.3157894736842105,
+      0.33090909090909093,
+      0.33090909090909093,
+      0.3548387096774194,
+      0.3548387096774194,
+      0.3659942363112392,
+      0.3659942363112392,
+      0.3877551020408163,
+      0.3877551020408163,
+      0.41333333333333333,
+      0.41333333333333333,
+      0.4444444444444444,
+      0.4444444444444444,
+      0.5204081632653061,
+      0.5204081632653061,
+      0.5384615384615384,
+      0.5384615384615384,
+      0.5625,
+      0.5625,
+      0.5714285714285714,
+      0.5714285714285714,
+      0.6097560975609756,
+      0.6097560975609756,
+      0.6166666666666668,
+      0.6166666666666668,
+      0.6206896551724138,
+      0.6206896551724138,
+      0.6388888888888888,
+      0.6388888888888888,
+      0.64,
+      0.64,
+      0.6494845360824743,
+      0.6494845360824743,
+      0.6871508379888268,
+      0.6871508379888268,
+      0.696774193548387,
+      0.696774193548387,
+      0.7220543806646524,
+      0.7220543806646524,
+      0.7552192066805845,
+      0.7552192066805845,
+      0.7559931506849316,
+      0.7559931506849316,
+      0.7707267144319345,
+      0.7707267144319345,
+      0.7755102040816326,
+      0.7755102040816326,
+      0.8008088646302567,
+      0.8008088646302567,
+      0.8021680216802168,
+      0.8021680216802168,
+      0.8211920529801324,
+      0.8211920529801324,
+      0.8310679611650486,
+      0.8310679611650486,
+      0.8408007626310772,
+      0.8408007626310772,
+      0.8412698412698413,
+      0.8412698412698413,
+      0.903448275862069,
+      0.903448275862069,
+      0.9473684210526315,
+      0.9473684210526315,
+      0.95,
+      0.95,
+      0.9523809523809523,
+      0.9523809523809523,
+      0.9581151832460733,
+      0.9581151832460733,
+      0.9705882352941176,
+      0.9705882352941176,
+      0.9787234042553191,
+      0.9787234042553191,
+      1.0,
+      1.0
+    ]
+  },
+  "validation": {
+    "n": 4110,
+    "n_cutoffs": 76,
+    "n_stocks": 55,
+    "start": "2017-09-04",
+    "end": "2020-09-23",
+    "base_rate": 0.7817518248175183,
+    "share_up": 0.783698296836983,
+    "share_down_cost": 0.2141119221411192,
+    "buy_precision": 0.8017485214708151,
+    "buy_coverage": 0.9462287104622871,
+    "n_buy": 3889,
+    "sell_precision": 0.5747663551401869,
+    "sell_coverage": 0.05206812652068127,
+    "n_sell": 214,
+    "mae": 410.28805782953185,
+    "mape": 0.41689008301695957,
+    "direction_accuracy": 0.7982968369829684,
+    "interval_coverage": 0.6313868613138686,
+    "avg_return_buy": 0.6807730197906494,
+    "median_return_buy": 0.4657994508743286,
+    "avg_return_all": 0.6476820707321167,
+    "median_return_all": 0.44100484251976013,
+    "buy_return_pctiles": [
+      -0.22119081616401673,
+      0.09071233123540878,
+      0.4657994508743286,
+      0.936674952507019,
+      1.5612522125244148
+    ],
+    "all_return_pctiles": [
+      -0.253557425737381,
+      0.061325524002313614,
+      0.44100484251976013,
+      0.9145765602588654,
+      1.5197949647903441
+    ],
+    "flat_mae": 454.278366610837,
+    "flat_mape": 0.3968467133074697,
+    "always_up_direction_accuracy": 0.783698296836983,
+    "sma_buy_precision": 0.7805496828752643,
+    "sma_buy_coverage": 0.5754257907542579,
+    "avg_return_sma_buy": 0.5519440174102783,
+    "buy_edge": 0.01999669665329684,
+    "buy_precision_lo": 0.6721033085989125,
+    "buy_precision_hi": 0.9151719291496276,
+    "buy_edge_lo": 0.0031726545821802316,
+    "buy_edge_hi": 0.0315169337108548
+  },
+  "test": {
+    "n": 2853,
+    "n_cutoffs": 50,
+    "n_stocks": 58,
+    "start": "2022-10-14",
+    "end": "2024-10-11",
+    "base_rate": 0.809323519102699,
+    "share_up": 0.8142306344199088,
+    "share_down_cost": 0.182614791447599,
+    "buy_precision": 0.7934048470401271,
+    "buy_coverage": 0.882229232386961,
+    "n_buy": 2517,
+    "sell_precision": 0.07278481012658228,
+    "sell_coverage": 0.11076060287416754,
+    "n_sell": 316,
+    "mae": 673.7227803340539,
+    "mape": 0.3141725241124306,
+    "direction_accuracy": 0.7707676130389064,
+    "interval_coverage": 0.7171398527865405,
+    "avg_return_buy": 0.5079631209373474,
+    "median_return_buy": 0.2819744348526001,
+    "avg_return_all": 0.5056549310684204,
+    "median_return_all": 0.2999694049358368,
+    "buy_return_pctiles": [
+      -0.13688285946846007,
+      0.061458785086870193,
+      0.2819744348526001,
+      0.6026468276977539,
+      1.1534591674804693
+    ],
+    "all_return_pctiles": [
+      -0.1265940219163895,
+      0.08358646929264069,
+      0.2999694049358368,
+      0.6112154722213745,
+      1.1418351173400885
+    ],
+    "flat_mae": 718.1896311538873,
+    "flat_mape": 0.29822478020203563,
+    "always_up_direction_accuracy": 0.8142306344199088,
+    "sma_buy_precision": 0.8055676381035233,
+    "sma_buy_coverage": 0.8058184367332633,
+    "avg_return_sma_buy": 0.43074074387550354,
+    "buy_edge": -0.015918672062571804,
+    "buy_precision_lo": 0.7080405932864949,
+    "buy_precision_hi": 0.8806446345558477,
+    "buy_edge_lo": -0.02600203794950771,
+    "buy_edge_hi": -0.007987504880868987
+  },
+  "curve_validation": [
+    {
+      "threshold": 0.3,
+      "precision": 0.783552952659834,
+      "coverage": 0.997080291970803,
+      "n": 4098
+    },
+    {
+      "threshold": 0.32,
+      "precision": 0.7836385836385836,
+      "coverage": 0.9963503649635036,
+      "n": 4095
+    },
+    {
+      "threshold": 0.34,
+      "precision": 0.7865748709122203,
+      "coverage": 0.9895377128953772,
+      "n": 4067
+    },
+    {
+      "threshold": 0.36,
+      "precision": 0.7905940594059406,
+      "coverage": 0.9829683698296837,
+      "n": 4040
+    },
+    {
+      "threshold": 0.38,
+      "precision": 0.7945,
+      "coverage": 0.9732360097323601,
+      "n": 4000
+    },
+    {
+      "threshold": 0.4,
+      "precision": 0.7968789327963756,
+      "coverage": 0.9666666666666667,
+      "n": 3973
+    },
+    {
+      "threshold": 0.42,
+      "precision": 0.7976820357772739,
+      "coverage": 0.9656934306569344,
+      "n": 3969
+    },
+    {
+      "threshold": 0.44,
+      "precision": 0.7976820357772739,
+      "coverage": 0.9656934306569344,
+      "n": 3969
+    },
+    {
+      "threshold": 0.46,
+      "precision": 0.7976820357772739,
+      "coverage": 0.9656934306569344,
+      "n": 3969
+    },
+    {
+      "threshold": 0.48,
+      "precision": 0.7976820357772739,
+      "coverage": 0.9656934306569344,
+      "n": 3969
+    },
+    {
+      "threshold": 0.5,
+      "precision": 0.7976820357772739,
+      "coverage": 0.9656934306569344,
+      "n": 3969
+    },
+    {
+      "threshold": 0.52,
+      "precision": 0.7976820357772739,
+      "coverage": 0.9656934306569344,
+      "n": 3969
+    },
+    {
+      "threshold": 0.54,
+      "precision": 0.7984848484848485,
+      "coverage": 0.9635036496350365,
+      "n": 3960
+    },
+    {
+      "threshold": 0.56,
+      "precision": 0.7984848484848485,
+      "coverage": 0.9635036496350365,
+      "n": 3960
+    },
+    {
+      "threshold": 0.58,
+      "precision": 0.798937784522003,
+      "coverage": 0.962043795620438,
+      "n": 3954
+    },
+    {
+      "threshold": 0.6,
+      "precision": 0.798937784522003,
+      "coverage": 0.962043795620438,
+      "n": 3954
+    },
+    {
+      "threshold": 0.62,
+      "precision": 0.800152749490835,
+      "coverage": 0.9557177615571776,
+      "n": 3928
+    },
+    {
+      "threshold": 0.64,
+      "precision": 0.8017948717948717,
+      "coverage": 0.948905109489051,
+      "n": 3900
+    },
+    {
+      "threshold": 0.66,
+      "precision": 0.8017485214708151,
+      "coverage": 0.9462287104622871,
+      "n": 3889
+    },
+    {
+      "threshold": 0.68,
+      "precision": 0.8017485214708151,
+      "coverage": 0.9462287104622871,
+      "n": 3889
+    },
+    {
+      "threshold": 0.7,
+      "precision": 0.8034276811217865,
+      "coverage": 0.9369829683698296,
+      "n": 3851
+    },
+    {
+      "threshold": 0.72,
+      "precision": 0.8034276811217865,
+      "coverage": 0.9369829683698296,
+      "n": 3851
+    },
+    {
+      "threshold": 0.74,
+      "precision": 0.8040859088528025,
+      "coverage": 0.9289537712895377,
+      "n": 3818
+    },
+    {
+      "threshold": 0.76,
+      "precision": 0.8069476082004556,
+      "coverage": 0.8545012165450122,
+      "n": 3512
+    },
+    {
+      "threshold": 0.78,
+      "precision": 0.8072855464159812,
+      "coverage": 0.8282238442822385,
+      "n": 3404
+    },
+    {
+      "threshold": 0.8,
+      "precision": 0.8072855464159812,
+      "coverage": 0.8282238442822385,
+      "n": 3404
+    },
+    {
+      "threshold": 0.82,
+      "precision": 0.8702064896755162,
+      "coverage": 0.08248175182481751,
+      "n": 339
+    },
+    {
+      "threshold": 0.84,
+      "precision": 0.8804780876494024,
+      "coverage": 0.061070559610705594,
+      "n": 251
+    },
+    {
+      "threshold": 0.86,
+      "precision": 0.8899082568807339,
+      "coverage": 0.026520681265206812,
+      "n": 109
+    },
+    {
+      "threshold": 0.88,
+      "precision": 0.8899082568807339,
+      "coverage": 0.026520681265206812,
+      "n": 109
+    },
+    {
+      "threshold": 0.9,
+      "precision": 0.8899082568807339,
+      "coverage": 0.026520681265206812,
+      "n": 109
+    },
+    {
+      "threshold": 0.92,
+      "precision": 0.9428571428571428,
+      "coverage": 0.0170316301703163,
+      "n": 70
+    },
+    {
+      "threshold": 0.94,
+      "precision": 0.9428571428571428,
+      "coverage": 0.0170316301703163,
+      "n": 70
+    },
+    {
+      "threshold": 0.96,
+      "precision": 1.0,
+      "coverage": 0.00535279805352798,
+      "n": 22
+    },
+    {
+      "threshold": 0.98,
+      "precision": 1.0,
+      "coverage": 0.00145985401459854,
+      "n": 6
+    }
+  ],
+  "curve_test": [
+    {
+      "threshold": 0.3,
+      "precision": 0.8084507042253521,
+      "coverage": 0.9954433929197336,
+      "n": 2840
+    },
+    {
+      "threshold": 0.32,
+      "precision": 0.8084507042253521,
+      "coverage": 0.9954433929197336,
+      "n": 2840
+    },
+    {
+      "threshold": 0.34,
+      "precision": 0.8072417465388712,
+      "coverage": 0.9873817034700315,
+      "n": 2817
+    },
+    {
+      "threshold": 0.36,
+      "precision": 0.8055853920515574,
+      "coverage": 0.9789695057833859,
+      "n": 2793
+    },
+    {
+      "threshold": 0.38,
+      "precision": 0.8047186932849365,
+      "coverage": 0.9656501927795303,
+      "n": 2755
+    },
+    {
+      "threshold": 0.4,
+      "precision": 0.802496328928047,
+      "coverage": 0.9547844374342797,
+      "n": 2724
+    },
+    {
+      "threshold": 0.42,
+      "precision": 0.8019911504424779,
+      "coverage": 0.9505783385909569,
+      "n": 2712
+    },
+    {
+      "threshold": 0.44,
+      "precision": 0.8019911504424779,
+      "coverage": 0.9505783385909569,
+      "n": 2712
+    },
+    {
+      "threshold": 0.46,
+      "precision": 0.8018450184501845,
+      "coverage": 0.9498773221170698,
+      "n": 2710
+    },
+    {
+      "threshold": 0.48,
+      "precision": 0.8018450184501845,
+      "coverage": 0.9498773221170698,
+      "n": 2710
+    },
+    {
+      "threshold": 0.5,
+      "precision": 0.8018450184501845,
+      "coverage": 0.9498773221170698,
+      "n": 2710
+    },
+    {
+      "threshold": 0.52,
+      "precision": 0.8018450184501845,
+      "coverage": 0.9498773221170698,
+      "n": 2710
+    },
+    {
+      "threshold": 0.54,
+      "precision": 0.8008175399479748,
+      "coverage": 0.943217665615142,
+      "n": 2691
+    },
+    {
+      "threshold": 0.56,
+      "precision": 0.8006693938267013,
+      "coverage": 0.9425166491412548,
+      "n": 2689
+    },
+    {
+      "threshold": 0.58,
+      "precision": 0.799250936329588,
+      "coverage": 0.935856992639327,
+      "n": 2670
+    },
+    {
+      "threshold": 0.6,
+      "precision": 0.799250936329588,
+      "coverage": 0.935856992639327,
+      "n": 2670
+    },
+    {
+      "threshold": 0.62,
+      "precision": 0.7956288343558282,
+      "coverage": 0.9141254819488258,
+      "n": 2608
+    },
+    {
+      "threshold": 0.64,
+      "precision": 0.7951334379905809,
+      "coverage": 0.8930949877322117,
+      "n": 2548
+    },
+    {
+      "threshold": 0.66,
+      "precision": 0.7934048470401271,
+      "coverage": 0.882229232386961,
+      "n": 2517
+    },
+    {
+      "threshold": 0.68,
+      "precision": 0.7934048470401271,
+      "coverage": 0.882229232386961,
+      "n": 2517
+    },
+    {
+      "threshold": 0.7,
+      "precision": 0.7911728647323253,
+      "coverage": 0.8576936558009113,
+      "n": 2447
+    },
+    {
+      "threshold": 0.72,
+      "precision": 0.7911728647323253,
+      "coverage": 0.8576936558009113,
+      "n": 2447
+    },
+    {
+      "threshold": 0.74,
+      "precision": 0.791038525963149,
+      "coverage": 0.8370136698212408,
+      "n": 2388
+    },
+    {
+      "threshold": 0.76,
+      "precision": 0.8057359307359307,
+      "coverage": 0.647739221871714,
+      "n": 1848
+    },
+    {
+      "threshold": 0.78,
+      "precision": 0.8102836879432624,
+      "coverage": 0.5930599369085173,
+      "n": 1692
+    },
+    {
+      "threshold": 0.8,
+      "precision": 0.8102836879432624,
+      "coverage": 0.5930599369085173,
+      "n": 1692
+    },
+    {
+      "threshold": 0.82,
+      "precision": 1.0,
+      "coverage": 0.010515247108307046,
+      "n": 30
+    },
+    {
+      "threshold": 0.84,
+      "precision": 1.0,
+      "coverage": 0.006659656501927795,
+      "n": 19
+    },
+    {
+      "threshold": 0.86,
+      "precision": 1.0,
+      "coverage": 0.0035050823694356818,
+      "n": 10
+    },
+    {
+      "threshold": 0.88,
+      "precision": 1.0,
+      "coverage": 0.0035050823694356818,
+      "n": 10
+    },
+    {
+      "threshold": 0.9,
+      "precision": 1.0,
+      "coverage": 0.0035050823694356818,
+      "n": 10
+    },
+    {
+      "threshold": 0.92,
+      "precision": 1.0,
+      "coverage": 0.002103049421661409,
+      "n": 6
+    },
+    {
+      "threshold": 0.94,
+      "precision": 1.0,
+      "coverage": 0.002103049421661409,
+      "n": 6
+    }
+  ],
+  "folds": [
+    {
+      "horizon": 504,
+      "refit_date": "2012-01-20",
+      "predict_until": "2012-04-24",
+      "train_rows": 2977,
+      "train_max_date": "2009-12-29",
+      "train_max_target_end": "2012-01-16",
+      "regime_fit_end": "2012-01-20"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2012-04-25",
+      "predict_until": "2012-07-24",
+      "train_rows": 3614,
+      "train_max_date": "2010-04-07",
+      "train_max_target_end": "2012-04-23",
+      "regime_fit_end": "2012-04-25"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2012-07-25",
+      "predict_until": "2012-10-30",
+      "train_rows": 4251,
+      "train_max_date": "2010-07-08",
+      "train_max_target_end": "2012-07-25",
+      "regime_fit_end": "2012-07-25"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2012-10-31",
+      "predict_until": "2013-02-01",
+      "train_rows": 4839,
+      "train_max_date": "2010-10-01",
+      "train_max_target_end": "2012-10-25",
+      "regime_fit_end": "2012-10-31"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2013-02-04",
+      "predict_until": "2013-05-08",
+      "train_rows": 5476,
+      "train_max_date": "2011-01-05",
+      "train_max_target_end": "2013-02-01",
+      "regime_fit_end": "2013-02-04"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2013-05-09",
+      "predict_until": "2013-08-05",
+      "train_rows": 6064,
+      "train_max_date": "2011-04-01",
+      "train_max_target_end": "2013-05-03",
+      "regime_fit_end": "2013-05-09"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2013-08-06",
+      "predict_until": "2013-11-08",
+      "train_rows": 6701,
+      "train_max_date": "2011-07-07",
+      "train_max_target_end": "2013-08-02",
+      "regime_fit_end": "2013-08-06"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2013-11-11",
+      "predict_until": "2014-02-10",
+      "train_rows": 7338,
+      "train_max_date": "2011-10-13",
+      "train_max_target_end": "2013-11-11",
+      "regime_fit_end": "2013-11-11"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2014-02-11",
+      "predict_until": "2014-05-20",
+      "train_rows": 7934,
+      "train_max_date": "2012-01-17",
+      "train_max_target_end": "2014-02-06",
+      "regime_fit_end": "2014-02-11"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2014-05-21",
+      "predict_until": "2014-08-19",
+      "train_rows": 8584,
+      "train_max_date": "2012-04-24",
+      "train_max_target_end": "2014-05-20",
+      "regime_fit_end": "2014-05-21"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2014-08-20",
+      "predict_until": "2014-11-27",
+      "train_rows": 9184,
+      "train_max_date": "2012-07-19",
+      "train_max_target_end": "2014-08-13",
+      "regime_fit_end": "2014-08-20"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2014-11-28",
+      "predict_until": "2015-03-02",
+      "train_rows": 9834,
+      "train_max_date": "2012-10-29",
+      "train_max_target_end": "2014-11-26",
+      "regime_fit_end": "2014-11-28"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2015-03-03",
+      "predict_until": "2015-06-05",
+      "train_rows": 10484,
+      "train_max_date": "2013-02-04",
+      "train_max_target_end": "2015-03-03",
+      "regime_fit_end": "2015-03-03"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2015-06-08",
+      "predict_until": "2015-09-02",
+      "train_rows": 11084,
+      "train_max_date": "2013-05-06",
+      "train_max_target_end": "2015-06-03",
+      "regime_fit_end": "2015-06-08"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2015-09-03",
+      "predict_until": "2015-12-09",
+      "train_rows": 11734,
+      "train_max_date": "2013-08-05",
+      "train_max_target_end": "2015-09-02",
+      "regime_fit_end": "2015-09-03"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2015-12-10",
+      "predict_until": "2016-03-11",
+      "train_rows": 12334,
+      "train_max_date": "2013-11-05",
+      "train_max_target_end": "2015-12-04",
+      "regime_fit_end": "2015-12-10"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2016-03-14",
+      "predict_until": "2016-06-15",
+      "train_rows": 12984,
+      "train_max_date": "2014-02-07",
+      "train_max_target_end": "2016-03-10",
+      "regime_fit_end": "2016-03-14"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2016-06-16",
+      "predict_until": "2016-09-19",
+      "train_rows": 13634,
+      "train_max_date": "2014-05-21",
+      "train_max_target_end": "2016-06-16",
+      "regime_fit_end": "2016-06-16"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2016-09-20",
+      "predict_until": "2016-12-21",
+      "train_rows": 14234,
+      "train_max_date": "2014-08-14",
+      "train_max_target_end": "2016-09-15",
+      "regime_fit_end": "2016-09-20"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2016-12-22",
+      "predict_until": "2017-03-23",
+      "train_rows": 14884,
+      "train_max_date": "2014-11-27",
+      "train_max_target_end": "2016-12-21",
+      "regime_fit_end": "2016-12-22"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2017-03-24",
+      "predict_until": "2017-06-23",
+      "train_rows": 15484,
+      "train_max_date": "2015-02-25",
+      "train_max_target_end": "2017-03-20",
+      "regime_fit_end": "2017-03-24"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2017-06-27",
+      "predict_until": "2017-09-25",
+      "train_rows": 16134,
+      "train_max_date": "2015-06-04",
+      "train_max_target_end": "2017-06-22",
+      "regime_fit_end": "2017-06-27"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2017-09-26",
+      "predict_until": "2017-12-26",
+      "train_rows": 16784,
+      "train_max_date": "2015-09-03",
+      "train_max_target_end": "2017-09-26",
+      "regime_fit_end": "2017-09-26"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2017-12-27",
+      "predict_until": "2018-04-02",
+      "train_rows": 17384,
+      "train_max_date": "2015-12-07",
+      "train_max_target_end": "2017-12-21",
+      "regime_fit_end": "2017-12-27"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2018-04-03",
+      "predict_until": "2018-06-29",
+      "train_rows": 18034,
+      "train_max_date": "2016-03-11",
+      "train_max_target_end": "2018-04-02",
+      "regime_fit_end": "2018-04-03"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2018-07-02",
+      "predict_until": "2018-10-03",
+      "train_rows": 18634,
+      "train_max_date": "2016-06-10",
+      "train_max_target_end": "2018-06-26",
+      "regime_fit_end": "2018-07-02"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2018-10-04",
+      "predict_until": "2019-01-07",
+      "train_rows": 19284,
+      "train_max_date": "2016-09-16",
+      "train_max_target_end": "2018-10-01",
+      "regime_fit_end": "2018-10-04"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2019-01-08",
+      "predict_until": "2019-04-10",
+      "train_rows": 19938,
+      "train_max_date": "2016-12-22",
+      "train_max_target_end": "2019-01-08",
+      "regime_fit_end": "2019-01-08"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2019-04-11",
+      "predict_until": "2019-07-15",
+      "train_rows": 20550,
+      "train_max_date": "2017-03-21",
+      "train_max_target_end": "2019-04-08",
+      "regime_fit_end": "2019-04-11"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2019-07-16",
+      "predict_until": "2019-10-18",
+      "train_rows": 21213,
+      "train_max_date": "2017-06-23",
+      "train_max_target_end": "2019-07-15",
+      "regime_fit_end": "2019-07-16"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2019-10-22",
+      "predict_until": "2020-01-21",
+      "train_rows": 21833,
+      "train_max_date": "2017-09-20",
+      "train_max_target_end": "2019-10-15",
+      "regime_fit_end": "2019-10-22"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2020-01-22",
+      "predict_until": "2020-04-27",
+      "train_rows": 22509,
+      "train_max_date": "2017-12-22",
+      "train_max_target_end": "2020-01-20",
+      "regime_fit_end": "2020-01-22"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2020-04-28",
+      "predict_until": "2020-07-27",
+      "train_rows": 23192,
+      "train_max_date": "2018-04-03",
+      "train_max_target_end": "2020-04-28",
+      "regime_fit_end": "2020-04-28"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2020-07-28",
+      "predict_until": "2020-10-23",
+      "train_rows": 23828,
+      "train_max_date": "2018-06-27",
+      "train_max_target_end": "2020-07-23",
+      "regime_fit_end": "2020-07-28"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2020-10-26",
+      "predict_until": "2021-01-25",
+      "train_rows": 24517,
+      "train_max_date": "2018-10-03",
+      "train_max_target_end": "2020-10-23",
+      "regime_fit_end": "2020-10-26"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2021-01-27",
+      "predict_until": "2021-04-30",
+      "train_rows": 25170,
+      "train_max_date": "2019-01-02",
+      "train_max_target_end": "2021-01-20",
+      "regime_fit_end": "2021-01-27"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2021-05-03",
+      "predict_until": "2021-07-30",
+      "train_rows": 25885,
+      "train_max_date": "2019-04-09",
+      "train_max_target_end": "2021-04-29",
+      "regime_fit_end": "2021-05-03"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2021-08-02",
+      "predict_until": "2021-11-01",
+      "train_rows": 26600,
+      "train_max_date": "2019-07-16",
+      "train_max_target_end": "2021-08-02",
+      "regime_fit_end": "2021-08-02"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2021-11-02",
+      "predict_until": "2022-02-01",
+      "train_rows": 27260,
+      "train_max_date": "2019-10-16",
+      "train_max_target_end": "2021-10-28",
+      "regime_fit_end": "2021-11-02"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2022-02-02",
+      "predict_until": "2022-05-06",
+      "train_rows": 27975,
+      "train_max_date": "2020-01-21",
+      "train_max_target_end": "2022-02-01",
+      "regime_fit_end": "2022-02-02"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2022-05-09",
+      "predict_until": "2022-08-03",
+      "train_rows": 28635,
+      "train_max_date": "2020-04-22",
+      "train_max_target_end": "2022-05-02",
+      "regime_fit_end": "2022-05-09"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2022-08-04",
+      "predict_until": "2022-11-07",
+      "train_rows": 29350,
+      "train_max_date": "2020-07-24",
+      "train_max_target_end": "2022-08-02",
+      "regime_fit_end": "2022-08-04"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2022-11-09",
+      "predict_until": "2023-02-06",
+      "train_rows": 30065,
+      "train_max_date": "2020-10-26",
+      "train_max_target_end": "2022-11-09",
+      "regime_fit_end": "2022-11-09"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2023-02-07",
+      "predict_until": "2023-05-12",
+      "train_rows": 30725,
+      "train_max_date": "2021-01-21",
+      "train_max_target_end": "2023-02-02",
+      "regime_fit_end": "2023-02-07"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2023-05-15",
+      "predict_until": "2023-08-10",
+      "train_rows": 31440,
+      "train_max_date": "2021-04-30",
+      "train_max_target_end": "2023-05-12",
+      "regime_fit_end": "2023-05-15"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2023-08-11",
+      "predict_until": "2023-11-13",
+      "train_rows": 32100,
+      "train_max_date": "2021-07-27",
+      "train_max_target_end": "2023-08-07",
+      "regime_fit_end": "2023-08-11"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2023-11-15",
+      "predict_until": "2024-02-15",
+      "train_rows": 32824,
+      "train_max_date": "2021-10-29",
+      "train_max_target_end": "2023-11-10",
+      "regime_fit_end": "2023-11-15"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2024-02-16",
+      "predict_until": "2024-05-23",
+      "train_rows": 33552,
+      "train_max_date": "2022-02-02",
+      "train_max_target_end": "2024-02-16",
+      "regime_fit_end": "2024-02-16"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2024-05-24",
+      "predict_until": "2024-08-23",
+      "train_rows": 34224,
+      "train_max_date": "2022-05-04",
+      "train_max_target_end": "2024-05-21",
+      "regime_fit_end": "2024-05-24"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2024-08-26",
+      "predict_until": "2024-11-25",
+      "train_rows": 34954,
+      "train_max_date": "2022-08-03",
+      "train_max_target_end": "2024-08-23",
+      "regime_fit_end": "2024-08-26"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2024-11-26",
+      "predict_until": "2025-02-20",
+      "train_rows": 35638,
+      "train_max_date": "2022-11-02",
+      "train_max_target_end": "2024-11-19",
+      "regime_fit_end": "2024-11-26"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2025-02-21",
+      "predict_until": "2025-05-29",
+      "train_rows": 36379,
+      "train_max_date": "2023-02-03",
+      "train_max_target_end": "2025-02-19",
+      "regime_fit_end": "2025-02-21"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2025-05-30",
+      "predict_until": "2025-08-28",
+      "train_rows": 37120,
+      "train_max_date": "2023-05-15",
+      "train_max_target_end": "2025-05-30",
+      "regime_fit_end": "2025-05-30"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2025-08-29",
+      "predict_until": "2025-11-28",
+      "train_rows": 37804,
+      "train_max_date": "2023-08-08",
+      "train_max_target_end": "2025-08-25",
+      "regime_fit_end": "2025-08-29"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2025-12-01",
+      "predict_until": "2026-03-02",
+      "train_rows": 38545,
+      "train_max_date": "2023-11-13",
+      "train_max_target_end": "2025-11-28",
+      "regime_fit_end": "2025-12-01"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2026-03-04",
+      "predict_until": "2026-06-08",
+      "train_rows": 39229,
+      "train_max_date": "2024-02-12",
+      "train_max_target_end": "2026-02-25",
+      "regime_fit_end": "2026-03-04"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2026-06-09",
+      "predict_until": "2026-09-04",
+      "train_rows": 39970,
+      "train_max_date": "2024-05-22",
+      "train_max_target_end": "2026-06-05",
+      "regime_fit_end": "2026-06-09"
+    },
+    {
+      "horizon": 504,
+      "refit_date": "2026-09-07",
+      "predict_until": "2026-11-09",
+      "train_rows": 40711,
+      "train_max_date": "2024-08-26",
+      "train_max_target_end": "2026-09-07",
+      "regime_fit_end": "2026-09-07"
+    }
+  ],
+  "seconds": 301.5,
+  "peak_memory_mb": 409.3
+}

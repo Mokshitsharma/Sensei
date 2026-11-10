@@ -1,0 +1,77 @@
+{
+  "run_id": "20261110-154619",
+  "started_at": "2026-11-10T14:43:37Z",
+  "git_sha": "871b087",
+  "git_dirty": true,
+  "config": {
+    "horizons": [
+      5
+    ],
+    "cost": 0.005,
+    "cutoff_every": 10,
+    "refit_every": 63,
+    "train_stride": 5,
+    "min_train_rows": 3000,
+    "test_days": 504,
+    "val_days": 756,
+    "min_val_days": 252,
+    "target_precision": 0.8,
+    "min_coverage": 0.05
+  },
+  "data": {
+    "source": "Yahoo Finance via yfinance (auto_adjust=True), data/prices.parquet",
+    "n_stocks": 58,
+    "n_former": 8,
+    "start": "2007-09-17",
+    "end": "2026-11-09",
+    "sha256_16": "fefc692f0851dfd6",
+    "corporate_action_adjustments": [
+      {
+        "ticker": "ADANIENT.NS",
+        "date": "2015-06-03",
+        "ratio": 0.6125
+      },
+      {
+        "ticker": "BAJAJ-AUTO.NS",
+        "date": "2008-05-26",
+        "ratio": 0.5757
+      },
+      {
+        "ticker": "BAJAJFINSV.NS",
+        "date": "2008-03-14",
+        "ratio": 0.3621
+      },
+      {
+        "ticker": "BAJAJFINSV.NS",
+        "date": "2008-05-26",
+        "ratio": 0.0735
+      },
+      {
+        "ticker": "NESTLEIND.NS",
+        "date": "2010-01-08",
+        "ratio": 0.2367
+      },
+      {
+        "ticker": "TMPV.NS",
+        "date": "2025-10-14",
+        "ratio": 0.5985
+      },
+      {
+        "ticker": "TRENT.NS",
+        "date": "2026-01-01",
+        "ratio": 0.6695
+      }
+    ]
+  },
+  "environment": {
+    "python": "3.11.9",
+    "lightgbm": "4.7.0",
+    "pandas": "2.1.4",
+    "numpy": "1.26.4"
+  },
+  "merged_from": [
+    "run-a",
+    "run-b",
+    "run-c"
+  ]
+}
