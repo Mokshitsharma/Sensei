@@ -72,7 +72,30 @@ def signal_pipeline(ticker: str, timeframe: str) -> dict:
     of daily bars is always loaded. No model is refitted per request."""
     from src.horizon.live import ticker_snapshot
 
-    return ticker_snapshot(ticker, prices(ticker, "5y"), prices("^NSEI", "5y"))
+    return ticker_snapshot(ticker, prices(ticker, "5y"), prices("^NSEI", "5y"), reference=_universe_reference())
+
+
+@ttl_cache(3600)
+def _universe_reference():
+    """Latest stored universe features (features_daily), so one ticker's
+    rank features are ranked against the whole universe. None if the nightly
+    job has not run here."""
+    try:
+        from api import horizon_service
+        from src.etl import serving_store
+
+        path = horizon_service.serving_db()
+        if not path.exists():
+            return None
+        con = serving_store.connect(path)
+        try:
+            start = str((pd.Timestamp.today() - pd.Timedelta(days=30)).date())
+            return serving_store.read_features(con, start=start)
+        finally:
+            con.close()
+    except Exception:
+        logging.getLogger("sensei").warning("feature store unavailable for universe ranks", exc_info=True)
+        return None
 
 
 @ttl_cache(300)

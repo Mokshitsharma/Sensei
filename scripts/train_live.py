@@ -48,6 +48,9 @@ def main() -> int:
     run_id = args.run or (runs / "LATEST").read_text().strip()
     run = json.loads((runs / run_id / "run.json").read_text())
     stride = run["config"]["train_stride"]
+    tp_dir = runs / run_id / "tradeplan"
+    tp_sum = json.loads((tp_dir / "summary.json").read_text())["horizons"] if (tp_dir / "summary.json").exists() else {}
+    track = json.loads((tp_dir / "track_record.json").read_text()) if (tp_dir / "track_record.json").exists() else {}
     cost = run["config"]["cost"]
 
     raw = read_prices_parquet(args.parquet, tickers=backtest_universe() + [INDEX_TICKER])
@@ -82,6 +85,10 @@ def main() -> int:
             "test": {k: r["test"].get(k) for k in TEST_KEYS} if r["test"] else {},
             "validation": {k: r["validation"].get(k) for k in TEST_KEYS},
             "train_meta": m.meta,
+            "conformal": (r.get("intervals") or {}).get("conformal"),
+            "tradeplan": {k: (tp_sum.get(str(h)) or {}).get(k) for k in ("rr_min", "band_edges", "sell_calibrator")}
+            if tp_sum.get(str(h)) else None,
+            "track_record": track.get(str(h), {}),
         }
         print(f"h={h} ({kind}): {len(train)} rows, {time.time() - t0:.0f}s")
     (out / "bundle.json").write_text(json.dumps(bundle, indent=2, default=str))

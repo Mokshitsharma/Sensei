@@ -149,6 +149,7 @@ def main() -> int:
         all_trades.append(trades)
 
         hs = {"label": HORIZON_LABELS[h], "rr_min": best_rr, "band_edges": {"high": hi_e, "medium": lo_e},
+              "sell_calibrator": {"x": sell_cal.x, "y": sell_cal.y},
               "reliability": rel, "periods": {}}
         test_all = p[p["is_cutoff"] & (p["period"] == "test")]
         for per in ("validation", "test"):

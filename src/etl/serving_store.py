@@ -161,10 +161,11 @@ def write_features(con, panel: pd.DataFrame, feature_cols: list[str]) -> int:
     df["date"] = pd.to_datetime(df["date"]).dt.date
     exists = con.execute("SELECT count(*) FROM information_schema.tables WHERE table_name = 'features_daily'").fetchone()[0]
     if not exists:
-        con.register("_b", df.head(0))
-        con.execute("CREATE TABLE features_daily AS SELECT * FROM _b")
-        con.unregister("_b")
-        con.execute("ALTER TABLE features_daily ADD PRIMARY KEY (ticker, date)")
+        def sqltype(c):
+            k = df[c].dtype.kind
+            return {"f": "DOUBLE", "i": "BIGINT", "u": "BIGINT", "b": "BOOLEAN"}.get(k, "DATE" if c == "date" else "VARCHAR")
+        cols_sql = ", ".join(f'"{c}" {sqltype(c)}' for c in df.columns)
+        con.execute(f"CREATE TABLE features_daily ({cols_sql}, PRIMARY KEY (ticker, date))")
     return _upsert(con, "features_daily", df)
 
 

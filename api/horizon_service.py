@@ -183,44 +183,118 @@ def replay(ticker: str, date: str) -> dict:
 _refresh_lock = threading.Lock()
 
 
-def _load_bars(tks: list[str]) -> pd.DataFrame:
+def serving_db() -> Path:
+    return _env_path("SENSEI_SERVING_DB", state_dir() / "serving.duckdb")
+
+
+def _load_bars(tks: list[str], years: float = 4.5) -> pd.DataFrame:
     from src.data.clean import clean_prices
     from src.data.nifty50 import INDEX_TICKER
 
+    start = str((pd.Timestamp.today() - pd.Timedelta(days=int(years * 365))).date())
     src_kind = os.environ.get("SENSEI_PRICE_SOURCE")
-    pq = ROOT / "data" / "prices.parquet"
+    pq = _env_path("SENSEI_PRICES_PARQUET", ROOT / "data" / "prices.parquet")
     if src_kind == "warehouse" or (src_kind is None and pq.exists()):
         from src.etl.store import read_prices_parquet
-        start = str((pd.Timestamp.today() - pd.Timedelta(days=4 * 365)).date())
-        raw = read_prices_parquet(pq, tickers=tks + [INDEX_TICKER], start=start)
+        raw = read_prices_parquet(pq, tickers=tks + [INDEX_TICKER],
+                                  columns=["ticker", "date", "open", "high", "low", "close", "volume"])
+        raw = raw[raw["date"] >= raw["date"].max() - pd.Timedelta(days=int(years * 365))]
     else:
         from src.etl.ingest import fetch_yahoo
-        start = str((pd.Timestamp.today() - pd.Timedelta(days=4 * 365)).date())
         raw = fetch_yahoo(tks + [INDEX_TICKER], start=start, pause_s=0.5)
         raw = raw.drop(columns=["source", "ingested_at"], errors="ignore")
     bars, _ = clean_prices(raw)
     return bars
 
 
+def model_version(bundle: dict) -> str:
+    m = bundle["meta"]
+    return f"{m.get('backtest_run')}@{m.get('trained_through')}"
+
+
 def refresh_signals(tks: list[str] | None = None) -> dict:
-    """Recompute the latest signals and write <state>/signals.json."""
-    from src.horizon.live import latest_signals, load_bundle
+    """Nightly job (after the 16:00 IST close):
+    1. load the whole universe (rank features are cross-sectional)
+    2. append new rows to features_daily (incremental, last ~1100 bars)
+    3. step support/resistance levels through the new bars only
+    4. score the served tickers in one batched call per horizon
+    5. write DuckDB `signals`, <state>/signals.json and, if SENSEI_STATIC_DIR
+       is set, static JSON for the web app."""
+    from src.data.nifty50 import backtest_universe
+    from src.etl import serving_store as ss
+    from src.horizon import feature_store as fs
+    from src.horizon import levels as lvmod
+    from src.horizon.live import add_regime, load_bundle, score
 
     tks = tks or tickers()
     with _refresh_lock:
-        bars = _load_bars(tks)
-        df = latest_signals(bars, load_bundle(str(bundle_dir())))
+        bundle = load_bundle(str(bundle_dir()))
+        bars = _load_bars(sorted(set(backtest_universe()) | set(tks)))
+        con = ss.connect(serving_db())
+        try:
+            fs.sync(con, bars)
+            levels = {}
+            for t in tks:
+                ss.update_levels(con, bars, t)
+                st = ss.load_state(con, t)
+                last = bars[bars["ticker"] == t]
+                if st is not None and len(last):
+                    levels[t] = lvmod.features(st, float(last["close"].iloc[-1]))
+            start = str((bars["date"].max() - pd.Timedelta(days=120)).date())
+            panel = ss.read_features(con, start=start, tickers=tks)
+            panel = add_regime(panel, bars, bundle)
+            df = score(panel, bundle, levels)
+            version = model_version(bundle)
+            ss.write_signals(con, df, version)
+        finally:
+            con.close()
         out = {"generated_at": dt.datetime.now(IST).isoformat(timespec="seconds"),
                "as_of": df["as_of"].max() if len(df) else None, "disclaimer": DISCLAIMER,
-               "bundle": load_bundle(str(bundle_dir()))["meta"].get("trained_through"),
+               "bundle": bundle["meta"].get("trained_through"), "model_version": version,
                "rows": records(df)}
         d = state_dir()
         d.mkdir(parents=True, exist_ok=True)
         tmp = d / "signals.json.tmp"
-        tmp.write_text(json.dumps(out))
+        tmp.write_text(json.dumps(out, default=str))
         tmp.replace(d / "signals.json")
         _signals_cache.clear()
+        static = os.environ.get("SENSEI_STATIC_DIR")
+        if static:
+            export_static(Path(static), out)
         return out
+
+
+def export_static(root: Path, sig: dict | None = None, series_tickers: list[str] | None = None) -> int:
+    """Static JSON the web app reads first (works while the API sleeps):
+    signals/index.json, signals/<ticker>.json, backtest/summary.json,
+    backtest/<h>.json, series/<ticker>_<h>.json. Returns files written."""
+    n = 0
+
+    def put(rel: str, obj) -> None:
+        nonlocal n
+        f = root / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(obj, separators=(",", ":"), default=str))
+        n += 1
+
+    if sig is not None:
+        _signals_cache.clear()
+        grouped = grouped_signals()
+        put("signals/index.json", grouped)
+        for t in grouped["tickers"]:
+            put(f"signals/{t['ticker']}.json", {**{k: grouped[k] for k in ("generated_at", "as_of", "disclaimer")},
+                                                "tickers": [t]})
+    try:
+        run = run_summary()
+    except FileNotFoundError:
+        return n
+    put("backtest/summary.json", results_payload())
+    for h in run["horizons"]:
+        put(f"backtest/{h}.json", result_payload(int(h)))
+    for t in series_tickers or tickers():
+        for h in run["horizons"]:
+            put(f"series/{t}_{h}.json", series_payload(t, int(h)))
+    return n
 
 
 _signals_cache: dict = {}
@@ -245,7 +319,7 @@ def grouped_signals(ticker: str | None = None) -> dict:
         t = by.setdefault(r["ticker"], {"ticker": r["ticker"], "company": company(r["ticker"]),
                                        "as_of": r["as_of"], "close": r["close"], "horizons": []})
         t["horizons"].append({k: v for k, v in r.items() if k not in ("ticker", "as_of", "close")})
-    return {k: data.get(k) for k in ("generated_at", "as_of", "disclaimer", "bundle")} | {
+    return {k: data.get(k) for k in ("generated_at", "as_of", "disclaimer", "bundle", "model_version")} | {
         "tickers": sorted(by.values(), key=lambda x: x["ticker"])}
 
 
