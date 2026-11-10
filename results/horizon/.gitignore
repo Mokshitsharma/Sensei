@@ -1,0 +1,3 @@
+# Large; regenerate with scripts/backtest_horizons.py
+*/predictions.parquet
+smoke*/
