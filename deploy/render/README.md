@@ -10,8 +10,8 @@ Two services, defined in `render.yaml` at the repo root:
 The API trains nothing. It loads `models/horizon/` once at startup: ONNX copies of the LightGBM models and the
 TCN, run with onnxruntime. It serves
 `deploy/demo/backtest/` (backtest results for the 5 demo stocks) and `deploy/demo/state/signals.json`.
-After each NSE close (16:00 IST, weekdays) its background thread downloads the 5 stocks plus `^NSEI` from
-Yahoo and recomputes the signals. That is inference only and takes a few seconds. If Yahoo fails, it keeps
+After each NSE close (16:00 IST, weekdays) its background thread downloads the universe (rank features need
+every stock) plus `^NSEI` from Yahoo and rescores the 5 demo stocks. That is inference only. If Yahoo fails, it keeps
 serving the last file.
 
 ## Before deploying (local)
