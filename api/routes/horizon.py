@@ -19,9 +19,10 @@ import sys
 import threading
 import time
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 
 from api import horizon_service as hs
+from api.http_cache import cached
 
 router = APIRouter()
 _TICKER = re.compile(r"^[A-Z0-9&\-^.]{1,20}$")
@@ -49,51 +50,54 @@ def _summary() -> dict:
         raise HTTPException(503, "no backtest results available")
 
 
+def _sig_version() -> str:
+    d = hs.signals_payload()
+    return f"{d.get('generated_at')}|{d.get('bundle')}"
+
+
+def _run_version() -> str:
+    return _summary()["run_id"]
+
+
 @router.get("/v2/signals")
-def signals():
-    return hs.grouped_signals()
+def signals(request: Request):
+    return cached(request, ("signals", None, _sig_version()), hs.grouped_signals)
 
 
 @router.get("/v2/signals/{ticker}")
-def signal(ticker: str):
-    out = hs.grouped_signals(_ticker(ticker))
-    if not out["tickers"]:
+def signal(ticker: str, request: Request):
+    t = _ticker(ticker)
+    if not hs.grouped_signals(t)["tickers"]:
         raise HTTPException(404, "ticker not served")
-    return out
+    return cached(request, ("signals", t, _sig_version()), lambda: hs.grouped_signals(t))
 
 
 @router.get("/backtest/results")
-def results():
-    run = _summary()
-    hz = {}
-    for h, r in run["horizons"].items():
-        hz[h] = {k: r[k] for k in ("label", "split", "rule", "validation", "test")}
-    return {"run_id": run["run_id"], "finished_at": run.get("finished_at"), "config": run["config"],
-            "data": {k: v for k, v in run["data"].items() if k != "corporate_action_adjustments"},
-            "horizons": hz, "disclaimer": hs.DISCLAIMER}
+def results(request: Request):
+    _summary()
+    return cached(request, ("results", _run_version()), hs.results_payload)
 
 
 @router.get("/backtest/results/{h}")
-def result(h: int):
-    key = _horizon(h)
-    r = _summary()["horizons"][key]
-    return {**{k: r[k] for k in ("label", "split", "rule", "validation", "test",
-                                 "curve_validation", "curve_test")},
-            "n_refits": len(r.get("folds", [])), "per_stock": hs.per_stock(h), "disclaimer": hs.DISCLAIMER}
+def result(h: int, request: Request):
+    _horizon(h)
+    return cached(request, ("result", h, _run_version()), lambda: hs.result_payload(h))
 
 
 @router.get("/backtest/series")
-def series(ticker: str, horizon: int):
+def series(ticker: str, horizon: int, request: Request):
     _horizon(horizon)
-    return {"ticker": _ticker(ticker), "horizon": horizon, "rows": hs.series(_ticker(ticker), horizon)}
+    t = _ticker(ticker)
+    return cached(request, ("series", t, horizon, _run_version()), lambda: hs.series_payload(t, horizon))
 
 
 @router.get("/backtest/replay")
-def replay(ticker: str, date: str):
+def replay(ticker: str, date: str, request: Request):
     if not _DATE.match(date):
         raise HTTPException(400, "date must be YYYY-MM-DD")
-    _summary()
-    return {**hs.replay(_ticker(ticker), date), "disclaimer": hs.DISCLAIMER}
+    t = _ticker(ticker)
+    return cached(request, ("replay", t, date, _run_version()),
+                  lambda: {**hs.replay(t, date), "disclaimer": hs.DISCLAIMER})
 
 
 _job: dict = {"status": "idle"}

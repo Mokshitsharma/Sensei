@@ -11,6 +11,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 
 from api.rate_limit import RateLimitMiddleware, SecurityHeadersMiddleware
 from api.observability import RequestLogMiddleware, metrics_text
@@ -133,6 +134,8 @@ app.add_middleware(
                  {"/analysis": 20, "/trade": 20, "/portfolio": 60, "/history": 60}.items()},
 )
 app.add_middleware(SecurityHeadersMiddleware)
+if os.environ.get("SENSEI_GZIP", "1") == "1":
+    app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=6)
 app.add_middleware(RequestLogMiddleware)
 
 # Strict allowlist: set ALLOWED_ORIGINS (comma-separated) to the deployed

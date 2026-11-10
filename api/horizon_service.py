@@ -118,6 +118,47 @@ def per_stock(h: int) -> list[dict]:
     return records(df[df["horizon"] == h]) if len(df) else []
 
 
+def results_payload() -> dict:
+    run = run_summary()
+    hz = {h: {k: r.get(k) for k in ("label", "split", "rule", "validation", "test", "intervals", "model_kind")}
+          for h, r in run["horizons"].items()}
+    return {"run_id": run["run_id"], "finished_at": run.get("finished_at"), "config": run["config"],
+            "data": {k: v for k, v in run["data"].items() if k != "corporate_action_adjustments"},
+            "horizons": hz, "tradeplan": tradeplan_summary(), "disclaimer": DISCLAIMER}
+
+
+def result_payload(h: int) -> dict:
+    r = run_summary()["horizons"][str(h)]
+    return {**{k: r.get(k) for k in ("label", "split", "rule", "validation", "test", "curve_validation",
+                                     "curve_test", "intervals", "model_kind", "model_selection")},
+            "n_refits": len(r.get("folds", [])), "per_stock": per_stock(h),
+            "tradeplan": (tradeplan_summary() or {}).get("horizons", {}).get(str(h)), "disclaimer": DISCLAIMER}
+
+
+def series_payload(ticker: str, h: int) -> dict:
+    return {"ticker": ticker, "horizon": h, "rows": series(ticker, h)}
+
+
+@functools.lru_cache(maxsize=2)
+def _tradeplan(path: str) -> dict | None:
+    p = Path(path)
+    return json.loads(p.read_text()) if p.exists() else None
+
+
+def tradeplan_summary() -> dict | None:
+    return _tradeplan(str(backtest_dir() / "tradeplan" / "summary.json"))
+
+
+@functools.lru_cache(maxsize=2)
+def _track(path: str) -> dict:
+    p = Path(path)
+    return json.loads(p.read_text()) if p.exists() else {}
+
+
+def track_record() -> dict:
+    return _track(str(backtest_dir() / "tradeplan" / "track_record.json"))
+
+
 def series(ticker: str, h: int, limit: int = 600) -> list[dict]:
     p = predictions()
     s = p[(p["ticker"] == ticker) & (p["horizon"] == h) & p["is_cutoff"]]

@@ -83,3 +83,37 @@ def test_series_and_replay(client):
 
 def test_backtest_run_is_disabled_by_default(client):
     assert client.post("/api/backtest/run").status_code == 403
+
+
+def test_cache_hit_miss_etag_and_304(client):
+    from api.http_cache import CACHE
+    CACHE.clear()
+    r1 = client.get("/api/backtest/results")
+    r2 = client.get("/api/backtest/results")
+    assert (CACHE.misses, CACHE.hits) == (1, 1)
+    assert r1.headers["etag"] == r2.headers["etag"] and "max-age=" in r1.headers["cache-control"]
+    r3 = client.get("/api/backtest/results", headers={"If-None-Match": r1.headers["etag"]})
+    assert r3.status_code == 304 and r3.content == b""
+
+
+def test_cache_invalidates_when_new_signals_land(client):
+    import os
+    import time
+    from api import horizon_service
+    from api.http_cache import CACHE
+    CACHE.clear()
+    a = client.get("/api/v2/signals")
+    p = horizon_service.state_dir() / "signals.json"
+    d = json.loads(p.read_text())
+    d["generated_at"] = "2026-11-11T16:30:00+05:30"
+    d["rows"][0]["probability"] = 0.42
+    p.write_text(json.dumps(d))
+    os.utime(p, (time.time() + 5, time.time() + 5))  # new mtime -> reloaded
+    b = client.get("/api/v2/signals")
+    assert b.json()["tickers"][0]["horizons"][0]["probability"] == 0.42
+    assert a.headers["etag"] != b.headers["etag"] and CACHE.misses == 2
+
+
+def test_gzip_on_large_responses(client):
+    r = client.get(f"/api/backtest/results/{H}", headers={"Accept-Encoding": "gzip"})
+    assert r.headers.get("content-encoding") == "gzip"

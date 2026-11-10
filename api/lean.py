@@ -14,6 +14,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 
 from api import horizon_service
 from api.observability import RequestLogMiddleware, metrics_text
@@ -37,6 +38,8 @@ app = FastAPI(title="Sensei (lean)", lifespan=lifespan)
 app.add_middleware(RateLimitMiddleware, default_limit=120, window_seconds=60,
                    path_limits={"/backtest/replay": 60, "/backtest/series": 60})
 app.add_middleware(SecurityHeadersMiddleware)
+if os.environ.get("SENSEI_GZIP", "1") == "1":
+    app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=6)
 app.add_middleware(RequestLogMiddleware)
 _origins = os.environ.get("ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
 app.add_middleware(
