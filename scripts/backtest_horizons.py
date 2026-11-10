@@ -170,8 +170,30 @@ def run_horizon(panel, cal, regimes, h: int, cfg: EngineConfig, out: Path) -> No
 
 # ------------------------------------------------------------------ assemble / merge
 
+def add_intervals(out: Path, rec: dict) -> dict:
+    """Conformal 50%/80% bands fitted on validation days; hit rate + width
+    on validation and test cutoffs (src/horizon/conformal.py)."""
+    from src.horizon.conformal import ConformalBands, band_metrics
+
+    h = rec["horizon"]
+    p = pd.read_parquet(out / "predictions" / f"h{h}.parquet",
+                        columns=["period", "is_cutoff", "q10", "q50", "q90", "fwd"])
+    p["period"] = p["period"].astype(str)
+    val = p[p["period"] == "validation"]
+    cb = ConformalBands.fit(val["q10"], val["q50"], val["q90"], val["fwd"])
+    grid = p[p["is_cutoff"]]
+    rec["intervals"] = {"conformal": cb.to_dict(),
+                        "validation": band_metrics(grid[grid["period"] == "validation"], cb),
+                        "test": band_metrics(grid[grid["period"] == "test"], cb)}
+    return rec
+
+
 def assemble(out: Path) -> dict:
     meta = json.loads((out / "meta.json").read_text())
+    for f in (out / "horizons").glob("h*.json"):
+        rec = json.loads(f.read_text())
+        if "intervals" not in rec and (out / "predictions" / f"h{rec['horizon']}.parquet").exists():
+            f.write_text(json.dumps(add_intervals(out, rec), indent=2, default=str))
     recs = sorted((json.loads(p.read_text()) for p in (out / "horizons").glob("h*.json")),
                   key=lambda r: r["horizon"])
     run = {**meta, "horizons": {str(r["horizon"]): r for r in recs}}

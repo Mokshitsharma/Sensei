@@ -60,7 +60,7 @@ def build_report(run: dict) -> str:
     L.append(f"- **Target:** BUY precision ≥ {target:.0%} with coverage ≥ {cfg['min_coverage']:.0%} on validation.\n")
 
     L.append("## Results on the held-out test period\n")
-    L.append("| Horizon | Test period (prediction dates) | BUY precision [95% CI] | Coverage | Base rate | Precision − base [95% CI] | SELL precision (coverage) | MAPE (flat baseline) | 10–90% band hit | Verdict |")
+    L.append("| Horizon | Test period (prediction dates) | BUY precision [95% CI] | Coverage | Base rate | Precision − base [95% CI] | SELL precision (coverage) | MAPE (flat baseline) | 10–90% band hit (width) | Verdict |")
     L.append("|---|---|---|---|---|---|---|---|---|---|")
     for h in cfg["horizons"]:
         r = run["horizons"].get(str(h))
@@ -78,11 +78,31 @@ def build_report(run: dict) -> str:
             f"{_p(m.get('buy_coverage'))} | {_p(m.get('base_rate'))} | {_pp(m.get('buy_edge'))}"
             f"{_ci(m.get('buy_edge_lo'), m.get('buy_edge_hi'), pp=True)} | "
             f"{_p(m.get('sell_precision'))} ({_p(m.get('sell_coverage'))}) | {_p(m.get('mape'))} ({_p(m.get('flat_mape'))}) | "
-            f"{_p(m.get('interval_coverage'))} | {verdict(m, target)} |")
+            f"{_p(m.get('interval_coverage'))} ({_p(((r.get('intervals') or {}).get('test') or {}).get('raw_10_90_width_pct'))}) | "
+            f"{verdict(m, target)} |")
     L.append("")
     L.append("Coverage = share of stock/date pairs that received a BUY. A precision is only meaningful next to "
              "its base rate: in a rising market most stocks go up, so \"always BUY\" already scores high. "
              "The CI is a block bootstrap over prediction dates (stocks on the same date move together).\n")
+
+    L.append("## Price ranges: hit rate with width\n")
+    L.append("Width is the band's size as a share of the price at prediction time. A band that is hit more often "
+             "but is much wider says little more. Conformal bands are fitted on validation days only.\n")
+    L.append("| Horizon | Period | Raw 10–90 hit (width) | Conformal 80% hit (width) | Conformal 50% hit (width) |")
+    L.append("|---|---|---|---|---|")
+    for h in cfg["horizons"]:
+        iv = (run["horizons"].get(str(h)) or {}).get("intervals")
+        if not iv:
+            continue
+        for period in ("validation", "test"):
+            b = iv.get(period) or {}
+            if not b.get("n"):
+                continue
+            L.append(f"| {HORIZON_LABELS.get(h, h)} | {period} | "
+                     f"{_p(b.get('raw_10_90_hit'))} ({_p(b.get('raw_10_90_width_pct'))}) | "
+                     f"{_p(b.get('conformal_80_hit'))} ({_p(b.get('conformal_80_width_pct'))}) | "
+                     f"{_p(b.get('conformal_50_hit'))} ({_p(b.get('conformal_50_width_pct'))}) |")
+    L.append("")
 
     L.append("## Baselines on the test period\n")
     L.append("| Horizon | Model BUY avg return | Buy-and-hold avg return (all pairs) | SMA 50/200 BUY precision (coverage) | Direction accuracy (always-up) |")
