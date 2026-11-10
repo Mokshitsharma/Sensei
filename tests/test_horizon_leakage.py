@@ -113,7 +113,7 @@ def test_model_roundtrip(tmp_path, base):
     train = panel.dropna(subset=[f"fwd_{H}"]).assign(p_calm=0.5).iloc[::3]
     m = HorizonModel(horizon=H, cost=0.005).fit(train)
     m.save(tmp_path)
-    m2 = HorizonModel.load(tmp_path, H)
+    m2 = HorizonModel.load(tmp_path, H, runtime="native")
     x = train.head(50)
     pd.testing.assert_frame_equal(m.predict(x), m2.predict(x))
 
@@ -138,6 +138,8 @@ def test_tune_rule_picks_lowest_threshold_meeting_target():
 
 def test_tcn_predictions_unchanged_when_future_prices_change():
     """TCN classifier: lookback windows and scaler use only past rows."""
+    pytest.importorskip("torch")
+    pytest.importorskip("onnxruntime")
     import dataclasses
     cfg = dataclasses.replace(CFG, tcn_horizons=[H])
 
@@ -155,3 +157,18 @@ def test_tcn_predictions_unchanged_when_future_prices_change():
     pb = b.loc[b.date <= cut, "p_raw"].to_numpy()
     assert len(pa) > 100
     np.testing.assert_allclose(pa, pb, rtol=0, atol=1e-6)
+
+
+def test_onnx_runtime_matches_native(tmp_path, base):
+    pytest.importorskip("onnxmltools")
+    pytest.importorskip("onnxruntime")
+    _, panel, _, _ = base
+    train = panel.dropna(subset=[f"fwd_{H}"]).assign(p_calm=0.5).iloc[::3]
+    m = HorizonModel(horizon=H, cost=0.005).fit(train)
+    m.save(tmp_path)
+    x = train.head(40)
+    native = HorizonModel.load(tmp_path, H, runtime="native").predict(x)
+    onnx = HorizonModel.load(tmp_path, H, runtime="onnx")
+    assert onnx.onnx and onnx.clf is None
+    np.testing.assert_allclose(onnx.predict(x).to_numpy(), native.to_numpy(), atol=1e-5)
+    assert onnx.native_clf() is not None  # lazy native load for SHAP

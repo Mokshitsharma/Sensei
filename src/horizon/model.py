@@ -52,6 +52,8 @@ class HorizonModel:
     tcn: object | None = None
     quantiles: dict[float, lgb.Booster] = field(default_factory=dict)
     meta: dict = field(default_factory=dict)
+    onnx: dict = field(default_factory=dict)  # name -> onnxruntime session (live inference)
+    source_dir: Path | None = None
 
     def fit(self, train: pd.DataFrame, seq: SeqContext | None = None) -> "HorizonModel":
         X = train[FEATURES]
@@ -82,12 +84,18 @@ class HorizonModel:
     def predict(self, X: pd.DataFrame, seq: SeqContext | None = None) -> pd.DataFrame:
         X = X[FEATURES]
         out = pd.DataFrame(index=X.index)
+        xf = X.to_numpy(np.float32) if self.onnx else None
         if self.kind == "tcn":
             rows = X.index.to_numpy()
             out["p_raw"] = self.tcn.predict(self.tcn.scaler(seq.numeric[seq.seq_idx[rows]]))
+        elif self.onnx:
+            out["p_raw"] = self.onnx["clf"].run(None, {"x": xf})[1][:, 1]
         else:
             out["p_raw"] = self.clf.predict(X)
-        qs = np.column_stack([self.quantiles[q].predict(X) for q in QUANTILES])
+        if self.onnx:
+            qs = np.column_stack([self.onnx[f"q{int(q * 100)}"].run(None, {"x": xf})[0].ravel() for q in QUANTILES])
+        else:
+            qs = np.column_stack([self.quantiles[q].predict(X) for q in QUANTILES])
         qs.sort(axis=1)  # quantile regressors are fitted separately and can cross
         out["q10"], out["q50"], out["q90"] = qs[:, 0], qs[:, 1], qs[:, 2]
         return out
@@ -103,19 +111,36 @@ class HorizonModel:
         for q, b in self.quantiles.items():
             _save(b, d / f"h{self.horizon}_q{int(q * 100)}.txt.gz")
         (d / f"h{self.horizon}_meta.json").write_text(json.dumps(self.meta, indent=2))
+        boosters = ({} if self.kind == "tcn" else {"clf": self.clf}) |             {f"q{int(q * 100)}": b for q, b in self.quantiles.items()}
+        for name, b in boosters.items():
+            data = to_onnx(b)
+            if data is not None:
+                (d / f"h{self.horizon}_{name}.onnx.gz").write_bytes(gzip.compress(data))
 
     @classmethod
-    def load(cls, directory: str | Path, horizon: int) -> "HorizonModel":
+    def load(cls, directory: str | Path, horizon: int,
+             runtime: str = os.environ.get("SENSEI_LGBM_RUNTIME", "onnx")) -> "HorizonModel":
         d = Path(directory)
         meta = json.loads((d / f"h{horizon}_meta.json").read_text())
         m = cls(horizon=horizon, cost=meta["cost"], kind=meta.get("kind", "lgbm"), meta=meta)
+        m.source_dir = d
         if m.kind == "tcn":
             from src.horizon.deep import TCNClassifier
             m.tcn = TCNClassifier.load(d, horizon)
-        else:
+        names = ([] if m.kind == "tcn" else ["clf"]) + [f"q{int(q * 100)}" for q in QUANTILES]
+        files = {n: d / f"h{horizon}_{n}.onnx.gz" for n in names}
+        if runtime == "onnx" and all(f.exists() for f in files.values()) and _ort() is not None:
+            m.onnx = {n: _session(gzip.decompress(f.read_bytes())) for n, f in files.items()}
+            return m  # native boosters load lazily (native_clf) only when needed, e.g. for SHAP
+        if m.kind != "tcn":
             m.clf = _load(d / f"h{horizon}_clf.txt.gz")
         m.quantiles = {q: _load(d / f"h{horizon}_q{int(q * 100)}.txt.gz") for q in QUANTILES}
         return m
+
+    def native_clf(self) -> lgb.Booster | None:
+        if self.clf is None and self.kind != "tcn" and self.source_dir is not None:
+            self.clf = _load(self.source_dir / f"h{self.horizon}_clf.txt.gz")
+        return self.clf
 
 
 def _save(booster: lgb.Booster, path: Path) -> None:
@@ -126,3 +151,31 @@ def _save(booster: lgb.Booster, path: Path) -> None:
 def _load(path: Path) -> lgb.Booster:
     with gzip.open(path, "rt", encoding="utf-8") as f:
         return lgb.Booster(model_str=f.read())
+
+
+def _ort():
+    try:
+        import onnxruntime
+        return onnxruntime
+    except ImportError:
+        return None
+
+
+def _session(data: bytes):
+    ort = _ort()
+    opts = ort.SessionOptions()
+    opts.intra_op_num_threads = 1
+    return ort.InferenceSession(data, opts, providers=["CPUExecutionProvider"])
+
+
+def to_onnx(booster: lgb.Booster) -> bytes | None:
+    """LightGBM -> ONNX (onnxmltools). None when the converter is not
+    installed (training machines have it; the API only needs onnxruntime)."""
+    try:
+        import onnxmltools
+        from onnxmltools.convert.common.data_types import FloatTensorType
+    except ImportError:
+        return None
+    onx = onnxmltools.convert_lightgbm(booster, initial_types=[("x", FloatTensorType([None, len(FEATURES)]))],
+                                       target_opset=15, zipmap=False)
+    return onx.SerializeToString()

@@ -190,7 +190,8 @@ def ticker_snapshot(ticker: str, stock_prices: pd.DataFrame, index_prices: pd.Da
         raise ValueError(f"not enough history to score {ticker}")
     last = panel[panel["ticker"] == ticker].tail(1)
     model = bundle["horizons"][PRIMARY_HORIZON]["model"]
-    contrib = (model.clf.predict(last[FEATURES], pred_contrib=True)[0][:-1] if model.clf is not None
+    native = model.native_clf()
+    contrib = (native.predict(last[FEATURES], pred_contrib=True)[0][:-1] if native is not None
                else np.zeros(len(FEATURES)))  # last column = bias
     primary = rows[rows["horizon"] == PRIMARY_HORIZON].iloc[0]
     p_calm = float(last["p_calm"].iloc[0])
