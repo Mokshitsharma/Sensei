@@ -1,0 +1,25 @@
+{
+  "21": {
+    "val_start": "2021-08-03",
+    "val_end": "2024-08-26",
+    "base": 0.5436485791360606,
+    "with_levels": 0.5387639591942699,
+    "delta": -0.00488461994179068
+  },
+  "63": {
+    "val_start": "2021-03-31",
+    "val_end": "2024-04-23",
+    "base": 0.43830602009567654,
+    "with_levels": 0.44736374962003683,
+    "delta": 0.009057729524360292
+  },
+  "252": {
+    "val_start": "2019-09-19",
+    "val_end": "2022-10-07",
+    "base": 0.6173033003539836,
+    "with_levels": 0.6210754507682392,
+    "delta": 0.003772150414255604
+  },
+  "keep_level_features": true,
+  "decision": "not adopted: mean AUC gain +0.003 with mixed signs on one split is within noise; levels are used by the trade plan only"
+}
