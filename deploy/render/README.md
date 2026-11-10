@@ -7,7 +7,8 @@ Two services, defined in `render.yaml` at the repo root:
 | `sensei-api` | Python web service (free plan) | `uvicorn api.lean:app`. Serves the precomputed signals and backtest results. |
 | `sensei-web` | Static site | `web/` built with `next build`, which exports to `web/out/`. |
 
-The API trains nothing. It loads `models/horizon/` (gzipped LightGBM text models) once at startup. It serves
+The API trains nothing. It loads `models/horizon/` once at startup: ONNX copies of the LightGBM models and the
+TCN, run with onnxruntime. It serves
 `deploy/demo/backtest/` (backtest results for the 5 demo stocks) and `deploy/demo/state/signals.json`.
 After each NSE close (16:00 IST, weekdays) its background thread downloads the 5 stocks plus `^NSEI` from
 Yahoo and recomputes the signals. That is inference only and takes a few seconds. If Yahoo fails, it keeps
@@ -16,11 +17,16 @@ serving the last file.
 ## Before deploying (local)
 
 ```bash
-python scripts/ingest.py                      # refresh data/prices.parquet
-python scripts/backtest_horizons.py           # ~1 h, writes results/horizon/<run>/
-python scripts/train_live.py                  # writes models/horizon/ from that run
-python scripts/build_demo_bundle.py           # writes deploy/demo/ for the 5 demo stocks
-git add models/horizon deploy/demo && git commit -m "demo: refresh bundle"
+python scripts/ingest.py                                        # refresh data/prices.parquet
+python scripts/backtest_horizons.py --horizons 5,10,21 --out results/horizon/run-a   # one batch per call keeps RAM < 0.5 GB
+python scripts/backtest_horizons.py --horizons 42,63,126 --out results/horizon/run-b
+python scripts/backtest_horizons.py --horizons 252,504,1260 --out results/horizon/run-c
+python scripts/backtest_horizons.py --horizons 63,126,252 --tcn-horizons 63,126,252 --out results/horizon/run-d
+python scripts/backtest_horizons.py --merge results/horizon/run-a results/horizon/run-b results/horizon/run-c results/horizon/run-d
+python scripts/backtest_tradeplan.py                            # trade-plan backtest, confidence bands, reliability
+python scripts/train_live.py                                    # models/horizon/ (LightGBM + ONNX, TCN ONNX)
+python scripts/build_demo_bundle.py                             # deploy/demo/ + web/public/data/ for the 5 demo stocks
+git add models/horizon deploy/demo web/public/data && git commit -m "demo: refresh bundle"
 git push                                      # Render builds from the pushed branch
 ```
 
@@ -48,8 +54,11 @@ To change the demo stocks, edit `SENSEI_TICKERS` in `render.yaml` and rerun `bui
 
 - **Free plan sleep:** the free plan sleeps after 15 idle minutes, and the first request after sleep takes
   about 30–60 s. A paid instance or the wake workflow avoids a stale first page.
-- **Memory:** about 200–250 MB resident (36 small boosters, pandas, the demo predictions), inside the free
-  plan's 512 MB.
+- **Memory:** see `results/benchmark_serving.json` for measured resident memory. The nightly refresh loads
+  ~4.5 years of bars for the whole universe for a few seconds. That is needed because the rank features are
+  cross-sectional.
+- **Static data:** the static site ships `web/public/data/`, so it shows signals and backtest pages while the
+  API sleeps. It then swaps in newer signals from the API when the API answers. Replay always needs the API.
 - **Backtest runs:** `POST /api/backtest/run` is disabled unless `SENSEI_ALLOW_BACKTEST_RUN=1`. Keep it off
   on Render.
 - **CORS:** only `GET`/`POST` from `ALLOWED_ORIGINS`. `*` is accepted for a throwaway test but should not

@@ -4,6 +4,8 @@
                          REPORT.md, predictions.parquet (demo tickers only)
   deploy/demo/state/     signals.json for the demo tickers (seed; the server
                          refreshes it after each NSE close)
+  web/public/data/       static JSON the web app reads first (signals,
+                         backtest summary + per horizon, per-ticker series)
 
 Models are read from models/horizon/ (committed, ~MBs of gzipped text).
 
@@ -37,19 +39,33 @@ def main() -> int:
     out = ROOT / "deploy" / "demo"
     bt = out / "backtest"
     bt.mkdir(parents=True, exist_ok=True)
-    for f in ("run.json", "metrics_by_horizon.csv", "metrics_by_stock.csv", "REPORT.md"):
-        shutil.copy2(run_dir / f, bt / f)
+    for f in ("run.json", "metrics_by_horizon.csv", "metrics_by_stock.csv", "REPORT.md", "TRADEPLAN.md"):
+        if (run_dir / f).exists():
+            shutil.copy2(run_dir / f, bt / f)
+    if (run_dir / "tradeplan").exists():
+        (bt / "tradeplan").mkdir(exist_ok=True)
+        for f in ("summary.json", "track_record.json"):
+            shutil.copy2(run_dir / "tradeplan" / f, bt / "tradeplan" / f)
     src = run_dir / "predictions"
     p = pd.read_parquet(src if src.is_dir() else run_dir / "predictions.parquet",
                         filters=[("ticker", "in", tks)])
     p["ticker"] = p["ticker"].astype(str)
+    shutil.rmtree(bt / "predictions", ignore_errors=True)
+    (bt / "predictions.parquet").unlink(missing_ok=True)
     p.to_parquet(bt / "predictions.parquet", index=False, compression="zstd")
     print(f"predictions: {len(p)} rows, {(bt / 'predictions.parquet').stat().st_size / 1e6:.1f} MB")
 
     os.environ["SENSEI_STATE_DIR"] = str(out / "state")
+    os.environ["SENSEI_BACKTEST_DIR"] = str(bt)
+    os.environ["SENSEI_TICKERS"] = ",".join(tks)
     from api import horizon_service
     res = horizon_service.refresh_signals(tks)
     print(f"signals as of {res['as_of']} -> {out / 'state' / 'signals.json'}")
+    static = ROOT / "web" / "public" / "data"
+    shutil.rmtree(static, ignore_errors=True)
+    n = horizon_service.export_static(static, res, series_tickers=tks)
+    print(f"static JSON: {n} files -> {static}")
+    (out / "state" / "serving.duckdb").unlink(missing_ok=True)  # rebuilt on the server
     return 0
 
 
