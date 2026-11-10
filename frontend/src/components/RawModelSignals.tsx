@@ -1,71 +1,35 @@
 import type { Decision, Signals } from "@/lib/types";
 import { Card } from "./ui/Card";
 
-function Row({
-  label,
-  value,
-  color,
-}: {
-  label: string;
-  value: string;
-  color?: "green" | "red";
-}) {
-  return (
-    <div className="flex items-center justify-between py-2 border-b border-border last:border-0">
-      <span className="text-sm text-muted">{label}</span>
-      <span
-        className={`font-mono text-sm font-semibold ${
-          color === "green" ? "text-green" : color === "red" ? "text-red" : ""
-        }`}
-      >
-        {value}
-      </span>
-    </div>
-  );
-}
+const pct = (x: number | null | undefined) => (x == null ? "–" : `${(x * 100).toFixed(0)}%`);
 
-const PPO_LABELS: Record<string, string> = { "0": "Hold", "1": "Accumulate", "2": "Reduce" };
-function ppoLabel(action: unknown): string {
-  return PPO_LABELS[String(action)] ?? String(action);
-}
-
-export function RawModelSignals({
-  signals,
-  decision,
-}: {
-  signals: Signals;
-  decision: Decision;
-}) {
+export function RawModelSignals({ signals, decision }: { signals: Signals; decision: Decision }) {
   return (
-    <Card title="⚙ Raw Model Signals">
+    <Card title="Signal by horizon">
       <div className="text-center mb-4">
-        <div className="text-xs uppercase tracking-wide text-muted">
-          Prediction Probability
-        </div>
-        <div className="text-3xl font-mono font-bold text-green mt-1">
-          {(signals.ml_prob_up * 100).toFixed(1)}%
-        </div>
+        <div className="text-xs text-muted">1-month chance of beating +0.5% (calibrated)</div>
+        <div className="text-3xl font-mono font-bold text-green mt-1">{pct(decision.confidence)}</div>
       </div>
-      <Row
-        label="LSTM (Long-Short)"
-        value={`${signals.lstm_return >= 0 ? "+" : ""}${(signals.lstm_return * 100).toFixed(1)}%`}
-        color={signals.lstm_return >= 0 ? "green" : "red"}
-      />
-      <Row
-        label="TCN (Temporal Conv)"
-        value={`${signals.tcn_return >= 0 ? "+" : ""}${(signals.tcn_return * 100).toFixed(1)}%`}
-        color={signals.tcn_return >= 0 ? "green" : "red"}
-      />
-      <Row label="HMM Regime" value={signals.regime} color={signals.regime === "BULL" ? "green" : "red"} />
-      <Row label="PPO (RL Agent)" value={ppoLabel(signals.ppo_action)} />
-      <div className="mt-4 flex items-center justify-between">
-        <span className="text-xs uppercase tracking-wide text-muted">
-          Ensemble Score
-        </span>
-        <span className="font-mono text-sm font-bold text-green">
-          {decision.score.toFixed(1)}/5
-        </span>
-      </div>
+      {signals.horizons.map((h) => (
+        <div key={h.horizon} className="flex items-center justify-between py-2 border-b border-border last:border-0">
+          <span className="text-sm text-muted">{h.label}</span>
+          <span
+            className={`font-mono text-sm font-semibold ${
+              h.signal === "BUY" ? "text-green" : h.signal === "SELL" ? "text-red" : ""
+            }`}
+            title={
+              h.evidence_mode === "held_out_test"
+                ? `Held-out test: Buy right ${pct(h.evidence_buy_precision)} vs ${pct(h.evidence_base_rate)} base rate`
+                : "No held-out test for this horizon"
+            }
+          >
+            {h.signal} {pct(h.probability)}
+          </span>
+        </div>
+      ))}
+      <p className="mt-3 text-xs text-muted">
+        Market regime: {signals.regime === "CALM" ? "calm" : "turbulent"}. Model: {signals.model}. Not investment advice.
+      </p>
     </Card>
   );
 }

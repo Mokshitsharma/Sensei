@@ -17,21 +17,21 @@ export function OverviewTab({
     <div className="space-y-5">
       <Card title="Key Metrics">
         <StatGrid>
-          <StatTile label="ML Prob (Up)" value={signals.ml_prob_up.toFixed(2)} />
-          <StatTile
-            label="LSTM Return"
-            value={signals.lstm_return.toFixed(3)}
-            color={signals.lstm_return >= 0 ? "green" : "red"}
-          />
-          <StatTile
-            label="TCN Return"
-            value={signals.tcn_return.toFixed(3)}
-            color={signals.tcn_return >= 0 ? "green" : "red"}
-          />
+          <StatTile label="1M chance of beating +0.5%" value={`${(signals.ml_prob_up * 100).toFixed(0)}%`} />
+          {signals.horizons
+            .filter((h) => h.horizon === 252 || h.horizon === 126)
+            .map((h) => (
+              <StatTile
+                key={h.horizon}
+                label={`${h.label} call`}
+                value={`${h.signal} ${(h.probability * 100).toFixed(0)}%`}
+                color={h.signal === "BUY" ? "green" : h.signal === "SELL" ? "red" : undefined}
+              />
+            ))}
           <StatTile
             label="Market Regime"
-            value={signals.regime}
-            color={signals.regime === "BULL" ? "green" : "red"}
+            value={signals.regime === "CALM" ? "Calm" : "Turbulent"}
+            color={signals.regime === "CALM" ? "green" : "red"}
           />
         </StatGrid>
       </Card>

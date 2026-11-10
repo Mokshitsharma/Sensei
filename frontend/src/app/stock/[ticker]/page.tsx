@@ -54,7 +54,7 @@ export default async function StockDetailPage(
     api.backtest(ticker),
   ]);
 
-  const priceUp = analysis.signals.regime === "BULL";
+  const priceUp = analysis.signals.regime === "CALM";
 
   return (
     <AppShell indices={indices} stocks={stocks}>

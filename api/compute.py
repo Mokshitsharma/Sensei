@@ -17,8 +17,6 @@ from src.data.prices import load_prices
 from src.domain.fundamentals import load_fundamentals
 from src.data.news import get_news_signal
 from src.data.providers.yahoo import YahooProvider
-from src.pipeline.signal_pipeline import run_signal_pipeline
-from src.pipeline.decision_engine import make_final_decision
 from src.backtest.engine import run_backtest
 from src.backtest.metrics import calculate_metrics
 from src.domain.setup_engine import build_intraday_setup, build_swing_setup, _daily_atr
@@ -69,26 +67,37 @@ def support_resistance(ticker: str, timeframe: str) -> dict:
 
 @ttl_cache(300)
 def signal_pipeline(ticker: str, timeframe: str) -> dict:
-    return run_signal_pipeline(
-        price_df=prices(ticker, timeframe),
-        fundamentals=fundamentals(ticker),
-        company=company_for(ticker),
-        lstm_model_path="models/lstm_general.pt",
-        tcn_model_path="models/tcn_general.pt",
-    )
+    """Per-horizon LightGBM snapshot (src/horizon/live.py). `timeframe` is
+    kept for API compatibility; the models need ~2 years of history, so 5y
+    of daily bars is always loaded. No model is refitted per request."""
+    from src.horizon.live import ticker_snapshot
+
+    return ticker_snapshot(ticker, prices(ticker, "5y"), prices("^NSEI", "5y"))
 
 
 @ttl_cache(300)
 def decision(ticker: str, timeframe: str) -> dict:
-    signals = signal_pipeline(ticker, timeframe)
-    news_result = news(ticker)
-    result = make_final_decision(
-        signals=signals,
-        news_sentiment=news_result["sentiment_score"],
-        shap_values=signals.get("shap_values"),
-        feature_values=signals.get("feature_values"),
-        company=company_for(ticker),
-    )
+    """The 1-month call from the calibrated per-horizon model. News is shown
+    in the narrative as context only; it does not change the signal."""
+    from src.horizon.live import PRIMARY_HORIZON, narrative
+    from src.ml.shap_explain import rank_features_by_impact
+
+    snap = signal_pipeline(ticker, timeframe)
+    p = next(r for r in snap["horizons"] if r["horizon"] == PRIMARY_HORIZON)
+    try:
+        sentiment = news(ticker)["sentiment_score"]
+    except Exception:
+        sentiment = None
+    calls = " | ".join(f"{r['label']}: {r['signal']} ({r['probability']:.0%})" for r in snap["horizons"])
+    result = {
+        "action": p["signal"],
+        "confidence": p["probability"],  # calibrated P(1-month return > +0.5%)
+        "score": p["probability"],
+        "horizon": PRIMARY_HORIZON,
+        "explanation": calls,
+        "shap_ranked": rank_features_by_impact(snap["shap_values"]),
+        "narrative": narrative(company_for(ticker), snap, sentiment),
+    }
     _log_signal(ticker, timeframe, result)
     return result
 

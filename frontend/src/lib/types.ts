@@ -39,15 +39,30 @@ export type Fundamentals = {
   "52_week_low": number;
 };
 
+export type HorizonCall = {
+  horizon: number;
+  label: string;
+  probability: number;
+  signal: "BUY" | "SELL" | "HOLD";
+  price_low: number;
+  price_mid: number;
+  price_high: number;
+  evidence_mode: string | null;
+  evidence_buy_precision: number | null;
+  evidence_base_rate: number | null;
+};
+
+// Per-horizon LightGBM snapshot (api/compute.py signal_pipeline).
 export type Signals = {
-  rule_signal: unknown;
-  ml_prob_up: number;
-  lstm_return: number;
-  tcn_return: number;
-  regime: string;
-  ppo_action: string;
-  shap_values: unknown;
-  feature_values: unknown;
+  model: string;
+  as_of: string;
+  ml_prob_up: number; // calibrated P(1-month return > +0.5%)
+  primary_horizon: number;
+  regime: "CALM" | "TURBULENT";
+  regime_calm_prob: number;
+  horizons: HorizonCall[];
+  shap_values: Record<string, number>;
+  feature_values: Record<string, number>;
 };
 
 export type NarrativeShapItem = { feature: string; shap: number };
