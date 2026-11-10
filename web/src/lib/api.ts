@@ -2,15 +2,46 @@ export const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:80
 
 export type Signal = "BUY" | "SELL" | "HOLD";
 
+export interface TradePlan {
+  entry_lo: number;
+  entry_hi: number;
+  t1: number;
+  t2: number;
+  sl: number;
+  rr: number;
+  valid: boolean;
+}
+
+export interface TrackRecord {
+  n: number;
+  t1_hit: number;
+  sl_hit: number;
+  avg_return: number;
+  period: string;
+}
+
 export interface HorizonSignal {
   horizon: number;
   label: string;
   target_date_est: string;
   probability: number;
   signal: Signal;
+  model_signal: Signal;
+  held_reason: string | null;
+  confidence: number | null;
+  confidence_band: "High" | "Medium" | "Low" | null;
+  band_edges: { high: number; medium: number };
   price_low: number;
   price_mid: number;
   price_high: number;
+  band50_low?: number;
+  band50_high?: number;
+  band80_low?: number;
+  band80_high?: number;
+  plan: TradePlan | null;
+  rr_min: number;
+  track_record: TrackRecord | null;
+  model_kind: string;
   buy_threshold: number;
   regime_calm_prob: number;
   evidence_mode: string | null;
@@ -84,12 +115,49 @@ export interface Rule {
   buy_target_met: boolean;
 }
 
+export interface BandStats {
+  n: number;
+  raw_10_90_hit?: number;
+  raw_10_90_width_pct?: number;
+  conformal_80_hit?: number;
+  conformal_80_width_pct?: number;
+  conformal_50_hit?: number;
+  conformal_50_width_pct?: number;
+}
+
 export interface HorizonResult {
   label: string;
   split: Split;
   rule: Rule;
   validation: Metrics;
   test: Metrics;
+  intervals?: { validation: BandStats; test: BandStats };
+  model_kind?: string;
+}
+
+export interface PlanStats {
+  n_trades: number;
+  t1_hit: number;
+  t2_hit: number;
+  sl_hit: number;
+  expired_no_target: number;
+  avg_days_to_t1: number | null;
+  avg_return: number;
+  win_rate: number;
+  profit_factor: number | null;
+  max_drawdown: number;
+  signal_hold_return?: number;
+  by_band?: Record<string, PlanStats>;
+}
+
+export interface ReliabilityRow { bucket: string; n: number; predicted?: number; actual?: number; gap_pts?: number; miscalibrated?: boolean }
+
+export interface TradePlanHorizon {
+  label: string;
+  rr_min: number;
+  band_edges: { high: number; medium: number };
+  reliability: Record<string, ReliabilityRow[]>;
+  periods: Record<string, { BUY?: PlanStats; SELL?: PlanStats; buy_and_hold_avg_return: number }>;
 }
 
 export interface ResultsResponse {
@@ -98,6 +166,7 @@ export interface ResultsResponse {
   config: { cost: number; target_precision: number; min_coverage: number; horizons: number[]; refit_every: number; cutoff_every: number };
   data: { n_stocks: number; n_former: number; start: string; end: string };
   horizons: Record<string, HorizonResult>;
+  tradeplan?: { horizons: Record<string, TradePlanHorizon> } | null;
 }
 
 export interface CurvePoint { threshold: number; precision: number; coverage: number; n: number }
@@ -107,6 +176,7 @@ export interface HorizonDetail extends HorizonResult {
   curve_test: CurvePoint[];
   n_refits: number;
   per_stock: (Metrics & { ticker: string })[];
+  tradeplan?: TradePlanHorizon | null;
 }
 
 export interface SeriesRow {
@@ -146,6 +216,24 @@ export interface ReplayResponse {
   rows: ReplayRow[];
 }
 
+// Static JSON written by the nightly job / demo bundle (web/public/data). The
+// site reads these first so it works while the API sleeps; the API is only
+// needed for replay and for anything newer than the static copy.
+async function getStatic<T>(path: string): Promise<T | null> {
+  try {
+    const res = await fetch(`/data/${path}`, { cache: "no-cache" });
+    return res.ok ? ((await res.json()) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function staticFirst<T>(staticPath: string, apiPath: string): Promise<T> {
+  const s = await getStatic<T>(staticPath);
+  if (s) return s;
+  return get<T>(apiPath);
+}
+
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, { cache: "no-store" });
   if (!res.ok) {
@@ -159,11 +247,16 @@ async function get<T>(path: string): Promise<T> {
 }
 
 export const api = {
-  signals: () => get<SignalsResponse>("/api/v2/signals"),
-  results: () => get<ResultsResponse>("/api/backtest/results"),
-  result: (h: number) => get<HorizonDetail>(`/api/backtest/results/${h}`),
+  signals: () => staticFirst<SignalsResponse>("signals/index.json", "/api/v2/signals"),
+  // newer signals from the live API, if it is awake (null otherwise)
+  liveSignals: () => get<SignalsResponse>("/api/v2/signals").catch(() => null),
+  results: () => staticFirst<ResultsResponse>("backtest/summary.json", "/api/backtest/results"),
+  result: (h: number) => staticFirst<HorizonDetail>(`backtest/${h}.json`, `/api/backtest/results/${h}`),
   series: (ticker: string, h: number) =>
-    get<{ rows: SeriesRow[] }>(`/api/backtest/series?ticker=${encodeURIComponent(ticker)}&horizon=${h}`),
+    staticFirst<{ rows: SeriesRow[] }>(
+      `series/${ticker}_${h}.json`,
+      `/api/backtest/series?ticker=${encodeURIComponent(ticker)}&horizon=${h}`,
+    ),
   replay: (ticker: string, date: string) =>
     get<ReplayResponse>(`/api/backtest/replay?ticker=${encodeURIComponent(ticker)}&date=${date}`),
 };

@@ -1,73 +1,92 @@
 "use client";
 
+import { useEffect, useMemo, useState } from "react";
 import { Chip } from "@/components/Chip";
-import { api, inr, pct, shortTicker, type HorizonSignal } from "@/lib/api";
+import { SignalCard } from "@/components/SignalCard";
+import { api, pct, shortTicker, type SignalsResponse } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
 
-function Evidence({ h }: { h: HorizonSignal }) {
-  if (h.evidence_mode !== "held_out_test") {
-    return <div className="cell-r">No held-out test yet</div>;
-  }
-  return (
-    <div className="cell-r">
-      Buy right {pct(h.evidence_buy_precision, 0)} vs {pct(h.evidence_base_rate, 0)} base
-    </div>
-  );
-}
-
 export default function SignalsPage() {
-  const { data, error, loading } = useApi(() => api.signals(), []);
+  const first = useApi(() => api.signals(), []);
+  const [data, setData] = useState<SignalsResponse | null>(null);
+  useEffect(() => {
+    if (!first.data) return;
+    setData(first.data);
+    // the static copy can be a day old; take the live API's if it is newer
+    api.liveSignals().then((live) => {
+      if (live && live.generated_at && (!first.data!.generated_at || live.generated_at > first.data!.generated_at)) {
+        setData(live);
+      }
+    });
+  }, [first.data]);
+
   const tickers = data?.tickers ?? [];
   const horizons = tickers[0]?.horizons ?? [];
+  const [sel, setSel] = useState<number>(21);
+  const h = horizons.some((x) => x.horizon === sel) ? sel : horizons[0]?.horizon;
+  const ev = useMemo(() => horizons.find((x) => x.horizon === h), [horizons, h]);
 
   return (
     <>
       <h1>Today&apos;s signals</h1>
       <p className="lede">
-        Each cell is the calibrated chance the stock beats a 0.5% hurdle over that horizon, the call it triggers,
-        and a 10–90% price range. Under each horizon is how often its Buy calls were right in the held-out test,
-        next to how often any stock beat the hurdle (the base rate).
+        Pick a horizon. Each card gives the call, how sure the model is (calibrated on past data), the likely price
+        range, and the trade plan for a Buy or Sell. Under it is how similar past calls worked out.
       </p>
       {data?.as_of && (
         <p className="small muted" style={{ marginTop: 8 }}>
-          Prices as of close on {data.as_of}. Computed {data.generated_at?.replace("T", " ")} IST.
+          Prices as of close on {data.as_of}. Computed {data.generated_at?.replace("T", " ").slice(0, 16)} IST.
         </p>
       )}
-      {error && <div className="err">Signals did not load ({error}). Check that the API is running, then reload.</div>}
-      {loading && !data && <p className="muted" style={{ marginTop: 20 }}>Loading signals…</p>}
-      {data && !tickers.length && (
-        <div className="err">No signals computed yet. Run <code>python scripts/precompute_signals.py</code> on the server.</div>
+      {first.error && <div className="err">Signals did not load ({first.error}). The API may be waking up; reload in a minute.</div>}
+      {first.loading && !data && <p className="muted" style={{ marginTop: 20 }}>Loading signals…</p>}
+
+      {horizons.length > 0 && (
+        <div className="controls">
+          <div className="field">
+            Horizon
+            <div className="seg" role="group" aria-label="Horizon">
+              {horizons.map((x) => (
+                <button key={x.horizon} aria-pressed={x.horizon === h} onClick={() => setSel(x.horizon)}>{x.label}</button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+      {ev && (
+        <p className="small muted" style={{ marginTop: 10 }}>
+          {ev.evidence_mode === "held_out_test"
+            ? `${ev.label} track record (held-out test ${ev.evidence_period}): Buy calls right ${pct(ev.evidence_buy_precision, 0)}, against ${pct(ev.evidence_base_rate, 0)} for any stock.`
+            : `${ev.label}: not enough history for a held-out test, so treat these calls as unproven.`}
+        </p>
       )}
 
+      <div className="cards-grid">
+        {tickers.map((t) => {
+          const hs = t.horizons.find((x) => x.horizon === h);
+          return hs ? <SignalCard key={t.ticker} t={t} h={hs} /> : null;
+        })}
+      </div>
+
       {tickers.length > 0 && (
-        <>
+        <section className="section" aria-labelledby="all-h">
+          <h2 id="all-h">Every horizon at a glance</h2>
           <div className="scroll">
-            <table className="grid signals">
+            <table className="grid">
               <thead>
                 <tr>
                   <th scope="col">Stock</th>
-                  {horizons.map((h) => (
-                    <th key={h.horizon} scope="col">
-                      {h.label}
-                      <Evidence h={h} />
-                    </th>
-                  ))}
+                  {horizons.map((x) => <th key={x.horizon} scope="col">{x.label}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {tickers.map((t) => (
                   <tr key={t.ticker}>
-                    <th scope="row">
-                      {shortTicker(t.ticker)}
-                      <div className="cell-r">{inr(t.close)}</div>
-                    </th>
-                    {t.horizons.map((h) => (
-                      <td key={h.horizon} title={`Buy threshold ${pct(h.buy_threshold, 0)}`}>
-                        <Chip s={h.signal} />
-                        <div className="cell-p">{pct(h.probability, 0)} chance</div>
-                        <div className="cell-r">
-                          {inr(h.price_low)}–{inr(h.price_high)}
-                        </div>
+                    <th scope="row">{shortTicker(t.ticker)}</th>
+                    {t.horizons.map((x) => (
+                      <td key={x.horizon}>
+                        <Chip s={x.signal} />
+                        <div className="cell-r">{pct(x.probability, 0)}</div>
                       </td>
                     ))}
                   </tr>
@@ -75,28 +94,7 @@ export default function SignalsPage() {
               </tbody>
             </table>
           </div>
-
-          <div className="cards">
-            {tickers.map((t) => (
-              <section className="card" key={t.ticker} aria-label={t.company}>
-                <h3>
-                  {shortTicker(t.ticker)} <span className="muted small">{inr(t.close)}</span>
-                </h3>
-                <ul>
-                  {t.horizons.map((h) => (
-                    <li key={h.horizon}>
-                      <strong>{h.label}</strong>
-                      <Chip s={h.signal} />
-                      <span className="muted">
-                        {pct(h.probability, 0)}, {inr(h.price_low)}–{inr(h.price_high)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </div>
-        </>
+        </section>
       )}
     </>
   );

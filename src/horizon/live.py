@@ -121,7 +121,7 @@ def score(panel: pd.DataFrame, bundle: dict, levels: dict[str, dict] | None = No
                 "label": HORIZON_LABELS.get(h, str(h)),
                 "target_date_est": str((r["date"] + pd.offsets.BDay(h)).date()), "close": close,
                 "probability": float(p_cal[i]), "signal": final, "model_signal": model_sig, "held_reason": reason,
-                "confidence": conf, "confidence_band": band,
+                "confidence": conf, "confidence_band": band, "band_edges": spec["band_edges"],
                 "price_low": q10, "price_mid": q50, "price_high": q90,
                 "plan": plan, "rr_min": spec["rr_min"],
                 "track_record": spec["track"].get(f"{model_sig}|{band}") if band else None,

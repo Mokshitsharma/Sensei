@@ -218,6 +218,109 @@ export default function AccuracyPage() {
         </section>
       )}
 
+      {r && (r.intervals || detail.data?.tradeplan) && (
+        <section className="section charts" aria-label="Ranges and reliability">
+          {r.intervals && (
+            <div className="chart">
+              <h3>Price ranges: how often the price landed inside, and how wide they were</h3>
+              <p className="small muted" style={{ margin: "4px 0 10px" }}>
+                Width is the range as a share of the price. A range only helps if it is narrow enough to act on.
+              </p>
+              <div className="scroll">
+                <table className="mt">
+                  <thead>
+                    <tr><th scope="col">Range</th><th scope="col">Target</th><th scope="col">Hit (test)</th><th scope="col">Width (test)</th><th scope="col">Hit (validation)</th></tr>
+                  </thead>
+                  <tbody>
+                    {([["Model 10–90%", "raw_10_90", "80%"], ["Calibrated 80%", "conformal_80", "80%"], ["Calibrated 50%", "conformal_50", "50%"]] as const).map(([name, k, target]) => (
+                      <tr key={k}>
+                        <td>{name}</td>
+                        <td>{target}</td>
+                        <td>{pct((r.intervals!.test as unknown as Record<string, number>)?.[`${k}_hit`])}</td>
+                        <td>{pct((r.intervals!.test as unknown as Record<string, number>)?.[`${k}_width_pct`])}</td>
+                        <td>{pct((r.intervals!.validation as unknown as Record<string, number>)?.[`${k}_hit`])}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+          {detail.data?.tradeplan && (
+            <div className="chart">
+              <h3>Is a 70% chance right 70% of the time?</h3>
+              <p className="small muted" style={{ margin: "4px 0 10px" }}>
+                Every prediction grouped by its stated chance of beating +0.5%. Points on the dashed line are well calibrated.
+              </p>
+              <LineChart
+                ariaLabel={`Reliability of ${r.label} probabilities`}
+                series={[
+                  { name: "Perfect", color: "var(--ink-3)", dash: "4 4", points: [{ x: 0.5, y: 0.5 }, { x: 1, y: 1 }] },
+                  ...(["validation", "test"] as const)
+                    .filter((per) => detail.data!.tradeplan!.reliability[per])
+                    .map((per) => ({
+                      name: per === "test" ? "Test" : "Validation",
+                      color: per === "test" ? "var(--s2)" : "var(--s1)",
+                      points: detail.data!.tradeplan!.reliability[per]
+                        .filter((b) => b.n >= 30 && b.predicted != null)
+                        .map((b) => ({ x: b.predicted!, y: b.actual! })),
+                    })),
+                ]}
+                xFormat={(x) => pct(x, 0)}
+                yFormat={(y) => pct(y, 0)}
+                yDomain={[0.3, 1]}
+              />
+              <div className="legend">
+                <span><i className="k-s1" />Validation</span>
+                <span><i className="k-s2" />Test</span>
+                <span><i className="k-target" />Perfect calibration</span>
+              </div>
+              <p className="small muted">Buckets with fewer than 30 predictions are left out.</p>
+            </div>
+          )}
+        </section>
+      )}
+
+      {detail.data?.tradeplan && (
+        <section className="section" aria-labelledby="tp-h">
+          <h2 id="tp-h">{r?.label}: following the trade plans, test period</h2>
+          <p className="small muted" style={{ marginBottom: 10 }}>
+            Every past Buy/Sell with reward : risk of at least {detail.data.tradeplan.rr_min} : 1, entered at the next open
+            inside the entry zone, then day by day. When a target and the stop are both inside one day&apos;s range the stop
+            counts. Returns are after 0.5% costs.
+          </p>
+          <div className="scroll">
+            <table className="mt">
+              <thead>
+                <tr>
+                  <th scope="col">Side</th><th scope="col">Trades</th><th scope="col">Target 1 hit</th><th scope="col">Target 2 hit</th>
+                  <th scope="col">Stop hit</th><th scope="col">Ran out of time</th><th scope="col">Avg days to T1</th>
+                  <th scope="col">Avg return</th><th scope="col">Win rate</th><th scope="col">Profit factor</th><th scope="col">Worst drawdown</th>
+                  <th scope="col">Buy-and-hold</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(["BUY", "SELL"] as const).map((side) => {
+                  const per = detail.data!.tradeplan!.periods.test;
+                  const m = per?.[side];
+                  if (!m || !m.n_trades) return null;
+                  return (
+                    <tr key={side}>
+                      <td className="model">{side === "BUY" ? "Buy" : "Sell"}</td>
+                      <td>{m.n_trades}</td><td>{pct(m.t1_hit)}</td><td>{pct(m.t2_hit)}</td><td>{pct(m.sl_hit)}</td>
+                      <td>{pct(m.expired_no_target)}</td><td>{m.avg_days_to_t1 == null ? "–" : m.avg_days_to_t1.toFixed(0)}</td>
+                      <td>{pct(m.avg_return)}</td><td>{pct(m.win_rate)}</td>
+                      <td>{m.profit_factor == null ? "–" : m.profit_factor.toFixed(2)}</td><td>{pct(m.max_drawdown)}</td>
+                      <td>{pct(per.buy_and_hold_avg_return)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
       {detail.data && detail.data.per_stock.length > 0 && (
         <section className="section" aria-labelledby="ps-h">
           <h2 id="ps-h">{r?.label} by stock, test period</h2>
