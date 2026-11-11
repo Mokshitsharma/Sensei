@@ -1,7 +1,7 @@
 """Price-target models: tuning on pre-test data with CPCV, one-shot test.
 
     python scripts/targets_run.py --h 1 --stage select
-    python scripts/targets_run.py --h 1 --stage tune --trials 10      # repeat until --max-trials (<= 50)
+    python scripts/targets_run.py --h 1 --stage tune --max-trials 25  # repeat until done (<= 50)
     python scripts/targets_run.py --h 1 --stage oof                   # repeat until all 15 splits are done
     python scripts/targets_run.py --h 1 --stage calibrate
     python scripts/targets_run.py --h 1 --stage test                  # ONCE; refuses to rerun
@@ -57,6 +57,7 @@ QS = (0.1, 0.25, 0.5, 0.75, 0.9)
 STRIDE = {1: 1, 5: 2, 10: 3, 21: 5}
 MAX_FEATURES = 30
 TARGET_WIN = 0.80
+MAX_TRIALS = 50  # experiment budget per horizon, every trial counted
 XS = (0.005, 0.01, 0.02)
 BASE = dict(objective="binary", learning_rate=0.05, n_estimators=300, num_leaves=15, min_child_samples=500,
             feature_fraction=0.7, bagging_fraction=0.8, bagging_freq=1, lambda_l2=1.0, verbose=-1,
@@ -198,13 +199,16 @@ def stage_select(h: int, args) -> None:
 def stage_tune(h: int, args) -> None:
     import optuna
 
+    from src.targets.tuning import duplicate_of, n_unique, open_study
+
     optuna.logging.set_verbosity(optuna.logging.WARNING)
     lab, cal = horizon_frame(h)
     pre = pre_test(lab)
     cov = covering_splits(splits_for(pre, cal, h))
     feats = features_for(h)
-    study = optuna.create_study(study_name=f"targets_h{h}", storage=paths.optuna_url(), load_if_exists=True,
-                                direction="minimize", sampler=optuna.samplers.TPESampler(seed=42))
+    study, stale = open_study(f"targets_h{h}", paths.optuna_url())
+    if stale:
+        print(f"h={h}: trials {stale} were left RUNNING by an interrupted run; marked FAIL")
     t0 = time.time()
 
     def objective(trial):
@@ -217,6 +221,11 @@ def stage_tune(h: int, args) -> None:
              "bagging_fraction": trial.suggest_float("bagging_fraction", 0.5, 0.95),
              "lambda_l2": trial.suggest_float("lambda_l2", 1e-3, 30, log=True),
              "lambda_l1": trial.suggest_float("lambda_l1", 1e-3, 10, log=True)}
+        dup = duplicate_of(study, trial)
+        if dup is not None:
+            trial.set_user_attr("duplicate_of", dup)
+            log_exp(h, "tune", dict(trial.params), "cv_logloss_k1", None, f"trial {trial.number} duplicate of {dup}; skipped")
+            raise optuna.TrialPruned()
         losses = []
         for s in cov:
             tr, te = strided(pre.iloc[s.train], h), pre.iloc[s.test]
@@ -227,12 +236,15 @@ def stage_tune(h: int, args) -> None:
         log_exp(h, "tune", {k: p[k] for k in trial.params}, "cv_logloss_k1", v, f"trial {trial.number}")
         return v
 
-    while len(study.trials) < args.max_trials and time.time() - t0 < args.max_seconds:
+    while (n_unique(study) < args.max_trials and len(study.trials) < MAX_TRIALS
+           and time.time() - t0 < args.max_seconds):
         study.optimize(objective, n_trials=1)
     best = study.best_trial
     write_json(hdir(h) / "params.json", {"params": best.params, "cv_logloss": best.value,
-                                        "n_trials": len(study.trials)})
-    print(f"h={h}: {len(study.trials)}/{args.max_trials} trials, best CV logloss {best.value:.5f}")
+                                        "best_trial": best.number, "n_trials": n_unique(study),
+                                        "n_trials_total": len(study.trials)})
+    print(f"h={h}: {n_unique(study)}/{args.max_trials} unique trials ({len(study.trials)} total), "
+          f"best CV logloss {best.value:.5f} (trial {best.number})")
 
 
 def stage_oof(h: int, args) -> None:
@@ -422,7 +434,7 @@ def main() -> int:
     ap.add_argument("--max-seconds", type=float, default=480)
     ap.add_argument("--force-retest", action="store_true")
     args = ap.parse_args()
-    if args.max_trials > 50:
+    if args.max_trials > MAX_TRIALS:
         raise SystemExit("experiment budget: at most 50 Optuna trials per horizon")
     {"select": stage_select, "tune": stage_tune, "oof": stage_oof, "calibrate": stage_calibrate,
      "test": stage_test, "refit": stage_refit}[args.stage](args.h, args)
