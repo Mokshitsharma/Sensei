@@ -405,7 +405,9 @@ def stage_test(h: int, args) -> None:
     res["test_window"] = {"start": str(te["date"].min().date()), "end": str(te["date"].max().date()),
                           "rows": int(len(te)), "stocks": int(te["ticker"].nunique())}
     write_json(hdir(h) / "test_metrics.json", res)
-    write_json(done, {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "forced": bool(args.force_retest)})
+    write_json(done, {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "forced": bool(args.force_retest),
+                      "config_sha256": {f: hashlib.sha256((hdir(h) / f).read_bytes()).hexdigest()
+                                        for f in ("features.json", "params.json", "calib.json")}})
     publish(pred, calib)[["ticker", "date", "close", "sigma", "pub_side", "pub_k", "pub_p", "fwd", "q50"]] \
         .to_parquet(hdir(h) / "test_predictions.parquet", index=False)
     log_exp(h, "test", {"one_shot": True, "forced": bool(args.force_retest)}, "test_A_win_rate",

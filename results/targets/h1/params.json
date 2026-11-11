@@ -1,0 +1,16 @@
+{
+  "params": {
+    "learning_rate": 0.029787295201678346,
+    "n_estimators": 300,
+    "num_leaves": 7,
+    "min_child_samples": 2136,
+    "feature_fraction": 0.7805815003802979,
+    "bagging_fraction": 0.5919529028448566,
+    "lambda_l2": 0.18065448796887848,
+    "lambda_l1": 0.06486510620270161
+  },
+  "cv_logloss": 0.5985256287919142,
+  "best_trial": 28,
+  "n_trials": 25,
+  "n_trials_total": 29
+}
