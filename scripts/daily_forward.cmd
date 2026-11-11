@@ -4,7 +4,7 @@ rem   1. scripts\ingest.py               refresh prices (refuses today's bar bef
 rem   2. scripts\targets_forward.py log  log today's published targets (refuses before 16:00 IST)
 rem   3. scripts\targets_forward.py score
 rem   4. Fridays: scripts\targets_weekly.py
-rem   5. scripts\export_web.py          web JSON (web\public\data) + verifier prices (deploy\prices)
+rem   5. scripts\export_web.py          app JSON (deploy\data) + verifier prices (deploy\prices)
 rem   6. git: stage only those two folders, commit "data: <date>", push to
 rem      private horizon-backtest (Render redeploys on push). No commit when
 rem      nothing changed. A failed export, commit or push is logged and the
@@ -27,7 +27,7 @@ if not exist "%SENSEI_HOME%\" (
 set "SENSEI_LOGS=%SENSEI_HOME%\logs"
 set "REMOTE=private"
 set "BRANCH=horizon-backtest"
-set "DATA_PATHS=web/public/data deploy/prices"
+set "DATA_PATHS=deploy/data deploy/prices"
 set "DRY="
 rem Fail fast instead of waiting on a credential prompt nobody sees.
 set "GIT_TERMINAL_PROMPT=0"
@@ -98,13 +98,13 @@ echo ==== %DATE% %TIME% done [log exit %RC%] >> "%LOG%"
 exit /b %RC%
 
 :export_failed
-echo ==== export_web failed; web data NOT committed or pushed >> "%LOG%"
+echo ==== export_web failed; app data NOT committed or pushed >> "%LOG%"
 exit /b 4
 :wrong_branch
-echo ==== checked-out branch is %HEAD_BRANCH%, not %BRANCH%; web data NOT committed or pushed >> "%LOG%"
+echo ==== checked-out branch is %HEAD_BRANCH%, not %BRANCH%; app data NOT committed or pushed >> "%LOG%"
 exit /b 4
 :git_failed
-echo ==== git add/commit failed; web data NOT pushed >> "%LOG%"
+echo ==== git add/commit failed; app data NOT pushed >> "%LOG%"
 exit /b 4
 :push_failed
 echo ==== git push %REMOTE% %BRANCH% FAILED; commit stays local, push it by hand >> "%LOG%"

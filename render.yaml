@@ -2,12 +2,12 @@
 # - sensei-api: lean FastAPI (api/lean.py). Serves precomputed signals and
 #   backtest results. No training. After each NSE close it refreshes the 5
 #   stocks' signals from Yahoo in-process (inference only, ~seconds).
-# - sensei-web: static Next.js export of web/.
-# Both services deploy branch horizon-backtest and redeploy on every push to
+# The app UI is frontend/ (Next.js, deployed on Vercel); it calls this API.
+# The service deploys branch horizon-backtest and redeploys on every push to
 # it. scripts/daily_forward.cmd pushes a "data: <date>" commit each trading
-# day (web JSON + deploy/prices for the verifier), so both rebuild with it.
-# Set ALLOWED_ORIGINS and NEXT_PUBLIC_API_URL after the first deploy (they
-# need the other service's URL); see deploy/render/README.md.
+# day (deploy/data JSON + deploy/prices for the verifier), so it redeploys with it.
+# Set ALLOWED_ORIGINS to the frontend's URL after the first deploy;
+# see deploy/render/README.md.
 services:
   - type: web
     name: sensei-api
@@ -35,22 +35,4 @@ services:
       - key: SENSEI_LIVE_REFRESH
         value: "1"
       - key: ALLOWED_ORIGINS
-        sync: false   # e.g. https://sensei-web.onrender.com
-  - type: web
-    name: sensei-web
-    runtime: static
-    rootDir: web
-    buildCommand: npm ci && npm run build
-    staticPublishPath: out
-    branch: horizon-backtest
-    autoDeploy: true
-    headers:
-      - path: /*
-        name: X-Frame-Options
-        value: DENY
-      - path: /*
-        name: X-Content-Type-Options
-        value: nosniff
-    envVars:
-      - key: NEXT_PUBLIC_API_URL
-        sync: false   # e.g. https://sensei-api.onrender.com
+        sync: false   # e.g. https://sensei-ai.vercel.app

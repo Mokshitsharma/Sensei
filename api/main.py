@@ -15,7 +15,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 
 from api.rate_limit import RateLimitMiddleware, SecurityHeadersMiddleware
 from api.observability import RequestLogMiddleware, metrics_text
-from api.routes import meta, stock, screener, predictions, portfolio, internal, horizon, jobs as jobs_routes
+from api.routes import meta, stock, screener, predictions, portfolio, internal, horizon, verify, webdata, jobs as jobs_routes
 from api import accuracy, compute, db, hf_sync, jobs
 
 # Process role (12-factor): "all" (default; API + in-process worker + loops,
@@ -131,7 +131,7 @@ app.add_middleware(
     default_limit=60 * _rl_mult,
     window_seconds=60,
     path_limits={k: v * _rl_mult for k, v in
-                 {"/analysis": 20, "/trade": 20, "/portfolio": 60, "/history": 60}.items()},
+                 {"/analysis": 20, "/trade": 20, "/portfolio": 60, "/history": 60, "/verify": 10}.items()},
 )
 app.add_middleware(SecurityHeadersMiddleware)
 if os.environ.get("SENSEI_GZIP", "1") == "1":
@@ -157,6 +157,8 @@ app.include_router(portfolio.router, prefix="/api")
 app.include_router(jobs_routes.router, prefix="/api")
 app.include_router(internal.router, prefix="/api")
 app.include_router(horizon.router, prefix="/api")
+app.include_router(verify.router, prefix="/api")
+app.include_router(webdata.router, prefix="/api")
 
 
 DISCLAIMER = "Sensei AI is for education and research only. It is not investment advice."

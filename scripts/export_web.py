@@ -1,4 +1,4 @@
-"""Write the static JSON the internal web app (web/) reads. Read-only: no model
+"""Write the JSON the app (frontend/, through the API's /api/v2 routes) reads. Read-only: no model
 is trained or run, no log or result is changed.
 
     python scripts/export_web.py            # after scripts/daily_forward.cmd
@@ -8,8 +8,8 @@ Reads
   SENSEI_HOME/results/targets/forward/  log.csv, arm_<A|B>_h1.csv (append-only logs)
   SENSEI_HOME/models/targets/h1/config.json  (conformal width used for today's log rows)
   results/targets/  test, CV and validation results (committed)
-  web/public/data/backtest/summary.json       (direction backtest, already exported)
-Writes web/public/data/v2/
+  deploy/data/backtest/summary.json           (direction backtest, already exported)
+Writes deploy/data/v2/  (served by api/routes/webdata.py)
   market.json          as-of date, NIFTY 50, India VIX, market regime, one row per stock
   stocks/<slug>.json   one stock: ~1 year of daily bars, support/resistance, today's log row, its trades
   track.json           forward test: arms A and B, resolved trades, equity, weekly hit rate
@@ -49,7 +49,7 @@ from src.targets.labels import KS, add_labels  # noqa: E402
 from src.targets.metrics import touch_metrics  # noqa: E402
 from src.utils import paths  # noqa: E402
 
-WEB = ROOT / "web" / "public" / "data"
+WEB = ROOT / "deploy" / "data"
 OUT = WEB / "v2"
 RES = ROOT / "results" / "targets"
 PRICES = ROOT / "deploy" / "prices"

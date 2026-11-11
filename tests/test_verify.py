@@ -156,3 +156,21 @@ def test_store_first_yahoo_only_for_gaps(tmp_path, monkeypatch):
     calls.clear()  # the store already holds the latest final bar: nothing missing
     R.fetch_prices(["AAA.NS"], s0, str((last + pd.Timedelta(days=30)).date()), now=after_close)
     assert calls == []
+
+
+def test_app_data_routes(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from api.lean import app
+    from api.routes import webdata as W
+
+    (tmp_path / "stocks").mkdir()
+    (tmp_path / "market.json").write_text('{"as_of":"2026-11-11"}')
+    (tmp_path / "stocks" / "tcs.json").write_text('{"symbol":"TCS"}')
+    monkeypatch.setattr(W, "DATA", tmp_path)
+    c = TestClient(app)
+    assert c.get("/api/v2/market").json() == {"as_of": "2026-11-11"}
+    assert c.get("/api/v2/stocks/tcs").json() == {"symbol": "TCS"}
+    assert c.get("/api/v2/track").status_code == 404  # not exported
+    assert c.get("/api/v2/secrets").status_code == 404  # not a dataset
+    assert c.get("/api/v2/stocks/..%2Fmarket").status_code == 404

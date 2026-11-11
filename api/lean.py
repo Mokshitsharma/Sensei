@@ -19,7 +19,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from api import horizon_service
 from api.observability import RequestLogMiddleware, metrics_text
 from api.rate_limit import RateLimitMiddleware, SecurityHeadersMiddleware
-from api.routes import horizon, verify
+from api.routes import horizon, verify, webdata
 
 logging.basicConfig(level=logging.INFO)
 
@@ -50,6 +50,7 @@ app.add_middleware(
 )
 app.include_router(horizon.router, prefix="/api")
 app.include_router(verify.router, prefix="/api")
+app.include_router(webdata.router, prefix="/api")
 
 
 @app.get("/api/health")

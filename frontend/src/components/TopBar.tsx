@@ -10,6 +10,8 @@ const NAV_ITEMS = [
   { label: "Predict Stock", href: "/predict", enabled: true },
   { label: "Screener", href: "/screener", enabled: true },
   { label: "Portfolio", href: "/portfolio", enabled: true },
+  { label: "Track Record", href: "/track-record", enabled: true },
+  { label: "Verifier", href: "/verifier", enabled: true },
 ];
 
 export async function TopBar({ stocks }: { stocks: StockListItem[] }) {
