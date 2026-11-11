@@ -14,6 +14,11 @@ Writes web/public/data/v2/
   stocks/<slug>.json   one stock: ~1 year of daily bars, support/resistance, today's log row, its trades
   track.json           forward test: arms A and B, resolved trades, equity, weekly hit rate
   accuracy.json        price-target, direction and trading results for the Accuracy page
+Writes deploy/prices/<year>.parquet
+  daily OHLC (adjusted) of the same stocks through the as-of date, one file per
+  year, read by the Tool Verifier API (api/routes/verify.py) so it does not
+  have to call Yahoo. A year file is rewritten only when its data changed, so
+  the daily commit touches the current year only.
 
 Every number is copied or recomputed with the same functions the forward
 scorer and the validation report use (src/targets/forward, src/targets/metrics,
@@ -47,6 +52,7 @@ from src.utils import paths  # noqa: E402
 WEB = ROOT / "web" / "public" / "data"
 OUT = WEB / "v2"
 RES = ROOT / "results" / "targets"
+PRICES = ROOT / "deploy" / "prices"
 BARS_KEEP = 260  # ~1 year of daily bars per stock
 LEVELS_KEEP = 3
 H = int(F.ARMS["horizon"])
@@ -77,7 +83,14 @@ def clean(o):
 
 
 def write(path: Path, obj) -> None:
+    """Write JSON. A file whose data is unchanged apart from its generated_at
+    stamp is left as it is, so the daily commit is skipped on a no-change day."""
     path.parent.mkdir(parents=True, exist_ok=True)
+    old = read_json(path)
+    new = json.loads(json.dumps(clean(obj), ensure_ascii=False))
+    if isinstance(old, dict) and isinstance(new, dict):
+        if {k: v for k, v in old.items() if k != "generated_at"} == {k: v for k, v in new.items() if k != "generated_at"}:
+            return
     path.write_text(json.dumps(clean(obj), separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
 
 
@@ -270,6 +283,25 @@ def accuracy() -> dict:
                               "cost": (summ.get("config") or {}).get("cost")}}
 
 
+def export_prices(pq: Path, tickers: list[str], asof: pd.Timestamp) -> list[str]:
+    """Write deploy/prices/<year>.parquet; return the years whose file changed."""
+    import io
+
+    d = read_prices_parquet(pq, tickers=tickers, columns=["ticker", "date", "open", "high", "low", "close"])
+    d = d[d["date"] <= asof].dropna(subset=["close"]).sort_values(["ticker", "date"])
+    PRICES.mkdir(parents=True, exist_ok=True)
+    changed = []
+    for y, g in d.groupby(d["date"].dt.year):
+        buf = io.BytesIO()
+        g.reset_index(drop=True).to_parquet(buf, index=False, compression="zstd")
+        f = PRICES / f"{y}.parquet"
+        if f.exists() and f.read_bytes() == buf.getvalue():
+            continue
+        f.write_bytes(buf.getvalue())
+        changed.append(str(y))
+    return changed
+
+
 # ---------------------------------------------------------------- main
 
 def main() -> int:
@@ -339,6 +371,8 @@ def main() -> int:
     write(OUT / "market.json", market)
     write(OUT / "track.json", fwd)
     write(OUT / "accuracy.json", accuracy())
+    years = export_prices(pq, [r["ticker"] for r in market["stocks"]], asof)
+    print(f"verifier prices: {len(market['stocks'])} stocks -> {PRICES} (changed: {', '.join(years) or 'none'})")
     print(f"as of {asof.date()}: {len(market['stocks'])} stocks, {sum(r['target'] is not None for r in market['stocks'])} "
           f"targets today, forward days logged {fwd['trading_days_logged']} -> {OUT}")
     return 0

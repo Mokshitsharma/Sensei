@@ -118,3 +118,41 @@ def test_api_scores_in_memory_and_writes_nothing(tmp_path, monkeypatch):
     big = b"x" * (V.MAX_BYTES + 10)
     assert c.post("/api/verify", content=big, headers={"Content-Type": "text/csv"}).status_code == 413
     assert c.get("/api/verify/format").json()["required"] == V.REQUIRED
+
+
+def _store(tmp_path, b):
+    for y, g in b.groupby(b["date"].dt.year):
+        g.to_parquet(tmp_path / f"{y}.parquet", index=False)
+
+
+def test_store_first_yahoo_only_for_gaps(tmp_path, monkeypatch):
+    from api.routes import verify as R
+
+    b = _bars()
+    _store(tmp_path, b)
+    monkeypatch.setattr(R, "STORE", tmp_path)
+    calls = []
+
+    z = _bars("ZZZ.NS", n=50).assign(date=lambda x: x["date"].astype("datetime64[ns]"))
+
+    def fake_yahoo(t, s, e):
+        calls.append((tuple(t), s, e))
+        return z if t == ["ZZZ.NS"] else pd.DataFrame(columns=R.COLS)
+
+    monkeypatch.setattr(R, "yahoo", fake_yahoo)
+    last = b["date"].max()
+    after_close = pd.Timestamp(last.date(), tz="Asia/Kolkata") + pd.Timedelta(hours=17)
+    s0, e0 = str(b["date"].iloc[100].date()), str(b["date"].iloc[400].date())
+
+    out = R.fetch_prices(["AAA.NS"], s0, e0, now=after_close)  # span inside the store
+    assert calls == [] and len(out) == 301 and out["close"].tolist() == b["close"].iloc[100:401].tolist()
+
+    later = after_close + pd.Timedelta(days=7)  # store is a week stale: top up only after its last date
+    mixed = R.fetch_prices(["AAA.NS", "ZZZ.NS"], s0, str((last + pd.Timedelta(days=30)).date()), now=later)
+    assert (mixed["ticker"] == "ZZZ.NS").sum() == 50  # store ([us]) and Yahoo ([ns]) frames combine
+    assert calls[0][0] == ("ZZZ.NS",) and calls[0][1] == s0  # unknown ticker: whole range
+    assert calls[1][0] == ("AAA.NS",) and calls[1][1] == str((last + pd.Timedelta(days=1)).date())
+
+    calls.clear()  # the store already holds the latest final bar: nothing missing
+    R.fetch_prices(["AAA.NS"], s0, str((last + pd.Timedelta(days=30)).date()), now=after_close)
+    assert calls == []

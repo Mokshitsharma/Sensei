@@ -1453,6 +1453,70 @@ table.t {
   }
 }
 
+/* Next-day 80% range: a bracket in the space right of the last bar, with its
+   low and high prices. Positioned from the chart's price coordinates. */
+.range-bracket {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  color: var(--accent);
+}
+
+.range-bracket .rb-bar {
+  width: 9px;
+  border: 2px solid currentColor;
+  border-left: 0;
+  border-radius: 0 3px 3px 0;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.range-bracket .rb-text {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 15px;
+  font-family: var(--font-num);
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.range-bracket .rb-text > span {
+  position: absolute;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.range-bracket .rb-hi {
+  bottom: 100%;
+  transform: translateY(8px);
+}
+
+.range-bracket .rb-lo {
+  top: 100%;
+  transform: translateY(-8px);
+}
+
+.range-bracket .rb-mid {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.range-bracket .rb-text span span {
+  padding: 0 4px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+}
+
+.range-bracket .rb-label {
+  color: var(--text-2);
+}
+
 .chart-legend {
   display: flex;
   flex-wrap: wrap;

@@ -3,6 +3,9 @@
 #   backtest results. No training. After each NSE close it refreshes the 5
 #   stocks' signals from Yahoo in-process (inference only, ~seconds).
 # - sensei-web: static Next.js export of web/.
+# Both services deploy branch horizon-backtest and redeploy on every push to
+# it. scripts/daily_forward.cmd pushes a "data: <date>" commit each trading
+# day (web JSON + deploy/prices for the verifier), so both rebuild with it.
 # Set ALLOWED_ORIGINS and NEXT_PUBLIC_API_URL after the first deploy (they
 # need the other service's URL); see deploy/render/README.md.
 services:
@@ -14,7 +17,8 @@ services:
     buildCommand: pip install -r requirements-api.txt
     startCommand: uvicorn api.lean:app --host 0.0.0.0 --port $PORT --workers 1
     healthCheckPath: /api/health
-    autoDeploy: false
+    branch: horizon-backtest
+    autoDeploy: true
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
@@ -38,7 +42,8 @@ services:
     rootDir: web
     buildCommand: npm ci && npm run build
     staticPublishPath: out
-    autoDeploy: false
+    branch: horizon-backtest
+    autoDeploy: true
     headers:
       - path: /*
         name: X-Frame-Options
