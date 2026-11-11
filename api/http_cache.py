@@ -51,7 +51,7 @@ class ResponseCache:
                 self._d.move_to_end(key)
                 self.hits += 1
                 return self._d[key]
-        body = json.dumps(build(), separators=(",", ":"), default=str).encode()
+        body = json.dumps(_safe(build()), separators=(",", ":"), default=str, allow_nan=False).encode()
         etag = '"' + hashlib.sha256(body).hexdigest()[:20] + '"'
         with self._lock:
             self.misses += 1
@@ -70,13 +70,18 @@ class ResponseCache:
 CACHE = ResponseCache()
 
 
+def _safe(obj):
+    from api.horizon_service import json_safe
+    return json_safe(obj)
+
+
 def enabled() -> bool:
     return os.environ.get("SENSEI_HTTP_CACHE", "1") == "1"
 
 
 def cached(request: Request, key: tuple, build: Callable[[], object]) -> Response:
     if not enabled():
-        return JSONResponse(build())
+        return JSONResponse(_safe(build()))
     body, etag = CACHE.get_or_build(key, build)
     headers = {"ETag": etag, "Cache-Control": f"public, max-age={seconds_until_next_close()}"}
     inm = request.headers.get("if-none-match")

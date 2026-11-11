@@ -103,8 +103,24 @@ def _clean(v):
     return v
 
 
+def json_safe(obj):
+    """Recursively replace NaN/inf with None and numpy scalars with Python
+    ones. Browsers' JSON.parse rejects the NaN token that json.dumps writes."""
+    if isinstance(obj, dict):
+        return {k: json_safe(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [json_safe(v) for v in obj]
+    if isinstance(obj, (float, np.floating)):
+        return float(obj) if np.isfinite(obj) else None
+    if isinstance(obj, np.integer):
+        return int(obj)
+    if isinstance(obj, np.bool_):
+        return bool(obj)
+    return obj
+
+
 def records(df: pd.DataFrame) -> list[dict]:
-    return [{k: _clean(v) for k, v in r.items()} for r in df.to_dict("records")]
+    return json_safe([{k: _clean(v) for k, v in r.items()} for r in df.to_dict("records")])
 
 
 @functools.lru_cache(maxsize=2)
@@ -255,7 +271,7 @@ def refresh_signals(tks: list[str] | None = None) -> dict:
         d = state_dir()
         d.mkdir(parents=True, exist_ok=True)
         tmp = d / "signals.json.tmp"
-        tmp.write_text(json.dumps(out, default=str))
+        tmp.write_text(json.dumps(json_safe(out), default=str, allow_nan=False))
         tmp.replace(d / "signals.json")
         _signals_cache.clear()
         static = os.environ.get("SENSEI_STATIC_DIR")
@@ -274,7 +290,7 @@ def export_static(root: Path, sig: dict | None = None, series_tickers: list[str]
         nonlocal n
         f = root / rel
         f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text(json.dumps(obj, separators=(",", ":"), default=str))
+        f.write_text(json.dumps(json_safe(obj), separators=(",", ":"), default=str, allow_nan=False))
         n += 1
 
     if sig is not None:

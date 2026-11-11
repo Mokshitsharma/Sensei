@@ -126,3 +126,11 @@ def test_lean_api_does_not_import_torch():
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
                          env={**__import__("os").environ, "SENSEI_LIVE_REFRESH": "0"})
     assert out.stdout.strip().endswith("False"), out.stderr[-500:]
+
+
+def test_responses_are_strict_json_without_nan(client):
+    """NaN metrics (e.g. SELL precision with no SELLs) must reach browsers as null."""
+    import json as _json
+    for path in ("/api/backtest/results", f"/api/backtest/results/{H}", "/api/v2/signals"):
+        body = client.get(path).text
+        _json.loads(body, parse_constant=lambda c: (_ for _ in ()).throw(ValueError(c)))
