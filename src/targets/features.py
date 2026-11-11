@@ -50,8 +50,8 @@ def _stock_extras(g: pd.DataFrame) -> pd.DataFrame:
 def _asof(series: pd.Series, dates: pd.Series, strict: bool) -> np.ndarray:
     """Value of `series` (DatetimeIndex) as of each date; strict = dated before."""
     s = series.dropna().sort_index()
-    left = pd.DataFrame({"date": pd.to_datetime(dates).values}).reset_index()
-    right = pd.DataFrame({"date": s.index.values, "v": s.values})
+    left = pd.DataFrame({"date": pd.to_datetime(dates).values.astype("datetime64[ns]")}).reset_index()
+    right = pd.DataFrame({"date": pd.DatetimeIndex(s.index).values.astype("datetime64[ns]"), "v": s.values})
     m = pd.merge_asof(left.sort_values("date"), right, on="date", allow_exact_matches=not strict)
     return m.sort_values("index")["v"].to_numpy()
 
