@@ -75,10 +75,15 @@ def check_duplicates(con: duckdb.DuckDBPyConnection) -> CheckResult:
 
 
 def check_ohlc_sanity(con: duckdb.DuckDBPyConnection) -> CheckResult:
+    # Macro series (FX, futures, VIX) are used by close only and Yahoo's OHLC
+    # for them is often inconsistent, so the invariants apply to equities/index.
+    from src.data.nifty50 import MACRO_TICKERS
+
     n = con.execute(
-        "SELECT COUNT(*) FROM prices_daily WHERE "
+        "SELECT COUNT(*) FROM prices_daily WHERE ticker NOT IN (SELECT * FROM UNNEST(?)) AND ("
         "close <= 0 OR open <= 0 OR low <= 0 OR high < low "
-        "OR close > high * 1.0001 OR close < low * 0.9999 OR volume < 0"
+        "OR close > high * 1.0001 OR close < low * 0.9999 OR volume < 0)",
+        [list(MACRO_TICKERS.values())],
     ).fetchone()[0]
     return CheckResult("ohlc_sanity", n == 0, f"{n} rows violate price/volume invariants")
 

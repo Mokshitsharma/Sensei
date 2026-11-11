@@ -25,7 +25,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.data.nifty50 import INDEX_TICKER, backtest_universe  # noqa: E402
+from src.data.nifty50 import INDEX_TICKER, MACRO_TICKERS, backtest_universe  # noqa: E402
 from src.etl import quality, store  # noqa: E402
 from src.etl.ingest import ingest  # noqa: E402
 
@@ -44,7 +44,7 @@ def main() -> int:
     args = p.parse_args()
 
     con = store.connect(args.db)
-    tickers = backtest_universe() + [BENCHMARK_INDEX]
+    tickers = backtest_universe() + [BENCHMARK_INDEX] + sorted(MACRO_TICKERS.values())
     if not args.checks_only:
         if args.full_refresh:
             con.execute("DELETE FROM prices_daily WHERE ticker IN (SELECT * FROM UNNEST(?))", [tickers])

@@ -109,3 +109,15 @@ TICKER_SECTOR = {t: s for s, ts in SECTORS.items() for t in ts}
 def backtest_universe() -> list[str]:
     """Current constituents plus recent leavers, sorted."""
     return sorted(set(NIFTY_50.values()) | set(FORMER_CONSTITUENTS.values()))
+
+
+# Market-wide series used as features (src/targets/features.py). Stored in
+# the same warehouse but never passed through clean_prices (no corporate
+# actions; their own calendars). Non-NSE series are used with a one-day lag
+# (value dated strictly before the NSE date), see macro_features().
+MACRO_TICKERS = {
+    "india_vix": "^INDIAVIX",
+    "usdinr": "INR=X",
+    "brent": "BZ=F",
+    "sp500": "^GSPC",
+}
