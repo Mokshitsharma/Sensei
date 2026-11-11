@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from src.targets.forward import append_log, make_records, read_log, resolved
+from src.targets.forward import append_log, bar_is_final, make_records, read_log, resolved
 from src.targets.labels import add_labels
 
 CONF = {"lo": "q10", "hi": "q90", "e": 0.01}
@@ -64,3 +64,11 @@ def test_resolved_matches_labels_and_flags_late_rows(tmp_path):
     assert list(r["date"]) == [d0, d1]
     assert list(r["logged_before_outcome"]) == [True, False]
     assert r["up_1.0"].iloc[0] == lab.loc[3, "up_1.0"]
+
+
+def test_partial_bar_is_not_final():
+    day = pd.Timestamp("2026-11-11")
+    assert not bar_is_final(day, pd.Timestamp("2026-11-11 12:40", tz="Asia/Kolkata"))
+    assert not bar_is_final(day, pd.Timestamp("2026-11-11 15:45", tz="Asia/Kolkata"))
+    assert bar_is_final(day, pd.Timestamp("2026-11-11 16:05", tz="Asia/Kolkata"))
+    assert bar_is_final(pd.Timestamp("2026-11-09"), pd.Timestamp("2026-11-11 12:40", tz="Asia/Kolkata"))

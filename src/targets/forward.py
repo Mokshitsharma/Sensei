@@ -24,6 +24,12 @@ KEY = ["h", "ticker", "date"]
 COLS = KEY + ["logged_at", "model_id", "close", "sigma", "pub_side", "pub_k", "pub_p", "target_price",
               "q50", "lo", "hi", "median_price", "range_lo_price", "range_hi_price"]
 NSE_OPEN_UTC = pd.Timedelta(hours=3, minutes=45)  # 09:15 IST
+BAR_FINAL_UTC = pd.Timedelta(hours=10, minutes=30)  # 16:00 IST: 30 min after the 15:30 close
+
+
+def bar_is_final(asof: pd.Timestamp, now_utc: pd.Timestamp) -> bool:
+    """False while the session dated `asof` may still be running (its bar is partial)."""
+    return pd.Timestamp(now_utc).tz_convert("UTC") >= (pd.Timestamp(asof).normalize() + BAR_FINAL_UTC).tz_localize("UTC")
 
 
 def make_records(pred: pd.DataFrame, h: int, conformal: dict, model_id: str, logged_at: pd.Timestamp) -> pd.DataFrame:

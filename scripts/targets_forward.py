@@ -25,7 +25,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 import scripts.targets_run as T  # noqa: E402
-from src.targets.forward import append_log, make_records, read_log, resolved  # noqa: E402
+from src.targets.forward import append_log, bar_is_final, make_records, read_log, resolved  # noqa: E402
 from src.targets.labels import HORIZONS, KS, add_labels  # noqa: E402
 from src.targets.metrics import near_metrics, range_metrics, touch_metrics  # noqa: E402
 from src.utils import paths  # noqa: E402
@@ -49,6 +49,9 @@ def cmd_log() -> int:
     asof = panel["date"].max()
     today = panel[(panel["date"] == asof) & (panel["vol_21"] > 0)].assign(sigma=lambda d: d["vol_21"].astype(float))
     now = pd.Timestamp.now(tz="UTC")
+    if not bar_is_final(asof, now):
+        print(f"latest bar {asof.date()} may be partial (NSE session not closed + 30 min); not logging")
+        return 1
     for h in HORIZONS:
         m = load_models(h)
         if m is None:
