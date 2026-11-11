@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { LineChart } from "@/components/LineChart";
+import { PriceTargets } from "@/components/PriceTargets";
 import { api, inr, pct, pp, shortTicker, type HorizonResult, type Metrics, type ResultsResponse } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
 
@@ -115,6 +116,8 @@ export default function AccuracyPage() {
         &ldquo;always buy&rdquo; would score.
       </p>
       {res.error && <div className="err">Backtest results did not load ({res.error}).</div>}
+
+      <PriceTargets />
 
       {run && (
         <section className="section" aria-labelledby="edge-h">

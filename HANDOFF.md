@@ -1,5 +1,14 @@
 # Sensei handoff (laptop → PC), 2026-11-11
 
+> **Status on the PC (2026-11-11, later the same day):** pending tasks 1–11 below are done.
+> Price targets: CV, one-shot test, refit and forward logger are complete; the 80% goal is
+> not met on test (see README "Price-Target Win Rate" and `results/targets/RESULTS.md`).
+> Daily from now on, after 16:00 IST: `python scripts/ingest.py`, then
+> `python scripts/targets_forward.py log`; run `targets_forward.py score` any time.
+> PC notes: `SENSEI_HOME=D:\sensei` (set with setx); the MSVC x64 runtime had to be installed
+> for LightGBM; tests pass with torch 2.15.0 (the pinned 2.2.2 fails one legacy TCN ONNX test);
+> the LightGBM pip wheel has no GPU learner and CPU is fast enough (~1 s per fit).
+
 Target machine: Windows, 16 GB RAM, RTX 3050. Branch: `horizon-backtest`.
 Code is on the **private** remote only. Never push `horizon-backtest` to `origin` (public `Mokshitsharma/Sensei`).
 

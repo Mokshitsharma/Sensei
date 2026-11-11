@@ -100,10 +100,32 @@ def tuning() -> list[str]:
     return out + [""]
 
 
+def web_json() -> dict:
+    """Compact CV + test numbers for web/ (touch targets A and range C)."""
+    keep_a = ("n", "coverage", "win_rate", "best_baseline", "edge", "edge_lo", "edge_hi", "avg_distance_pct")
+    keep_c = ("win_rate", "baseline_flat_same_width", "edge", "edge_lo", "edge_hi", "avg_width_pct")
+    out = {"target_win": 0.8, "horizons": []}
+    for h in HORIZONS:
+        d = paths.results_dir("targets", f"h{h}")
+        row = {"h": h, "label": LABEL_NAMES[h]}
+        for name, f in (("cv", "cv_metrics.json"), ("test", "test_metrics.json")):
+            m = _j(d / f)
+            if m:
+                row[name] = {"A": {k: m["A"]["all"].get(k) for k in keep_a},
+                             "C": {k: m["C"].get(k) for k in keep_c}}
+                if name == "test":
+                    row["test_window"] = m["test_window"]
+        out["horizons"].append(row)
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out")
+    ap.add_argument("--web", help="also write the compact JSON for web/ to this path")
     args = ap.parse_args()
+    if args.web:
+        Path(args.web).write_text(json.dumps(web_json(), indent=1), encoding="utf-8")
     lines = ["## Price targets: results", "", *tuning(), *thresholds(), *section("CV (CPCV out-of-fold, pre-test)",
                                                                               "cv_metrics.json")]
     if any((paths.results_dir("targets", f"h{h}") / "test_metrics.json").exists() for h in HORIZONS):

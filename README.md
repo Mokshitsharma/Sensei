@@ -78,6 +78,28 @@ Full numbers: `results/runs/20261027-111713-backtest-walkforward/report.md` and 
 - **No demonstrated edge over buy-and-hold:** The strategy fails to achieve a statistically significant edge over equal-weight buy-and-hold; the paired Sharpe difference 95% bootstrap confidence interval includes zero and is predominantly negative.
 - **Educational and research use only:** Not investment advice, a recommendation, or an offer to buy/sell securities. Past backtest results do not guarantee future live performance.
 
+### Price-Target Win Rate (goal: 80%)
+
+**Result: the 80% goal is not met.** No horizon reached 80% on the held-out test.
+
+A price target is a level k × σ√h away from today's close (σ = 21-day daily volatility, k ∈ {0.5, 1, 1.5, 2}), on the up or down side. It wins when the daily high (or low) touches it within h trading days. One LightGBM classifier per (side, k) predicts the touch; isotonic calibration and a threshold picked on cross-validation decide what is published. Guards: targets closer than 0.5σ√h never count; baselines are the touch rate at the same distance with no model; coverage is reported with every win rate; at most 50 Optuna trials per horizon; the test window was evaluated once with frozen configs.
+
+| Horizon | CV win rate (coverage) | Test win rate (coverage) | Test baseline | Test edge [95% CI] |
+|---|---|---|---|---|
+| 1 day | 80.5% (8.0%) | 75.7% (5.2%) | 56.8% | +18.9 pp [+14.5, +22.0] |
+| 1 week | not reachable on CV | nothing published | – | – |
+| 2 weeks | 80.9% (0.8%) | 71.1% (5.3%) | 60.9% | +10.2 pp [+2.9, +16.6] |
+| 1 month | 82.8% (1.0%) | 73.2% (9.2%) | 62.2% | +11.0 pp [−3.3, +20.3] |
+
+- Test: 2024-09-25 to 2026-11-09, 58 stocks. CV: combinatorial purged CV (6 groups, 15 splits, purge + embargo = h) on earlier data.
+- Every published target is at the smallest distance, k = 0.5 (0.6% to 2.2% from the close on test). Larger k never reached 80% on CV.
+- The model beats the same-distance baseline (CI above zero at 1 day and 2 weeks), but by less than the 80% bar needs.
+- CV win rates are optimistic: thresholds were picked on the same out-of-fold rows. On test, coverage rose and win rates fell.
+- "Close within ±X of the predicted price" and "close inside the predicted range" have no edge over same-distance or same-width baselines.
+- A forward test now logs each day's targets before the outcome is known (`scripts/targets_forward.py`).
+
+Code: `scripts/targets_run.py`, `src/targets/`. Full tables: `results/targets/RESULTS.md`.
+
 ### Pipeline Latency Benchmark
 
 Measured with `scripts/benchmark_pipeline.py` (cached offline run on 2026-10-27; Intel64 Family 6 Model 142 Stepping 9, GenuineIntel, 4 logical CPUs, Windows 10):
