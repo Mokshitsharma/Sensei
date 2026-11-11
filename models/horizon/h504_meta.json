@@ -1,0 +1,9 @@
+{
+  "horizon": 504,
+  "cost": 0.005,
+  "kind": "lgbm",
+  "train_rows": 41175,
+  "train_max_date": "2024-10-22",
+  "train_max_target_end": "2026-11-05",
+  "train_base_rate": 0.809277474195507
+}
