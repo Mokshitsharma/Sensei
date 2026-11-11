@@ -1,0 +1,9 @@
+{
+  "at": "2026-11-11T12:36:30",
+  "forced": false,
+  "config_sha256": {
+    "features.json": "56ada14e8e74b1c7c9e36b0aa6924d930e4b4f1891b0bc32f2e8e1bb2afbc9a8",
+    "params.json": "6598bd17c6ace430f3b64b324d7e0c8709652582065b8b24b9c15e264a4d0cb1",
+    "calib.json": "095153a2f52cf8d4e223ca90d62b9ec543dde57ec521548b8bb17daec77df769"
+  }
+}
