@@ -9,6 +9,7 @@ export function useApi<T>(load: (() => Promise<T>) | null, deps: unknown[]) {
   useEffect(() => {
     if (!load) return;
     let live = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
     setError(null);
     load()
