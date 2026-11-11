@@ -1,7 +1,7 @@
 import pandas as pd
 
 from src.etl import quality, store
-from src.etl.ingest import ingest, normalize_ohlcv
+from src.etl.ingest import drop_unfinished_today, ingest, normalize_ohlcv
 
 TICKERS = ["AAA.NS", "BBB.NS"]
 AS_OF = pd.Timestamp("2024-01-19")  # last fixture bar
@@ -106,3 +106,20 @@ def test_coverage_warns_on_missing_ticker(con, fixture_fetcher):
     cov = next(r for r in results if r.name == "coverage")
     assert not cov.passed and cov.severity == "warn" and "GONE.NS" in cov.detail
     assert quality.failed(results) == []
+
+
+def test_ingest_drops_todays_partial_bar_before_1545_ist(con, fixture_fetcher):
+    during = pd.Timestamp("2024-01-19 12:40", tz="Asia/Kolkata")  # session for the last fixture bar still open
+    summary = ingest(con, TICKERS, default_start="2024-01-01", fetcher=fixture_fetcher, now=during)
+    assert summary["dropped_unfinished_today"] == 2
+    assert con.execute("SELECT MAX(date) FROM prices_daily").fetchone()[0] < AS_OF.date()
+    after = pd.Timestamp("2024-01-19 15:46", tz="Asia/Kolkata")
+    assert ingest(con, TICKERS, default_start="2024-01-01", fetcher=fixture_fetcher, now=after)[
+        "dropped_unfinished_today"] == 0
+    assert con.execute("SELECT MAX(date) FROM prices_daily").fetchone()[0] == AS_OF.date()
+
+
+def test_drop_unfinished_today_keeps_past_bars():
+    df = pd.DataFrame({"date": pd.to_datetime(["2024-01-18", "2024-01-19"])})
+    kept, n = drop_unfinished_today(df, pd.Timestamp("2024-01-19 09:00", tz="Asia/Kolkata"))
+    assert n == 1 and list(kept["date"]) == [pd.Timestamp("2024-01-18")]

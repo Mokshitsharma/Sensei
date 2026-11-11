@@ -72,3 +72,19 @@ def test_partial_bar_is_not_final():
     assert not bar_is_final(day, pd.Timestamp("2026-11-11 15:45", tz="Asia/Kolkata"))
     assert bar_is_final(day, pd.Timestamp("2026-11-11 16:05", tz="Asia/Kolkata"))
     assert bar_is_final(pd.Timestamp("2026-11-09"), pd.Timestamp("2026-11-11 12:40", tz="Asia/Kolkata"))
+
+
+def test_weekly_summary_scores_resolved_rows(tmp_path):
+    from scripts.targets_weekly import summarize
+
+    bars = _bars(80)
+    p = tmp_path / "log.csv"
+    for i in range(20, 70):
+        d = bars["date"].iloc[i]
+        rec = make_records(_pred(d, "up", 0.5), 1, CONF, "m", d.tz_localize("UTC") + pd.Timedelta(hours=11))
+        rec["close"] = bars["close"].iloc[i]
+        append_log(p, rec)
+    text = summarize(read_log(p), bars, 7, bars["date"].iloc[-1])
+    line = next(x for x in text.splitlines() if x.startswith("| h1 all resolved"))
+    assert "| 50 |" in line  # every logged row resolved and logged before the next open
+    assert "last 7 days" in text

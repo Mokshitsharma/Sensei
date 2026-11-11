@@ -1,5 +1,103 @@
 # Sensei handoff (laptop → PC), 2026-11-11
 
+> **PC → laptop again (2026-11-11, ~13:25 IST). Work was stopped mid-task; see "Continuation" below.**
+
+## Continuation (PC → laptop, 2026-11-11 13:25 IST)
+
+### Where things are
+
+- Code: branch `horizon-backtest`, pushed to the **private** remote and in `D:\sensei_transfer\sensei-repo.bundle`
+  on the pen drive. Never push to `origin`.
+- Data: the pen drive's `D:\sensei` **is** the PC's SENSEI_HOME (data, Optuna DB, results, refit models, logs).
+  On the laptop either point `SENSEI_HOME` at the pen drive or copy `D:\sensei` over the laptop's SENSEI_HOME.
+  `D:\sensei_transfer\sensei` is the older laptop→PC copy; do not use it.
+
+### Task being worked on (the user's brief, verbatim intent)
+
+h1 touch-target edge looks real. Validate it as a product before any deploy. No retuning on test.
+1. Tradeability (h1, h10, frozen config): entry at signal close, exit at target if touched else horizon close,
+   optional −1σ stop; costs 0.1%/side and 0.3% stress; trades, win rate, avg win/loss, expectancy, PF, max DD,
+   monthly returns, vs buy-and-hold.
+2. Stability (h1): by year, month, stock, sector, direction, regime, VIX bucket; concentration; gap vs intraday wins.
+3. Distance: k = 0.75 and 1.0 on test, report only.
+4. Forward automation: Task Scheduler weekdays 16:30 IST (ingest → targets_forward log → score), logs to
+   `D:\sensei\logs`; give the exact schtasks command and create it only after the user confirms; ingest refuses
+   today's bar before 15:45 IST; weekly summary script.
+5. Client-facing plain-language report; commit results tables to the repo; push to private.
+
+### Done (this session)
+
+- `scripts/targets_validate.py` + `config/targets_trading.json` → `results/targets/validation/`
+  (`VALIDATION.md`, `validation.json`, `h1_by_*.csv`). Reproduces the one-shot publish decisions 100%
+  (h1 1595/1595, h10 1587/1587). Rows whose label window reaches the partial 2026-11-11 bar are excluded
+  (58 rows per horizon; 2 published h1 signals).
+- Ingest guard (`src/etl/ingest.py: drop_unfinished_today`, 15:45 IST) + tests. Verified live at 13:18 IST:
+  dropped 62 of today's rows.
+- `scripts/targets_weekly.py` (forward n, coverage, win rate, baseline, edge + CI vs. the test reference) + test.
+- `scripts/daily_forward.cmd` (ingest → log → score, weekly summary on Fridays, log to
+  `%SENSEI_HOME%\logs\forward_YYYYMMDD.log`, skips logging if ingest fails). Dry run at 13:18 IST worked:
+  ingest passed every DQ check, `log` refused (before 16:00), `score` found an empty log.
+- Tests: `tests/test_etl.py`, `tests/test_targets_forward.py` pass (19). Full suite not rerun.
+
+### Key findings (h1, test 2024-09-25 .. 2026-11-09)
+
+- Hit-rate edge is real and broad: touch win 75.7% vs 56.8% baseline (+18.9 pp, CI +14.8..+22.3); positive in
+  all 3 years, 26/26 months with n ≥ 10, 52/54 stocks with n ≥ 10, all sectors, regimes and VIX buckets.
+  Edge holds without the top 5 stocks (+18.4) and without the top 3 months (+17.2).
+- **It is not a profitable product at these costs.** Avg target is only 0.57% away; avg win +0.58% vs avg loss
+  −1.61%. Base cost (0.1%/side), entry at close, no stop: expectancy +0.050%/trade, PF 1.13, but the portfolio
+  return is negative under both sizings (day-split −20.6%, 5% slots −1.6%). With the −1σ stop: −0.060%/trade.
+  Stress cost (0.3%/side): −0.350%/trade. Buy-and-hold of the same stocks: +5.8%; Nifty 50: −3.7%.
+- Entry at the next open (the realistic case: the signal needs the close) is clearly negative: −0.161%/trade,
+  and 367 of 1593 signals are skipped because the open has already gapped past the target. 30% of target hits
+  happen at the open (gap), worth 1.33% gross vs 0.54% intraday.
+- 99% of signals are up-targets (17 down). P&L (not hit rate) is concentrated: VIX ≥ 20 and bear-regime days
+  carry all of the profit; the top 3 months are 209% of net P&L; 11/27 months net positive.
+- Distance: the same h1 signals at k = 0.75 / 1.0 keep a +22 pp edge (63.3% / 51.2% touch vs 40.9% / 29.1%),
+  expectancy +0.063% / +0.078%. The frozen k = 1.0 model is monotone in P (top 1%: 63.5% vs 29.1%). No k = 0.75
+  model exists. h10: +10.2 pp hit edge, but expectancy −0.071%/trade at base cost; all signals are up-targets.
+- Data caveat: `prices.parquet` (also the laptop backup) holds a 2026-11-11 stock bar fetched ~10:56 IST
+  (partial). 2026-11-10 is an NSE holiday. The one-shot test's last h1 day (2026-11-09) and the refit models
+  ("trained through 2026-11-09") used that partial bar as the next bar. The test record was left untouched.
+  The partial rows are still in `market.duckdb`; the next ingest after 15:45 IST overwrites them.
+
+### Not done yet
+
+1. **Scheduled task: not created.** It needs the user's confirmation. It must run on the machine that keeps
+   logging. Paths below are for the PC; on the laptop, change the `/TR` path:
+   ```
+   schtasks /Create /TN "Sensei\ForwardDaily" /TR "\"C:\Users\Administrator\Desktop\sensei_transfer\repo\scripts\daily_forward.cmd\"" /SC WEEKLY /D MON,TUE,WED,THU,FRI /ST 16:30 /F
+   ```
+   It runs only while the user is logged on. To run while logged off, add `/RU <user> /RP *`, which prompts
+   for the password. The machine's time zone must be IST. The forward log has 0 rows so far: the first real
+   run is after 16:00 IST on a trading day.
+2. **Client report not written.** Plain language: what Sensei predicts, hit rate, edge vs. baseline, P&L after
+   costs, limitations. Must be honest: the hit-rate edge is real, but P&L after costs is not positive in a
+   realistic setup. Limitations to cover:
+   - entry at the close is not achievable exactly;
+   - overnight shorts need F&O;
+   - 99% long;
+   - P&L depends on high-VIX periods;
+   - test window is about 2 years and 58 stocks;
+   - the partial-bar caveat.
+   Put it in `results/targets/CLIENT_SUMMARY.md`. Add a short README pointer.
+3. Run the full `pytest tests/ -q`, then commit and push to the private remote.
+
+### Continuation prompt (paste into Claude Code on the laptop)
+
+```
+/caveman
+Continue the Sensei product validation. Read HANDOFF.md section "Continuation (PC → laptop, 2026-11-11)"
+first. Branch horizon-backtest; push only to the private remote. SENSEI_HOME = the pen drive's sensei folder
+(or a copy of it). No retuning, no rerun of the one-shot test.
+1. Re-run `python scripts/targets_validate.py` to confirm the numbers reproduce on this machine (report-only).
+2. Write results/targets/CLIENT_SUMMARY.md (plain language, for a client): what Sensei predicts, hit rate, edge
+   vs baseline, P&L after costs (base, stress, next-open entry), limitations. Honest verdict: real hit-rate
+   edge, not profitable after realistic costs/execution. Add a README pointer.
+3. Run full pytest, commit, push to private.
+4. Show me the exact schtasks command for THIS machine (paths adjusted) and create it only after I confirm.
+```
+
 > **Status on the PC (2026-11-11, later the same day):** pending tasks 1–11 below are done.
 > Price targets: CV, one-shot test, refit and forward logger are complete; the 80% goal is
 > not met on test (see README "Price-Target Win Rate" and `results/targets/RESULTS.md`).

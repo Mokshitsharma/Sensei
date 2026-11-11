@@ -1,0 +1,9 @@
+{
+  "_doc": "Trade simulation for price targets (scripts/targets_validate.py). Costs are per side, as a fraction of notional: brokerage + STT + exchange fees + slippage.",
+  "cost_per_side": 0.001,
+  "stress_cost_per_side": 0.003,
+  "stop_sigma": 1.0,
+  "slot": 0.05,
+  "horizons": [1, 10],
+  "extra_ks": [0.75, 1.0]
+}

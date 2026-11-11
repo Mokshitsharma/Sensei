@@ -6,6 +6,9 @@
   before each ticker's last stored date, so late corrections from the
   source are picked up; the (ticker, date) upsert makes that idempotent.
 - Prices are split/dividend adjusted (yfinance auto_adjust=True).
+- Before 15:45 IST the source returns today's bar while the NSE session
+  is still running; such rows are dropped (drop_unfinished_today), so a
+  partial bar is never stored.
 """
 
 from __future__ import annotations
@@ -21,6 +24,18 @@ from src.etl import store
 Fetcher = Callable[[list[str], str, Optional[str]], pd.DataFrame]
 
 OHLCV = ["open", "high", "low", "close", "volume"]
+IST = "Asia/Kolkata"
+BAR_FINAL_IST = (15, 45)  # NSE closes 15:30 IST; today's bar is final from 15:45
+
+
+def drop_unfinished_today(df: pd.DataFrame, now: Optional[pd.Timestamp] = None) -> tuple[pd.DataFrame, int]:
+    """Drop rows dated today (IST) when run before 15:45 IST. Returns (rows kept, rows dropped)."""
+    now_ist = (pd.Timestamp.now(tz="UTC") if now is None else pd.Timestamp(now)).tz_convert(IST)
+    if (now_ist.hour, now_ist.minute) >= BAR_FINAL_IST or df.empty:
+        return df, 0
+    today = now_ist.tz_localize(None).normalize()
+    m = pd.to_datetime(df["date"]).dt.normalize() >= today
+    return df[~m], int(m.sum())
 
 
 def normalize_ohlcv(raw: pd.DataFrame, ticker: str, source: str = "yahoo") -> pd.DataFrame:
@@ -94,6 +109,7 @@ def ingest(
     end: Optional[str] = None,
     overlap_days: int = 5,
     fetcher: Fetcher = fetch_yahoo,
+    now: Optional[pd.Timestamp] = None,
 ) -> dict:
     """Fetch new bars for every ticker and upsert them. Returns a run summary."""
     tickers = list(tickers)
@@ -114,9 +130,10 @@ def ingest(
                 s = default_start
             groups.setdefault(s, []).append(t)
 
-        rows_in = 0
+        rows_in = dropped = 0
         for start, group in sorted(groups.items()):
-            df = fetcher(group, start, end)
+            df, n = drop_unfinished_today(fetcher(group, start, end), now)
+            dropped += n
             rows_in += store.upsert_prices(con, df)
 
         rows_after = con.execute("SELECT COUNT(*) FROM prices_daily").fetchone()[0]
@@ -125,7 +142,8 @@ def ingest(
             "WHERE run_id = ?",
             [datetime.now(timezone.utc).replace(tzinfo=None), rows_in, rows_after, run_id],
         )
-        return {"run_id": run_id, "tickers": len(tickers), "rows_in": rows_in, "rows_after": rows_after}
+        return {"run_id": run_id, "tickers": len(tickers), "rows_in": rows_in, "rows_after": rows_after,
+                "dropped_unfinished_today": dropped}
     except Exception as exc:
         con.execute(
             "UPDATE ingest_runs SET finished_at = ?, status = 'error', message = ? WHERE run_id = ?",
