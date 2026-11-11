@@ -19,6 +19,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from src.utils import paths  # noqa: E402
+
 import lightgbm as lgb  # noqa: E402
 import numpy as np  # noqa: E402
 from sklearn.metrics import roc_auc_score  # noqa: E402
@@ -36,11 +38,11 @@ from src.horizon.regime import index_log_returns  # noqa: E402
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--horizons", default="21,63,252")
-    ap.add_argument("--out", default=str(ROOT / "results" / "horizon" / "ablation_levels.json"))
+    ap.add_argument("--out", default=str(paths.results_dir("horizon") / "ablation_levels.json"))
     args = ap.parse_args()
     hs = [int(x) for x in args.horizons.split(",")]
     cfg = EngineConfig()
-    bars, _ = clean_prices(read_prices_parquet(ROOT / DEFAULT_PARQUET_PATH, tickers=backtest_universe() + [INDEX_TICKER],
+    bars, _ = clean_prices(read_prices_parquet(paths.prices_parquet(), tickers=backtest_universe() + [INDEX_TICKER],
                                                columns=["ticker", "date", "open", "high", "low", "close", "volume"]))
     cal = trading_calendar(bars)
     panel = build_panel(bars, horizons=hs)

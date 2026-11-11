@@ -21,6 +21,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from src.utils import paths  # noqa: E402
+
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from sklearn.metrics import roc_auc_score  # noqa: E402
@@ -45,7 +47,7 @@ def main() -> int:
     p["period"] = p["period"].astype(str)
     out = {"horizon": h, "run": run.name}
 
-    bars, _ = clean_prices(read_prices_parquet(ROOT / "data" / "prices.parquet",
+    bars, _ = clean_prices(read_prices_parquet(paths.prices_parquet(),
                                                tickers=backtest_universe() + [INDEX_TICKER],
                                                columns=["ticker", "date", "open", "high", "low", "close", "volume"]))
     by = {t: g.reset_index(drop=True) for t, g in bars.groupby("ticker")}
@@ -90,7 +92,7 @@ def main() -> int:
             "model": round(float(roc_auc_score(yy, d.p_raw)), 4),
             **{f: round(float(roc_auc_score(yy, d[f])), 4) for f in FEATS},
             **{f"-{f}": round(float(roc_auc_score(yy, -d[f])), 4) for f in FEATS}}
-    dest = ROOT / "results" / "horizon" / f"sanity_h{h}.json"
+    dest = paths.results_dir("horizon") / f"sanity_h{h}.json"
     dest.write_text(json.dumps(out, indent=2))
     print(json.dumps(out, indent=2))
     return 0

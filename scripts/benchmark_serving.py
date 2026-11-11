@@ -77,7 +77,9 @@ def child() -> None:
     from src.horizon.live import add_regime, load_bundle, score
 
     bundle = load_bundle(os.environ["SENSEI_BUNDLE_DIR"])
-    raw = read_prices_parquet(ROOT / "data" / "prices.parquet", tickers=backtest_universe() + [INDEX_TICKER],
+    from src.utils import paths
+
+    raw = read_prices_parquet(paths.prices_parquet(), tickers=backtest_universe() + [INDEX_TICKER],
                               columns=["ticker", "date", "open", "high", "low", "close", "volume"])
     raw = raw[raw["date"] >= raw["date"].max() - pd.Timedelta(days=500)]
     bars, _ = clean_prices(raw)

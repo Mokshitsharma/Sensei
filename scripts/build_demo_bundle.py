@@ -23,6 +23,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from src.utils import paths  # noqa: E402
+
 import pandas as pd  # noqa: E402
 
 DEMO = ["RELIANCE.NS", "HDFCBANK.NS", "ICICIBANK.NS", "INFY.NS", "TCS.NS"]
@@ -34,7 +36,7 @@ def main() -> int:
     ap.add_argument("--run", default=None)
     args = ap.parse_args()
     tks = args.tickers.split(",")
-    runs = ROOT / "results" / "horizon"
+    runs = paths.results_dir("horizon")
     run_dir = runs / (args.run or (runs / "LATEST").read_text().strip())
     out = ROOT / "deploy" / "demo"
     bt = out / "backtest"

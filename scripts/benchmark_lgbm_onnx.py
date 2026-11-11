@@ -20,6 +20,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from src.utils import paths  # noqa: E402
+
 import numpy as np  # noqa: E402
 
 from src.data.clean import clean_prices  # noqa: E402
@@ -43,7 +45,7 @@ def main() -> int:
     import onnxruntime as ort
     from onnxmltools.convert.common.data_types import FloatTensorType
 
-    raw = read_prices_parquet(ROOT / "data" / "prices.parquet", tickers=backtest_universe() + [INDEX_TICKER],
+    raw = read_prices_parquet(paths.prices_parquet(), tickers=backtest_universe() + [INDEX_TICKER],
                               start="2016-01-01", columns=["ticker", "date", "open", "high", "low", "close", "volume"])
     bars, _ = clean_prices(raw)
     panel = build_panel(bars, horizons=[21]).assign(p_calm=0.5)

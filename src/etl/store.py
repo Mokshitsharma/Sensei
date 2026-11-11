@@ -11,11 +11,13 @@ from typing import TYPE_CHECKING, Optional
 
 import pandas as pd
 
+from src.utils import paths
+
 if TYPE_CHECKING:
     import duckdb
 
-DEFAULT_DB_PATH = Path("data") / "market.duckdb"
-DEFAULT_PARQUET_PATH = Path("data") / "prices.parquet"
+DEFAULT_DB_PATH = paths.warehouse_db()        # SENSEI_HOME/data (src/utils/paths.py)
+DEFAULT_PARQUET_PATH = paths.prices_parquet()
 
 PRICE_COLUMNS = ["ticker", "date", "open", "high", "low", "close", "volume", "source", "ingested_at"]
 

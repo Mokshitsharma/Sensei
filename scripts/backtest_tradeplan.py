@@ -42,6 +42,7 @@ from src.horizon.features import HORIZON_LABELS  # noqa: E402
 from src.horizon.levels import build_all  # noqa: E402
 from src.horizon.signal import Calibrator  # noqa: E402
 from src.horizon.tradeplan import make_plan, simulate, summarize  # noqa: E402
+from src.utils import paths  # noqa: E402
 
 RR_GRID = [1.0, 1.25, 1.5, 2.0, 2.5]
 BUCKETS = [(0.5, 0.6), (0.6, 0.7), (0.7, 0.8), (0.8, 0.9), (0.9, 1.0001)]
@@ -74,17 +75,18 @@ def reliability(p: np.ndarray, y: np.ndarray) -> list[dict]:
 
 
 def main() -> int:
+    paths.setup_env()  # temp files -> SENSEI_HOME/tmp
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default=None)
     ap.add_argument("--cost", type=float, default=0.005)
     args = ap.parse_args()
-    runs = ROOT / "results" / "horizon"
+    runs = paths.results_dir("horizon")
     run_dir = runs / (args.run or (runs / "LATEST").read_text().strip())
     run = json.loads((run_dir / "run.json").read_text())
     out_dir = run_dir / "tradeplan"
     out_dir.mkdir(exist_ok=True)
 
-    bars, _ = clean_prices(read_prices_parquet(ROOT / DEFAULT_PARQUET_PATH, tickers=backtest_universe() + [INDEX_TICKER],
+    bars, _ = clean_prices(read_prices_parquet(paths.prices_parquet(), tickers=backtest_universe() + [INDEX_TICKER],
                                                columns=["ticker", "date", "open", "high", "low", "close", "volume"]))
     _, lvl = build_all(bars)
     stocks = bars[bars.ticker != INDEX_TICKER].sort_values(["ticker", "date"]).reset_index(drop=True)

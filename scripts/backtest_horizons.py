@@ -50,8 +50,9 @@ from src.etl.store import DEFAULT_PARQUET_PATH, read_prices_parquet  # noqa: E40
 from src.horizon.features import HORIZON_LABELS, build_panel  # noqa: E402
 from src.horizon.regime import index_log_returns  # noqa: E402
 from src.utils.memory import PeakMemory, current_rss_bytes  # noqa: E402
+from src.utils import paths  # noqa: E402
 
-OUT_ROOT = ROOT / "results" / "horizon"
+OUT_ROOT = paths.results_dir("horizon")
 PRED_COLS = ["ticker", "date", "horizon", "period", "is_cutoff", "close", "p_raw", "p_cal", "signal",
              "q10", "q50", "q90", "price_lo", "pred_price", "price_hi", "fwd", "end", "actual_price",
              "refit_date", "p_calm", "idx_ret_63", "sma_cross_up"]
@@ -315,8 +316,9 @@ def do_replay(args) -> int:
 
 
 def main() -> int:
+    paths.setup_env()  # temp files -> SENSEI_HOME/tmp
     p = argparse.ArgumentParser()
-    p.add_argument("--parquet", default=str(ROOT / DEFAULT_PARQUET_PATH))
+    p.add_argument("--parquet", default=str(paths.prices_parquet()))
     p.add_argument("--horizons", default=None, help="comma list, default all 9")
     p.add_argument("--cost", type=float, default=0.005)
     p.add_argument("--refit-every", type=int, default=63)

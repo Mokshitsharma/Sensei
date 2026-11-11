@@ -19,11 +19,12 @@ from typing import TYPE_CHECKING
 import pandas as pd
 
 from src.horizon import levels as lv
+from src.utils import paths
 
 if TYPE_CHECKING:
     import duckdb
 
-DEFAULT_PATH = Path("data") / "serving.duckdb"
+DEFAULT_PATH = paths.data_dir() / "serving.duckdb"
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS signals (

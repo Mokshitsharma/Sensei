@@ -32,6 +32,7 @@ from src.etl.store import DEFAULT_PARQUET_PATH, read_prices_parquet  # noqa: E40
 from src.horizon.features import FEATURES, build_panel  # noqa: E402
 from src.horizon.model import HorizonModel, SeqContext  # noqa: E402
 from src.horizon.regime import calm_probability, fit_regime, index_log_returns  # noqa: E402
+from src.utils import paths  # noqa: E402
 
 TEST_KEYS = ["buy_precision", "buy_coverage", "base_rate", "buy_edge", "buy_precision_lo", "buy_precision_hi",
              "buy_edge_lo", "buy_edge_hi", "sell_precision", "sell_coverage", "mape", "flat_mape",
@@ -39,13 +40,14 @@ TEST_KEYS = ["buy_precision", "buy_coverage", "base_rate", "buy_edge", "buy_prec
 
 
 def main() -> int:
+    paths.setup_env()  # temp files -> SENSEI_HOME/tmp
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default=None)
     ap.add_argument("--out", default=str(ROOT / "models" / "horizon"))
-    ap.add_argument("--parquet", default=str(ROOT / DEFAULT_PARQUET_PATH))
+    ap.add_argument("--parquet", default=str(paths.prices_parquet()))
     ap.add_argument("--from-store", default=None, metavar="DUCKDB", help="read features from features_daily")
     args = ap.parse_args()
-    runs = ROOT / "results" / "horizon"
+    runs = paths.results_dir("horizon")
     run_id = args.run or (runs / "LATEST").read_text().strip()
     run = json.loads((runs / run_id / "run.json").read_text())
     stride = run["config"]["train_stride"]

@@ -26,6 +26,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from src.utils import paths  # noqa: E402
+
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import torch  # noqa: E402
@@ -113,11 +115,11 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--horizons", default="21,252")
     ap.add_argument("--seeds", default="0")
-    ap.add_argument("--out", default=str(ROOT / "results" / "horizon" / "ablation_deep.json"))
+    ap.add_argument("--out", default=str(paths.results_dir("horizon") / "ablation_deep.json"))
     args = ap.parse_args()
     torch.set_num_threads(4)
     cfg = EngineConfig()
-    bars, _ = clean_prices(read_prices_parquet(ROOT / DEFAULT_PARQUET_PATH, tickers=backtest_universe() + [INDEX_TICKER]))
+    bars, _ = clean_prices(read_prices_parquet(paths.prices_parquet(), tickers=backtest_universe() + [INDEX_TICKER]))
     cal = trading_calendar(bars)
     panel = build_panel(bars).sort_values(["ticker", "date"]).reset_index(drop=True)
     rc = RegimeCache(index_log_returns(bars[bars.ticker == INDEX_TICKER].set_index("date")["close"]))

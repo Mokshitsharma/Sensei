@@ -28,6 +28,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.utils import paths
+
 ROOT = Path(__file__).resolve().parents[1]
 log = logging.getLogger("sensei.horizon")
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
@@ -48,12 +50,12 @@ def backtest_dir() -> Path:
     d = os.environ.get("SENSEI_BACKTEST_DIR")
     if d:
         return Path(d)
-    root = ROOT / "results" / "horizon"
+    root = paths.results_dir("horizon")
     return root / (root / "LATEST").read_text().strip()
 
 
 def state_dir() -> Path:
-    return _env_path("SENSEI_STATE_DIR", ROOT / "results" / "live")
+    return _env_path("SENSEI_STATE_DIR", paths.results_dir("live"))
 
 
 def tickers() -> list[str]:
@@ -209,7 +211,7 @@ def _load_bars(tks: list[str], years: float = 4.5) -> pd.DataFrame:
 
     start = str((pd.Timestamp.today() - pd.Timedelta(days=int(years * 365))).date())
     src_kind = os.environ.get("SENSEI_PRICE_SOURCE")
-    pq = _env_path("SENSEI_PRICES_PARQUET", ROOT / "data" / "prices.parquet")
+    pq = _env_path("SENSEI_PRICES_PARQUET", paths.prices_parquet())
     if src_kind == "warehouse" or (src_kind is None and pq.exists()):
         from src.etl.store import read_prices_parquet
         raw = read_prices_parquet(pq, tickers=tks + [INDEX_TICKER],
