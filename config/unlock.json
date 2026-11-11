@@ -1,0 +1,15 @@
+{
+  "require_login": true,
+  "free_unlocks_per_day": 3,
+  "day_timezone": "Asia/Kolkata",
+  "horizons": {
+    "intraday":  {"label": "Intraday (next session)", "section": "intraday", "expires": "next_close"},
+    "1W":        {"label": "Swing 1 week",  "section": "swing", "expires": "next_close"},
+    "2W":        {"label": "Swing 2 weeks", "section": "swing", "expires": "next_close"},
+    "1M":        {"label": "Swing 1 month", "section": "swing", "expires": "next_close"},
+    "long_term": {"label": "Long-term ranges (3M to 5Y)", "section": "long_term", "expires": "weekly_refresh"}
+  },
+  "sources": ["free", "paid"],
+  "per_user_per_minute": 10,
+  "per_ip_per_minute": 20
+}
