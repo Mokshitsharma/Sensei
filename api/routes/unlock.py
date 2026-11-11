@@ -78,6 +78,10 @@ class UnlockIn(BaseModel):
 def unlock(body: UnlockIn, clerk_id: str = Depends(get_current_user_id)):
     _user_rate_limit(clerk_id)
     payload, data_date, version, expires_at = section(body.ticker, body.horizon)
+    if body.horizon == "intraday" and not payload.get("available"):
+        raise HTTPException(409, "No target was published for the next session. Nothing to unlock; no unlock used.")
+    if body.horizon in ("1W", "2W", "1M") and not payload.get("setup"):
+        raise HTTPException(409, "No high-confidence setup today. Nothing to unlock; no unlock used.")
     at = U.now()
     if expires_at <= at:
         raise HTTPException(410, "This prediction has expired and the next one is not published yet.")

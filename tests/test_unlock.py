@@ -22,6 +22,8 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setenv("SENSEI_UNLOCK_DB", str(tmp_path / "unlock.db"))
     monkeypatch.delenv("DATABASE_URL", raising=False)
     U.reset_engine()
+    from api.routes import unlock as R
+    R._user_hits.clear()  # per-user rate limit is in-process; start each test clean
     user = {"id": "user_a"}
     app.dependency_overrides[get_current_user_id] = lambda: user["id"]
     c = TestClient(app)
@@ -95,24 +97,35 @@ def test_quota_and_reunlock_is_free(client):
     tickers = [r["ticker"] for r in A.market()["stocks"]][:5]
     limit = U.CONFIG["free_unlocks_per_day"]
     for t in tickers[:limit]:
-        assert client.post("/api/unlock", json={"ticker": t, "horizon": "1W"}).status_code == 200
-    again = client.post("/api/unlock", json={"ticker": tickers[0], "horizon": "1W"})
+        assert client.post("/api/unlock", json={"ticker": t, "horizon": "long_term"}).status_code == 200
+    again = client.post("/api/unlock", json={"ticker": tickers[0], "horizon": "long_term"})
     assert again.status_code == 200 and again.json()["remaining_today"] == 0  # same prediction: no extra cost
-    over = client.post("/api/unlock", json={"ticker": tickers[limit], "horizon": "1W"})
+    over = client.post("/api/unlock", json={"ticker": tickers[limit], "horizon": "long_term"})
     assert over.status_code == 429 and "free unlocks" in over.json()["detail"]
     assert client.get("/api/unlocks").json()["remaining_today"] == 0
 
 
 def test_unlock_expires_with_the_prediction(client, monkeypatch):
-    assert client.post("/api/unlock", json={"ticker": TICKER, "horizon": "2W"}).status_code == 200
-    exp = dt.datetime.fromisoformat(next(s for s in A.locked(TICKER)["swing"] if s["horizon"] == "2W")["expires_at"])
+    assert client.post("/api/unlock", json={"ticker": TICKER, "horizon": "intraday"}).status_code == 200
+    exp = dt.datetime.fromisoformat(A.locked(TICKER)["intraday"]["expires_at"])
     monkeypatch.setattr(U, "now", lambda: exp + dt.timedelta(minutes=1))
     got = client.get(f"/api/predictions/{TICKER}").json()
-    assert "2W" not in got["unlocked"] and "2W" in got["locked"]
-    r = client.post("/api/unlock", json={"ticker": TICKER, "horizon": "2W"})
+    assert "intraday" not in got["unlocked"] and "intraday" in got["locked"]
+    r = client.post("/api/unlock", json={"ticker": TICKER, "horizon": "intraday"})
     assert r.status_code == 410  # expired; the next one is not published yet
 
 
 def test_bad_input(client):
     assert client.post("/api/unlock", json={"ticker": TICKER, "horizon": "10Y"}).status_code == 400
     assert client.post("/api/unlock", json={"ticker": "NOPE.NS", "horizon": "1W"}).status_code == 404
+
+
+def test_nothing_to_unlock_costs_nothing(client):
+    rows = A.market()["stocks"]
+    t = next((r["ticker"] for r in rows if not r["has_intraday"]), None)
+    if t is None:
+        pytest.skip("every stock has a target today")
+    r = client.post("/api/unlock", json={"ticker": t, "horizon": "intraday"})
+    assert r.status_code == 409 and "no unlock used" in r.json()["detail"]
+    assert "probability" not in r.text
+    assert client.get("/api/unlocks").json()["remaining_today"] == U.CONFIG["free_unlocks_per_day"]

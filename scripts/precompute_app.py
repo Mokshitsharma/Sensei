@@ -263,7 +263,11 @@ def build(panel: pd.DataFrame, asof: pd.Timestamp, today: dict, pq: Path, market
                  "ret_63": f(last.get("ret_63"), 5)}
         flags = {"has_intraday": bool(intr["available"]),
                  "intraday_direction": intr["target"]["direction"] if intr.get("target") else None,
-                 "has_swing": bool(swing_dirs), "swing_direction": swing_dirs[0] if swing_dirs else None}
+                 "has_swing": bool(swing_dirs), "swing_direction": swing_dirs[0] if swing_dirs else None,
+                 # Which horizons have something to unlock (no numbers): the app never
+                 # spends a free unlock on "no setup today".
+                 "swing_horizons": [x["horizon"] for x in swing if x.get("setup")],
+                 "has_long_term": any(x.get("range80") for x in long)}
         row = {"ticker": t, "symbol": t.replace(".NS", ""), "slug": s, "name": E.NAMES.get(t, t.replace(".NS", "")),
                "sector": E.TICKER_SECTOR.get(t), **quote, "trend": trend["state"], "dist_sma200": trend["dist_sma200"],
                "dist_support": -lv["supports"][0]["distance_pct"] if lv["supports"] else None,
