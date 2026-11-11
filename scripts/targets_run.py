@@ -361,6 +361,9 @@ def evaluate(pub: pd.DataFrame, rows: pd.DataFrame, h: int, calib: dict) -> dict
         res["B"] = {}
         for x in XS:
             res["B"][f"x={x}"] = {"all": near_metrics(rq, x, h)}
+            far = (dist >= 0.5).to_numpy()  # anti-gaming: <0.5σ targets never count toward a headline
+            if far.sum() >= 50:
+                res["B"][f"x={x}"]["headline_≥0.5σ"] = near_metrics(rq[far], x, h)
             for lo, hi, name in ((0, 0.5, "<0.5σ"), (0.5, 1, "0.5–1σ"), (1, 2, "1–2σ"), (2, np.inf, "≥2σ")):
                 m = (dist >= lo) & (dist < hi)
                 if m.sum() >= 50:
@@ -433,7 +436,9 @@ def main() -> int:
     ap.add_argument("--max-trials", type=int, default=25)
     ap.add_argument("--max-seconds", type=float, default=480)
     ap.add_argument("--force-retest", action="store_true")
+    ap.add_argument("--n-jobs", type=int, default=BASE["n_jobs"], help="LightGBM threads (split when running horizons in parallel)")
     args = ap.parse_args()
+    BASE["n_jobs"] = args.n_jobs
     if args.max_trials > MAX_TRIALS:
         raise SystemExit("experiment budget: at most 50 Optuna trials per horizon")
     {"select": stage_select, "tune": stage_tune, "oof": stage_oof, "calibrate": stage_calibrate,
