@@ -1,0 +1,147 @@
+{
+  "horizon": 63,
+  "run": "run-b",
+  "alignment_rows": [
+    {
+      "ticker": "NESTLEIND.NS",
+      "t": "2023-09-20",
+      "close_t": 1096.43,
+      "t_plus_h": "2023-12-22",
+      "close_t_plus_h": 1233.52,
+      "stored_end": "2023-12-22",
+      "return": 0.125,
+      "stored_fwd_as_return": 0.125,
+      "label_recomputed": true,
+      "label_stored": true,
+      "p_raw": 0.696
+    },
+    {
+      "ticker": "INDUSINDBK.NS",
+      "t": "2022-04-29",
+      "close_t": 948.11,
+      "t_plus_h": "2022-07-28",
+      "close_t_plus_h": 986.05,
+      "stored_end": "2022-07-28",
+      "return": 0.04,
+      "stored_fwd_as_return": 0.04,
+      "label_recomputed": true,
+      "label_stored": true,
+      "p_raw": 0.47
+    },
+    {
+      "ticker": "ICICIBANK.NS",
+      "t": "2023-02-27",
+      "close_t": 828.72,
+      "t_plus_h": "2023-06-02",
+      "close_t_plus_h": 907.83,
+      "stored_end": "2023-06-02",
+      "return": 0.0955,
+      "stored_fwd_as_return": 0.0955,
+      "label_recomputed": true,
+      "label_stored": true,
+      "p_raw": 0.811
+    },
+    {
+      "ticker": "BSE.NS",
+      "t": "2021-10-18",
+      "close_t": 149.27,
+      "t_plus_h": "2022-01-17",
+      "close_t_plus_h": 216.81,
+      "stored_end": "2022-01-17",
+      "return": 0.4525,
+      "stored_fwd_as_return": 0.4525,
+      "label_recomputed": true,
+      "label_stored": true,
+      "p_raw": 0.76
+    },
+    {
+      "ticker": "SHRIRAMFIN.NS",
+      "t": "2021-09-03",
+      "close_t": 245.22,
+      "t_plus_h": "2021-12-07",
+      "close_t_plus_h": 267.12,
+      "stored_end": "2021-12-07",
+      "return": 0.0893,
+      "stored_fwd_as_return": 0.0893,
+      "label_recomputed": true,
+      "label_stored": true,
+      "p_raw": 0.677
+    }
+  ],
+  "alignment_ok": true,
+  "auc_p": 0.4321290487507933,
+  "auc_1_minus_p": 0.5678709488502982,
+  "auc_by_year": {
+    "validation": {
+      "2021": {
+        "auc": 0.3999,
+        "n": 10427,
+        "base_rate": 0.626
+      },
+      "2022": {
+        "auc": 0.4137,
+        "n": 13995,
+        "base_rate": 0.511
+      },
+      "2023": {
+        "auc": 0.4651,
+        "n": 13965,
+        "base_rate": 0.78
+      },
+      "2024": {
+        "auc": 0.4143,
+        "n": 4275,
+        "base_rate": 0.683
+      }
+    },
+    "test": {
+      "2024": {
+        "auc": 0.5149,
+        "n": 6239,
+        "base_rate": 0.297
+      },
+      "2025": {
+        "auc": 0.471,
+        "n": 14442,
+        "base_rate": 0.595
+      },
+      "2026": {
+        "auc": 0.5346,
+        "n": 8526,
+        "base_rate": 0.427
+      }
+    }
+  },
+  "single_feature_auc": {
+    "validation": {
+      "model": 0.4321,
+      "ret_21": 0.482,
+      "ret_63": 0.4885,
+      "ret_252": 0.4965,
+      "rel_63": 0.5118,
+      "dist_52w_high": 0.495,
+      "rank_ret_63": 0.4922,
+      "-ret_21": 0.518,
+      "-ret_63": 0.5115,
+      "-ret_252": 0.5035,
+      "-rel_63": 0.4882,
+      "-dist_52w_high": 0.505,
+      "-rank_ret_63": 0.5078
+    },
+    "test": {
+      "model": 0.5105,
+      "ret_21": 0.4674,
+      "ret_63": 0.4314,
+      "ret_252": 0.4203,
+      "rel_63": 0.4749,
+      "dist_52w_high": 0.4267,
+      "rank_ret_63": 0.476,
+      "-ret_21": 0.5326,
+      "-ret_63": 0.5686,
+      "-ret_252": 0.5797,
+      "-rel_63": 0.5251,
+      "-dist_52w_high": 0.5733,
+      "-rank_ret_63": 0.524
+    }
+  }
+}

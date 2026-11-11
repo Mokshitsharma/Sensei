@@ -248,7 +248,8 @@ def merge(args) -> int:
     """Combine batch folders. When several folders hold the same horizon
     (e.g. a LightGBM and a TCN classifier), keep the one with the higher
     validation AUC and record every candidate's numbers."""
-    srcs = [Path(s) for s in args.merge]
+    compare = [Path(s) for s in (args.compare_only or [])]
+    srcs = [Path(s) for s in args.merge] + compare
     metas = [json.loads((s / "meta.json").read_text()) for s in srcs]
     hashes = {m["data"]["sha256_16"] for m in metas}
     cfgs = {json.dumps({k: v for k, v in m["config"].items() if k not in IGNORE_CFG}, sort_keys=True)
@@ -272,10 +273,11 @@ def merge(args) -> int:
             kind = rec.get("model_kind") or ("tcn" if h in json.loads((d / "meta.json").read_text())["config"]
                                              .get("tcn_horizons", []) else "lgbm")
             scored.append({"dir": d, "kind": kind, "val_auc": validation_auc(d, h), "test": rec["test"]})
-        best = max(scored, key=lambda c: c["val_auc"])
+        eligible = [c for c in scored if c["dir"] not in compare] or scored
+        best = max(eligible, key=lambda c: c["val_auc"])
         rec = json.loads((best["dir"] / "horizons" / f"h{h}.json").read_text())
         rec["model_kind"] = best["kind"]
-        rec["model_selection"] = [{"kind": c["kind"], "run": c["dir"].name,
+        rec["model_selection"] = [{"kind": c["kind"], "run": c["dir"].name, "compare_only": c["dir"] in compare,
                                    "validation_auc": round(c["val_auc"], 4), "test": c["test"]} for c in scored]
         (out / "horizons" / f"h{h}.json").write_text(json.dumps(rec, indent=2, default=str))
         shutil.copy2(best["dir"] / "predictions" / f"h{h}.parquet", out / "predictions" / f"h{h}.parquet")
@@ -325,6 +327,8 @@ def main() -> int:
                    help="build the panel from features_daily in this serving DB (synced first)")
     p.add_argument("--replay", nargs=2, metavar=("TICKER", "DATE"))
     p.add_argument("--merge", nargs="+", metavar="RUN_DIR")
+    p.add_argument("--compare-only", nargs="+", metavar="RUN_DIR",
+                   help="with --merge: include these runs' numbers in the report but never select them")
     args = p.parse_args()
     if args.replay:
         return do_replay(args)

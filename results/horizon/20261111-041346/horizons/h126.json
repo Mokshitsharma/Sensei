@@ -1129,5 +1129,88 @@
     }
   ],
   "seconds": 322.5,
-  "peak_memory_mb": 495.0
+  "peak_memory_mb": 495.0,
+  "model_kind": "lgbm",
+  "model_selection": [
+    {
+      "kind": "lgbm",
+      "run": "run-b",
+      "compare_only": false,
+      "validation_auc": 0.4883,
+      "test": {
+        "n": 2892,
+        "n_cutoffs": 50,
+        "n_stocks": 58,
+        "start": "2024-05-07",
+        "end": "2026-04-30",
+        "base_rate": 0.5304287690179806,
+        "share_up": 0.5411479944674965,
+        "share_down_cost": 0.44398340248962653,
+        "buy_precision": 0.5730337078651685,
+        "buy_coverage": 0.030774550484094054,
+        "n_buy": 89,
+        "sell_precision": null,
+        "sell_coverage": 0.0,
+        "n_sell": 0,
+        "mae": 342.3874131644182,
+        "mape": 0.15386458874292938,
+        "direction_accuracy": 0.5325034578146611,
+        "interval_coverage": 0.7745504840940526,
+        "avg_return_buy": 0.020564187318086624,
+        "median_return_buy": 0.03482816368341446,
+        "avg_return_all": 0.02499270625412464,
+        "median_return_all": 0.019550282508134842,
+        "buy_return_pctiles": [
+          -0.2096488058567047,
+          -0.1192326694726944,
+          0.03482816368341446,
+          0.13886326551437378,
+          0.21209638416767132
+        ],
+        "all_return_pctiles": [
+          -0.18216179609298705,
+          -0.09082715958356857,
+          0.019550282508134842,
+          0.1210794448852539,
+          0.23180449157953262
+        ],
+        "flat_mae": 300.96745269724414,
+        "flat_mape": 0.12964080006782996,
+        "always_up_direction_accuracy": 0.5411479944674965,
+        "sma_buy_precision": 0.487551867219917,
+        "sma_buy_coverage": 0.6666666666666666,
+        "avg_return_sma_buy": 0.013116363435983658,
+        "buy_edge": 0.042604938847187857,
+        "buy_precision_lo": 0.34869349359811863,
+        "buy_precision_hi": 1.0,
+        "buy_edge_lo": -0.12124748950802605,
+        "buy_edge_hi": 0.4657603423341922
+      }
+    }
+  ],
+  "intervals": {
+    "conformal": {
+      "e50": 0.12556553701870143,
+      "e80": 0.029886163771152496,
+      "n_val": 42410
+    },
+    "validation": {
+      "n": 4263,
+      "raw_10_90_hit": 0.7438423645320197,
+      "raw_10_90_width_pct": 0.4848891249101305,
+      "conformal_50_hit": 0.4998827117053718,
+      "conformal_50_width_pct": 0.2748523133544261,
+      "conformal_80_hit": 0.7994370161857847,
+      "conformal_80_width_pct": 0.5514027494166229
+    },
+    "test": {
+      "n": 2892,
+      "raw_10_90_hit": 0.7745504840940526,
+      "raw_10_90_width_pct": 0.4755551563779337,
+      "conformal_50_hit": 0.5342323651452282,
+      "conformal_50_width_pct": 0.27200195035278885,
+      "conformal_80_hit": 0.8233056708160442,
+      "conformal_80_width_pct": 0.5417010800737594
+    }
+  }
 }

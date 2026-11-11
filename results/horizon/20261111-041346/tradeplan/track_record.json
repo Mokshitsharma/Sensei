@@ -1,0 +1,138 @@
+{
+  "5": {
+    "BUY|High": {
+      "n": 2,
+      "t1_hit": 0.0,
+      "sl_hit": 1.0,
+      "avg_return": -0.014940933732491942,
+      "period": "test"
+    },
+    "BUY|Low": {
+      "n": 2,
+      "t1_hit": 0.0,
+      "sl_hit": 1.0,
+      "avg_return": -0.012509160498293367,
+      "period": "test"
+    },
+    "BUY|Medium": {
+      "n": 3,
+      "t1_hit": 0.0,
+      "sl_hit": 1.0,
+      "avg_return": -0.013236169544021362,
+      "period": "test"
+    }
+  },
+  "10": {
+    "BUY|High": {
+      "n": 15,
+      "t1_hit": 0.6,
+      "sl_hit": 0.4,
+      "avg_return": 0.009636201147992777,
+      "period": "test"
+    },
+    "BUY|Medium": {
+      "n": 3,
+      "t1_hit": 1.0,
+      "sl_hit": 0.0,
+      "avg_return": 0.0007991541715017116,
+      "period": "test"
+    }
+  },
+  "21": {
+    "BUY|High": {
+      "n": 5,
+      "t1_hit": 0.6,
+      "sl_hit": 0.2,
+      "avg_return": 0.02930710560858989,
+      "period": "test"
+    },
+    "BUY|Medium": {
+      "n": 51,
+      "t1_hit": 0.3137254901960784,
+      "sl_hit": 0.6862745098039216,
+      "avg_return": -0.0015821338457560168,
+      "period": "test"
+    },
+    "SELL|Low": {
+      "n": 1,
+      "t1_hit": 0.0,
+      "sl_hit": 1.0,
+      "avg_return": -0.009645090325084312,
+      "period": "test"
+    }
+  },
+  "42": {
+    "BUY|High": {
+      "n": 2,
+      "t1_hit": 0.5,
+      "sl_hit": 0.5,
+      "avg_return": 0.0016980692958674694,
+      "period": "test"
+    },
+    "BUY|Medium": {
+      "n": 601,
+      "t1_hit": 0.3627287853577371,
+      "sl_hit": 0.6339434276206323,
+      "avg_return": -0.007204849782098219,
+      "period": "test"
+    }
+  },
+  "63": {
+    "BUY|High": {
+      "n": 3,
+      "t1_hit": 0.6666666666666666,
+      "sl_hit": 0.3333333333333333,
+      "avg_return": 0.01413611850998176,
+      "period": "test"
+    },
+    "BUY|Medium": {
+      "n": 510,
+      "t1_hit": 0.3509803921568627,
+      "sl_hit": 0.6470588235294118,
+      "avg_return": -0.006446497807844065,
+      "period": "test"
+    }
+  },
+  "126": {
+    "BUY|High": {
+      "n": 16,
+      "t1_hit": 0.0625,
+      "sl_hit": 0.9375,
+      "avg_return": -0.018584100586173654,
+      "period": "test"
+    }
+  },
+  "252": {
+    "BUY|High": {
+      "n": 153,
+      "t1_hit": 0.2549019607843137,
+      "sl_hit": 0.7450980392156863,
+      "avg_return": 0.021442259732277338,
+      "period": "test"
+    }
+  },
+  "504": {
+    "BUY|High": {
+      "n": 315,
+      "t1_hit": 0.24126984126984127,
+      "sl_hit": 0.7428571428571429,
+      "avg_return": 0.04433365620632038,
+      "period": "test"
+    },
+    "SELL|High": {
+      "n": 2,
+      "t1_hit": 0.0,
+      "sl_hit": 1.0,
+      "avg_return": -0.013729456590057306,
+      "period": "test"
+    },
+    "SELL|Low": {
+      "n": 1,
+      "t1_hit": 0.0,
+      "sl_hit": 1.0,
+      "avg_return": -0.010144476526063758,
+      "period": "test"
+    }
+  },
+  "1260": {}
+}

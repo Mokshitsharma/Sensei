@@ -752,5 +752,34 @@
     }
   ],
   "seconds": 217.8,
-  "peak_memory_mb": 403.7
+  "peak_memory_mb": 403.7,
+  "model_kind": "lgbm",
+  "model_selection": [
+    {
+      "kind": "lgbm",
+      "run": "run-c",
+      "compare_only": false,
+      "validation_auc": 0.5273,
+      "test": {}
+    }
+  ],
+  "intervals": {
+    "conformal": {
+      "e50": 0.44891172647476196,
+      "e80": 0.3013734817504883,
+      "n_val": 85475
+    },
+    "validation": {
+      "n": 8555,
+      "raw_10_90_hit": 0.5851548801870251,
+      "raw_10_90_width_pct": 3.0878081549677057,
+      "conformal_50_hit": 0.4979544126241964,
+      "conformal_50_width_pct": 2.198253768791538,
+      "conformal_80_hit": 0.7984804208065459,
+      "conformal_80_width_pct": 5.046250604972301
+    },
+    "test": {
+      "n": 0
+    }
+  }
 }

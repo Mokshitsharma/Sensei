@@ -1,5 +1,5 @@
 {
-  "run_id": "20261110-154619",
+  "run_id": "20261111-041346",
   "started_at": "2026-11-10T14:43:37Z",
   "git_sha": "871b087",
   "git_dirty": true,
@@ -24,7 +24,8 @@
     "val_days": 756,
     "min_val_days": 252,
     "target_precision": 0.8,
-    "min_coverage": 0.05
+    "min_coverage": 0.05,
+    "tcn_horizons": []
   },
   "data": {
     "source": "Yahoo Finance via yfinance (auto_adjust=True), data/prices.parquet",
@@ -80,7 +81,8 @@
   "merged_from": [
     "run-a",
     "run-b",
-    "run-c"
+    "run-c",
+    "run-d"
   ],
   "horizons": {
     "5": {
@@ -1276,7 +1278,90 @@
         }
       ],
       "seconds": 363.3,
-      "peak_memory_mb": 450.0
+      "peak_memory_mb": 450.0,
+      "model_kind": "lgbm",
+      "model_selection": [
+        {
+          "kind": "lgbm",
+          "run": "run-a",
+          "compare_only": false,
+          "validation_auc": 0.5175,
+          "test": {
+            "n": 2900,
+            "n_cutoffs": 50,
+            "n_stocks": 58,
+            "start": "2024-10-28",
+            "end": "2026-10-22",
+            "base_rate": 0.40793103448275864,
+            "share_up": 0.4724137931034483,
+            "share_down_cost": 0.46241379310344827,
+            "buy_precision": 0.3556851311953353,
+            "buy_coverage": 0.35482758620689653,
+            "n_buy": 1029,
+            "sell_precision": 0.5411764705882353,
+            "sell_coverage": 0.029310344827586206,
+            "n_sell": 85,
+            "mae": 67.68440940923396,
+            "mape": 0.028722344105534436,
+            "direction_accuracy": 0.49344827586206896,
+            "interval_coverage": 0.7589655172413793,
+            "avg_return_buy": -0.003155999118462205,
+            "median_return_buy": -0.006722625344991684,
+            "avg_return_all": 0.0009180289343930781,
+            "median_return_all": -0.002376890741288662,
+            "buy_return_pctiles": [
+              -0.042966509610414504,
+              -0.02448725700378418,
+              -0.006722625344991684,
+              0.01660395786166191,
+              0.04097287952899935
+            ],
+            "all_return_pctiles": [
+              -0.039955493435263625,
+              -0.02012863988056779,
+              -0.002376890741288662,
+              0.020594522822648287,
+              0.04667878672480583
+            ],
+            "flat_mae": 65.0117060016703,
+            "flat_mape": 0.02738681852633936,
+            "always_up_direction_accuracy": 0.4724137931034483,
+            "sma_buy_precision": 0.391146149181322,
+            "sma_buy_coverage": 0.5686206896551724,
+            "avg_return_sma_buy": -0.0010618561645969748,
+            "buy_edge": -0.052245903287423345,
+            "buy_precision_lo": 0.2743141813515388,
+            "buy_precision_hi": 0.43690055105306846,
+            "buy_edge_lo": -0.12220991531857611,
+            "buy_edge_hi": 0.01569468891280902
+          }
+        }
+      ],
+      "intervals": {
+        "conformal": {
+          "e50": 0.02209708935697563,
+          "e80": 0.0022170953452587128,
+          "n_val": 42907
+        },
+        "validation": {
+          "n": 4256,
+          "raw_10_90_hit": 0.7850093984962406,
+          "raw_10_90_width_pct": 0.08815809531021675,
+          "conformal_50_hit": 0.5025845864661654,
+          "conformal_50_width_pct": 0.044263040026246044,
+          "conformal_80_hit": 0.8080357142857143,
+          "conformal_80_width_pct": 0.09260820704554806
+        },
+        "test": {
+          "n": 2900,
+          "raw_10_90_hit": 0.7589655172413793,
+          "raw_10_90_width_pct": 0.08381116135801643,
+          "conformal_50_hit": 0.5017241379310344,
+          "conformal_50_width_pct": 0.0444123072045429,
+          "conformal_80_hit": 0.78,
+          "conformal_80_width_pct": 0.08826571022791313
+        }
+      }
     },
     "10": {
       "horizon": 10,
@@ -2379,7 +2464,90 @@
         }
       ],
       "seconds": 363.2,
-      "peak_memory_mb": 430.3
+      "peak_memory_mb": 430.3,
+      "model_kind": "lgbm",
+      "model_selection": [
+        {
+          "kind": "lgbm",
+          "run": "run-a",
+          "compare_only": false,
+          "validation_auc": 0.5253,
+          "test": {
+            "n": 2900,
+            "n_cutoffs": 50,
+            "n_stocks": 58,
+            "start": "2024-10-21",
+            "end": "2026-10-14",
+            "base_rate": 0.45,
+            "share_up": 0.4862068965517241,
+            "share_down_cost": 0.46655172413793106,
+            "buy_precision": 0.5981308411214953,
+            "buy_coverage": 0.11068965517241379,
+            "n_buy": 321,
+            "sell_precision": 0.4418604651162791,
+            "sell_coverage": 0.029655172413793104,
+            "n_sell": 86,
+            "mae": 93.68592029922986,
+            "mape": 0.03972617855346326,
+            "direction_accuracy": 0.5082758620689655,
+            "interval_coverage": 0.7851724137931034,
+            "avg_return_buy": 0.025712179020047188,
+            "median_return_buy": 0.017673633992671967,
+            "avg_return_all": 0.0008662895415909588,
+            "median_return_all": -0.001573377987369895,
+            "buy_return_pctiles": [
+              -0.03818066418170929,
+              -0.012740429490804672,
+              0.017673633992671967,
+              0.061925675719976425,
+              0.09803290665149689
+            ],
+            "all_return_pctiles": [
+              -0.059329764917492867,
+              -0.031102932523936033,
+              -0.001573377987369895,
+              0.03135714028030634,
+              0.0641031801700592
+            ],
+            "flat_mae": 93.85922990223682,
+            "flat_mape": 0.03927959138298285,
+            "always_up_direction_accuracy": 0.4862068965517241,
+            "sma_buy_precision": 0.43585131894484413,
+            "sma_buy_coverage": 0.5751724137931035,
+            "avg_return_sma_buy": -0.0014060861431062222,
+            "buy_edge": 0.14813084112149527,
+            "buy_precision_lo": 0.415702932310222,
+            "buy_precision_hi": 0.7510903622007769,
+            "buy_edge_lo": -0.025948036089709817,
+            "buy_edge_hi": 0.2893504050285512
+          }
+        }
+      ],
+      "intervals": {
+        "conformal": {
+          "e50": 0.032090405002236366,
+          "e80": 0.0023404695093631744,
+          "n_val": 42887
+        },
+        "validation": {
+          "n": 4311,
+          "raw_10_90_hit": 0.7956390628624449,
+          "raw_10_90_width_pct": 0.12403839786916503,
+          "conformal_50_hit": 0.5086986778009742,
+          "conformal_50_width_pct": 0.06450880541889091,
+          "conformal_80_hit": 0.8109487357921595,
+          "conformal_80_width_pct": 0.12875883605442176
+        },
+        "test": {
+          "n": 2900,
+          "raw_10_90_hit": 0.7851724137931034,
+          "raw_10_90_width_pct": 0.12011478008223772,
+          "conformal_50_hit": 0.4993103448275862,
+          "conformal_50_width_pct": 0.06471528319435367,
+          "conformal_80_hit": 0.7979310344827586,
+          "conformal_80_width_pct": 0.12483280334146331
+        }
+      }
     },
     "21": {
       "horizon": 21,
@@ -3540,7 +3708,90 @@
         }
       ],
       "seconds": 402.6,
-      "peak_memory_mb": 431.2
+      "peak_memory_mb": 431.2,
+      "model_kind": "lgbm",
+      "model_selection": [
+        {
+          "kind": "lgbm",
+          "run": "run-a",
+          "compare_only": false,
+          "validation_auc": 0.5153,
+          "test": {
+            "n": 2900,
+            "n_cutoffs": 50,
+            "n_stocks": 58,
+            "start": "2024-10-08",
+            "end": "2026-09-30",
+            "base_rate": 0.4520689655172414,
+            "share_up": 0.48310344827586205,
+            "share_down_cost": 0.48172413793103447,
+            "buy_precision": 0.5115740740740741,
+            "buy_coverage": 0.1489655172413793,
+            "n_buy": 432,
+            "sell_precision": 0.4929681717246484,
+            "sell_coverage": 0.46586206896551724,
+            "n_sell": 1351,
+            "mae": 139.82761449248704,
+            "mape": 0.059314297019099314,
+            "direction_accuracy": 0.5031034482758621,
+            "interval_coverage": 0.7710344827586207,
+            "avg_return_buy": 0.015380573458969593,
+            "median_return_buy": 0.00699540926143527,
+            "avg_return_all": 0.00024010674678720534,
+            "median_return_all": -0.0026604176964610815,
+            "buy_return_pctiles": [
+              -0.07741968184709548,
+              -0.041740854270756245,
+              0.00699540926143527,
+              0.0606474531814456,
+              0.12184489294886591
+            ],
+            "all_return_pctiles": [
+              -0.08758549317717552,
+              -0.045386387035250664,
+              -0.0026604176964610815,
+              0.04224099777638912,
+              0.09271720424294469
+            ],
+            "flat_mae": 134.58751054406213,
+            "flat_mape": 0.05609513540419365,
+            "always_up_direction_accuracy": 0.48310344827586205,
+            "sma_buy_precision": 0.43404004711425204,
+            "sma_buy_coverage": 0.5855172413793104,
+            "avg_return_sma_buy": -0.0032359056640416384,
+            "buy_edge": 0.059505108556832664,
+            "buy_precision_lo": 0.3444999733342814,
+            "buy_precision_hi": 0.6667085427135676,
+            "buy_edge_lo": -0.07916682599406685,
+            "buy_edge_hi": 0.18642754082956162
+          }
+        }
+      ],
+      "intervals": {
+        "conformal": {
+          "e50": 0.049180383794009686,
+          "e80": 0.006470907479524612,
+          "n_val": 42830
+        },
+        "validation": {
+          "n": 4306,
+          "raw_10_90_hit": 0.7645146307477938,
+          "raw_10_90_width_pct": 0.18265071809945957,
+          "conformal_50_hit": 0.4997677659080353,
+          "conformal_50_width_pct": 0.0995439498604836,
+          "conformal_80_hit": 0.795401764979099,
+          "conformal_80_width_pct": 0.1958035096125325
+        },
+        "test": {
+          "n": 2900,
+          "raw_10_90_hit": 0.7710344827586207,
+          "raw_10_90_width_pct": 0.17535034483656897,
+          "conformal_50_hit": 0.5286206896551724,
+          "conformal_50_width_pct": 0.10014999308113519,
+          "conformal_80_hit": 0.8044827586206896,
+          "conformal_80_width_pct": 0.18852484261322894
+        }
+      }
     },
     "42": {
       "horizon": 42,
@@ -4715,7 +4966,90 @@
         }
       ],
       "seconds": 375.7,
-      "peak_memory_mb": 430.7
+      "peak_memory_mb": 430.7,
+      "model_kind": "lgbm",
+      "model_selection": [
+        {
+          "kind": "lgbm",
+          "run": "run-b",
+          "compare_only": false,
+          "validation_auc": 0.4825,
+          "test": {
+            "n": 2957,
+            "n_cutoffs": 51,
+            "n_stocks": 58,
+            "start": "2024-08-27",
+            "end": "2026-09-02",
+            "base_rate": 0.4680419343929658,
+            "share_up": 0.4876564085221508,
+            "share_down_cost": 0.4907000338180588,
+            "buy_precision": 0.45332337565347275,
+            "buy_coverage": 0.9056476158268515,
+            "n_buy": 2678,
+            "sell_precision": null,
+            "sell_coverage": 0.0,
+            "n_sell": 0,
+            "mae": 203.00048483908452,
+            "mape": 0.08784802282119533,
+            "direction_accuracy": 0.48123097734190057,
+            "interval_coverage": 0.7700371998647277,
+            "avg_return_buy": 0.0005112762446515262,
+            "median_return_buy": -0.00645082164555788,
+            "avg_return_all": 0.003743991954252124,
+            "median_return_all": -0.002434826223179698,
+            "buy_return_pctiles": [
+              -0.12138640135526657,
+              -0.06520833447575569,
+              -0.00645082164555788,
+              0.062472681514918804,
+              0.12291689068078998
+            ],
+            "all_return_pctiles": [
+              -0.12004063576459885,
+              -0.062818244099617,
+              -0.002434826223179698,
+              0.06454940140247345,
+              0.12637580931186676
+            ],
+            "flat_mae": 186.87439918027138,
+            "flat_mape": 0.07917169286616786,
+            "always_up_direction_accuracy": 0.4876564085221508,
+            "sma_buy_precision": 0.4305555555555556,
+            "sma_buy_coverage": 0.608725059181603,
+            "avg_return_sma_buy": -0.004903745837509632,
+            "buy_edge": -0.01471855873949307,
+            "buy_precision_lo": 0.3623103061986557,
+            "buy_precision_hi": 0.549308694279429,
+            "buy_edge_lo": -0.03320022133471915,
+            "buy_edge_hi": 0.0007173060969302539
+          }
+        }
+      ],
+      "intervals": {
+        "conformal": {
+          "e50": 0.07035147026181221,
+          "e80": 0.011509701609611511,
+          "n_val": 42746
+        },
+        "validation": {
+          "n": 4241,
+          "raw_10_90_hit": 0.7587833058240981,
+          "raw_10_90_width_pct": 0.26384717397050406,
+          "conformal_50_hit": 0.4946946474887998,
+          "conformal_50_width_pct": 0.1446045664638587,
+          "conformal_80_hit": 0.7976892242395661,
+          "conformal_80_width_pct": 0.28766793980245137
+        },
+        "test": {
+          "n": 2957,
+          "raw_10_90_hit": 0.7700371998647277,
+          "raw_10_90_width_pct": 0.25607150215757307,
+          "conformal_50_hit": 0.5086236050050728,
+          "conformal_50_width_pct": 0.14528169596183108,
+          "conformal_80_hit": 0.8092661481230977,
+          "conformal_80_width_pct": 0.27995640651152026
+        }
+      }
     },
     "63": {
       "horizon": 63,
@@ -5835,7 +6169,145 @@
         }
       ],
       "seconds": 319.8,
-      "peak_memory_mb": 462.2
+      "peak_memory_mb": 462.2,
+      "model_kind": "lgbm",
+      "model_selection": [
+        {
+          "kind": "lgbm",
+          "run": "run-b",
+          "compare_only": false,
+          "validation_auc": 0.4321,
+          "test": {
+            "n": 2955,
+            "n_cutoffs": 51,
+            "n_stocks": 58,
+            "start": "2024-07-30",
+            "end": "2026-08-06",
+            "base_rate": 0.4876480541455161,
+            "share_up": 0.5045685279187817,
+            "share_down_cost": 0.4730964467005076,
+            "buy_precision": 0.4832687566044382,
+            "buy_coverage": 0.9607445008460237,
+            "n_buy": 2839,
+            "sell_precision": null,
+            "sell_coverage": 0.0,
+            "n_sell": 0,
+            "mae": 246.0923767567532,
+            "mape": 0.1079442228316187,
+            "direction_accuracy": 0.5082910321489001,
+            "interval_coverage": 0.7648054145516074,
+            "avg_return_buy": 0.007945219054818153,
+            "median_return_buy": 0.0004001600609626621,
+            "avg_return_all": 0.009608260355889797,
+            "median_return_all": 0.0013100833166390657,
+            "buy_return_pctiles": [
+              -0.14427044689655305,
+              -0.07536275684833527,
+              0.0004001600609626621,
+              0.08403676748275757,
+              0.16005980968475345
+            ],
+            "all_return_pctiles": [
+              -0.14223939180374146,
+              -0.07405120879411697,
+              0.0013100833166390657,
+              0.084585040807724,
+              0.16331585347652433
+            ],
+            "flat_mae": 227.58071131750944,
+            "flat_mape": 0.0972203106316531,
+            "always_up_direction_accuracy": 0.5045685279187817,
+            "sma_buy_precision": 0.44625407166123776,
+            "sma_buy_coverage": 0.6233502538071066,
+            "avg_return_sma_buy": -0.002415229333564639,
+            "buy_edge": -0.004379297541077909,
+            "buy_precision_lo": 0.3790373765867419,
+            "buy_precision_hi": 0.5889973900507642,
+            "buy_edge_lo": -0.017666165573170734,
+            "buy_edge_hi": 0.0008060454526220392
+          }
+        },
+        {
+          "kind": "tcn",
+          "run": "run-d",
+          "compare_only": true,
+          "validation_auc": 0.4745,
+          "test": {
+            "n": 2955,
+            "n_cutoffs": 51,
+            "n_stocks": 58,
+            "start": "2024-07-30",
+            "end": "2026-08-06",
+            "base_rate": 0.4876480541455161,
+            "share_up": 0.5045685279187817,
+            "share_down_cost": 0.4730964467005076,
+            "buy_precision": 0.4832687566044382,
+            "buy_coverage": 0.9607445008460237,
+            "n_buy": 2839,
+            "sell_precision": null,
+            "sell_coverage": 0.0,
+            "n_sell": 0,
+            "mae": 246.0923767567532,
+            "mape": 0.1079442228316187,
+            "direction_accuracy": 0.5082910321489001,
+            "interval_coverage": 0.7648054145516074,
+            "avg_return_buy": 0.007945219054818153,
+            "median_return_buy": 0.0004001600609626621,
+            "avg_return_all": 0.009608260355889797,
+            "median_return_all": 0.0013100833166390657,
+            "buy_return_pctiles": [
+              -0.14427044689655305,
+              -0.07536275684833527,
+              0.0004001600609626621,
+              0.08403676748275757,
+              0.16005980968475345
+            ],
+            "all_return_pctiles": [
+              -0.14223939180374146,
+              -0.07405120879411697,
+              0.0013100833166390657,
+              0.084585040807724,
+              0.16331585347652433
+            ],
+            "flat_mae": 227.58071131750944,
+            "flat_mape": 0.0972203106316531,
+            "always_up_direction_accuracy": 0.5045685279187817,
+            "sma_buy_precision": 0.44625407166123776,
+            "sma_buy_coverage": 0.6233502538071066,
+            "avg_return_sma_buy": -0.002415229333564639,
+            "buy_edge": -0.004379297541077909,
+            "buy_precision_lo": 0.3790373765867419,
+            "buy_precision_hi": 0.5889973900507642,
+            "buy_edge_lo": -0.017666165573170734,
+            "buy_edge_hi": 0.0008060454526220392
+          }
+        }
+      ],
+      "intervals": {
+        "conformal": {
+          "e50": 0.0885024219751358,
+          "e80": 0.010653369128704071,
+          "n_val": 42662
+        },
+        "validation": {
+          "n": 4289,
+          "raw_10_90_hit": 0.7724411284681744,
+          "raw_10_90_width_pct": 0.3350334632180341,
+          "conformal_50_hit": 0.5031475868500817,
+          "conformal_50_width_pct": 0.18338407088192837,
+          "conformal_80_hit": 0.80018652366519,
+          "conformal_80_width_pct": 0.3573522500376248
+        },
+        "test": {
+          "n": 2955,
+          "raw_10_90_hit": 0.7648054145516074,
+          "raw_10_90_width_pct": 0.32059942045849865,
+          "conformal_50_hit": 0.5279187817258884,
+          "conformal_50_width_pct": 0.1847829052135868,
+          "conformal_80_hit": 0.7962774957698816,
+          "conformal_80_width_pct": 0.3430749076640314
+        }
+      }
     },
     "126": {
       "horizon": 126,
@@ -6968,7 +7440,90 @@
         }
       ],
       "seconds": 322.5,
-      "peak_memory_mb": 495.0
+      "peak_memory_mb": 495.0,
+      "model_kind": "lgbm",
+      "model_selection": [
+        {
+          "kind": "lgbm",
+          "run": "run-b",
+          "compare_only": false,
+          "validation_auc": 0.4883,
+          "test": {
+            "n": 2892,
+            "n_cutoffs": 50,
+            "n_stocks": 58,
+            "start": "2024-05-07",
+            "end": "2026-04-30",
+            "base_rate": 0.5304287690179806,
+            "share_up": 0.5411479944674965,
+            "share_down_cost": 0.44398340248962653,
+            "buy_precision": 0.5730337078651685,
+            "buy_coverage": 0.030774550484094054,
+            "n_buy": 89,
+            "sell_precision": null,
+            "sell_coverage": 0.0,
+            "n_sell": 0,
+            "mae": 342.3874131644182,
+            "mape": 0.15386458874292938,
+            "direction_accuracy": 0.5325034578146611,
+            "interval_coverage": 0.7745504840940526,
+            "avg_return_buy": 0.020564187318086624,
+            "median_return_buy": 0.03482816368341446,
+            "avg_return_all": 0.02499270625412464,
+            "median_return_all": 0.019550282508134842,
+            "buy_return_pctiles": [
+              -0.2096488058567047,
+              -0.1192326694726944,
+              0.03482816368341446,
+              0.13886326551437378,
+              0.21209638416767132
+            ],
+            "all_return_pctiles": [
+              -0.18216179609298705,
+              -0.09082715958356857,
+              0.019550282508134842,
+              0.1210794448852539,
+              0.23180449157953262
+            ],
+            "flat_mae": 300.96745269724414,
+            "flat_mape": 0.12964080006782996,
+            "always_up_direction_accuracy": 0.5411479944674965,
+            "sma_buy_precision": 0.487551867219917,
+            "sma_buy_coverage": 0.6666666666666666,
+            "avg_return_sma_buy": 0.013116363435983658,
+            "buy_edge": 0.042604938847187857,
+            "buy_precision_lo": 0.34869349359811863,
+            "buy_precision_hi": 1.0,
+            "buy_edge_lo": -0.12124748950802605,
+            "buy_edge_hi": 0.4657603423341922
+          }
+        }
+      ],
+      "intervals": {
+        "conformal": {
+          "e50": 0.12556553701870143,
+          "e80": 0.029886163771152496,
+          "n_val": 42410
+        },
+        "validation": {
+          "n": 4263,
+          "raw_10_90_hit": 0.7438423645320197,
+          "raw_10_90_width_pct": 0.4848891249101305,
+          "conformal_50_hit": 0.4998827117053718,
+          "conformal_50_width_pct": 0.2748523133544261,
+          "conformal_80_hit": 0.7994370161857847,
+          "conformal_80_width_pct": 0.5514027494166229
+        },
+        "test": {
+          "n": 2892,
+          "raw_10_90_hit": 0.7745504840940526,
+          "raw_10_90_width_pct": 0.4755551563779337,
+          "conformal_50_hit": 0.5342323651452282,
+          "conformal_50_width_pct": 0.27200195035278885,
+          "conformal_80_hit": 0.8233056708160442,
+          "conformal_80_width_pct": 0.5417010800737594
+        }
+      }
     },
     "252": {
       "horizon": 252,
@@ -8201,7 +8756,90 @@
         }
       ],
       "seconds": 324.7,
-      "peak_memory_mb": 432.8
+      "peak_memory_mb": 432.8,
+      "model_kind": "lgbm",
+      "model_selection": [
+        {
+          "kind": "lgbm",
+          "run": "run-c",
+          "compare_only": false,
+          "validation_auc": 0.607,
+          "test": {
+            "n": 2936,
+            "n_cutoffs": 51,
+            "n_stocks": 58,
+            "start": "2023-10-16",
+            "end": "2025-10-27",
+            "base_rate": 0.6256811989100818,
+            "share_up": 0.6345367847411444,
+            "share_down_cost": 0.3566076294277929,
+            "buy_precision": 0.5681233933161953,
+            "buy_coverage": 0.3974795640326976,
+            "n_buy": 1167,
+            "sell_precision": null,
+            "sell_coverage": 0.0,
+            "n_sell": 0,
+            "mae": 460.870810103522,
+            "mape": 0.21641533057643533,
+            "direction_accuracy": 0.6188692098092643,
+            "interval_coverage": 0.779291553133515,
+            "avg_return_buy": 0.07933969050645828,
+            "median_return_buy": 0.03261950612068176,
+            "avg_return_all": 0.11363822966814041,
+            "median_return_all": 0.07193830609321594,
+            "buy_return_pctiles": [
+              -0.22325824499130248,
+              -0.08809539675712585,
+              0.03261950612068176,
+              0.1917480155825615,
+              0.3817966461181641
+            ],
+            "all_return_pctiles": [
+              -0.1806831806898117,
+              -0.06138748116791248,
+              0.07193830236792564,
+              0.23543163761496544,
+              0.4286958873271942
+            ],
+            "flat_mae": 404.44315592158017,
+            "flat_mape": 0.17369848610572006,
+            "always_up_direction_accuracy": 0.6345367847411444,
+            "sma_buy_precision": 0.6168618266978922,
+            "sma_buy_coverage": 0.7271798365122616,
+            "avg_return_sma_buy": 0.12431446462869644,
+            "buy_edge": -0.05755780559388646,
+            "buy_precision_lo": 0.5158935781454276,
+            "buy_precision_hi": 0.6483642311886586,
+            "buy_edge_lo": -0.10704284059729016,
+            "buy_edge_hi": 0.011573344010946753
+          }
+        }
+      ],
+      "intervals": {
+        "conformal": {
+          "e50": 0.18005689047276974,
+          "e80": 0.06200219690799713,
+          "n_val": 41906
+        },
+        "validation": {
+          "n": 4157,
+          "raw_10_90_hit": 0.7127736348328121,
+          "raw_10_90_width_pct": 0.7589986777995708,
+          "conformal_50_hit": 0.49963916285783017,
+          "conformal_50_width_pct": 0.43905299125221864,
+          "conformal_80_hit": 0.7967284099109935,
+          "conformal_80_width_pct": 0.9172561194452639
+        },
+        "test": {
+          "n": 2936,
+          "raw_10_90_hit": 0.779291553133515,
+          "raw_10_90_width_pct": 0.7201680483919797,
+          "conformal_50_hit": 0.5303133514986376,
+          "conformal_50_width_pct": 0.41586182243138253,
+          "conformal_80_hit": 0.851158038147139,
+          "conformal_80_width_pct": 0.870726311705539
+        }
+      }
     },
     "504": {
       "horizon": 504,
@@ -9430,7 +10068,90 @@
         }
       ],
       "seconds": 301.5,
-      "peak_memory_mb": 409.3
+      "peak_memory_mb": 409.3,
+      "model_kind": "lgbm",
+      "model_selection": [
+        {
+          "kind": "lgbm",
+          "run": "run-c",
+          "compare_only": false,
+          "validation_auc": 0.5653,
+          "test": {
+            "n": 2853,
+            "n_cutoffs": 50,
+            "n_stocks": 58,
+            "start": "2022-10-14",
+            "end": "2024-10-11",
+            "base_rate": 0.809323519102699,
+            "share_up": 0.8142306344199088,
+            "share_down_cost": 0.182614791447599,
+            "buy_precision": 0.7934048470401271,
+            "buy_coverage": 0.882229232386961,
+            "n_buy": 2517,
+            "sell_precision": 0.07278481012658228,
+            "sell_coverage": 0.11076060287416754,
+            "n_sell": 316,
+            "mae": 673.7227803340539,
+            "mape": 0.3141725241124306,
+            "direction_accuracy": 0.7707676130389064,
+            "interval_coverage": 0.7171398527865405,
+            "avg_return_buy": 0.5079631209373474,
+            "median_return_buy": 0.2819744348526001,
+            "avg_return_all": 0.5056549310684204,
+            "median_return_all": 0.2999694049358368,
+            "buy_return_pctiles": [
+              -0.13688285946846007,
+              0.061458785086870193,
+              0.2819744348526001,
+              0.6026468276977539,
+              1.1534591674804693
+            ],
+            "all_return_pctiles": [
+              -0.1265940219163895,
+              0.08358646929264069,
+              0.2999694049358368,
+              0.6112154722213745,
+              1.1418351173400885
+            ],
+            "flat_mae": 718.1896311538873,
+            "flat_mape": 0.29822478020203563,
+            "always_up_direction_accuracy": 0.8142306344199088,
+            "sma_buy_precision": 0.8055676381035233,
+            "sma_buy_coverage": 0.8058184367332633,
+            "avg_return_sma_buy": 0.43074074387550354,
+            "buy_edge": -0.015918672062571804,
+            "buy_precision_lo": 0.7080405932864949,
+            "buy_precision_hi": 0.8806446345558477,
+            "buy_edge_lo": -0.02600203794950771,
+            "buy_edge_hi": -0.007987504880868987
+          }
+        }
+      ],
+      "intervals": {
+        "conformal": {
+          "e50": 0.2916898727416992,
+          "e80": 0.1807697732001543,
+          "n_val": 40883
+        },
+        "validation": {
+          "n": 4110,
+          "raw_10_90_hit": 0.6313868613138686,
+          "raw_10_90_width_pct": 1.259974503728174,
+          "conformal_50_hit": 0.49343065693430654,
+          "conformal_50_width_pct": 0.8771320969499573,
+          "conformal_80_hit": 0.7992700729927007,
+          "conformal_80_width_pct": 1.879855237760657
+        },
+        "test": {
+          "n": 2853,
+          "raw_10_90_hit": 0.7171398527865405,
+          "raw_10_90_width_pct": 1.0951796493741968,
+          "conformal_50_hit": 0.557658604977217,
+          "conformal_50_width_pct": 0.7907666534966438,
+          "conformal_80_hit": 0.8618997546442342,
+          "conformal_80_width_pct": 1.6392514411019796
+        }
+      }
     },
     "1260": {
       "horizon": 1260,
@@ -10186,9 +10907,38 @@
         }
       ],
       "seconds": 217.8,
-      "peak_memory_mb": 403.7
+      "peak_memory_mb": 403.7,
+      "model_kind": "lgbm",
+      "model_selection": [
+        {
+          "kind": "lgbm",
+          "run": "run-c",
+          "compare_only": false,
+          "validation_auc": 0.5273,
+          "test": {}
+        }
+      ],
+      "intervals": {
+        "conformal": {
+          "e50": 0.44891172647476196,
+          "e80": 0.3013734817504883,
+          "n_val": 85475
+        },
+        "validation": {
+          "n": 8555,
+          "raw_10_90_hit": 0.5851548801870251,
+          "raw_10_90_width_pct": 3.0878081549677057,
+          "conformal_50_hit": 0.4979544126241964,
+          "conformal_50_width_pct": 2.198253768791538,
+          "conformal_80_hit": 0.7984804208065459,
+          "conformal_80_width_pct": 5.046250604972301
+        },
+        "test": {
+          "n": 0
+        }
+      }
     }
   },
-  "finished_at": "2026-11-10T15:46:20Z",
+  "finished_at": "2026-11-11T04:13:53Z",
   "runtime_seconds": 2991.1
 }

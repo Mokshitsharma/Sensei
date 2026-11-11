@@ -1,5 +1,5 @@
 {
-  "run_id": "20261110-154619",
+  "run_id": "20261111-041346",
   "git_sha": "871b087",
   "git_dirty": true,
   "dataset_hash": "fefc692f0851dfd6",
@@ -14,7 +14,7 @@
     504,
     1260
   ],
-  "config_hash": "f391fea8b226469c",
+  "config_hash": "95c35dc24cfe42a9",
   "seconds": 2991.1,
   "peak_memory_mb": {
     "5": 450.0,

@@ -128,7 +128,8 @@ def build_report(run: dict) -> str:
         mode = "held-out test follows" if sp["mode"] == "held_out_test" else \
             "**validation only: insufficient history for held-out test; numbers are in-sample for the tuning**"
         sel = r.get("model_selection") or []
-        auc = ", ".join(f"{c['kind'].upper()} {c['validation_auc']:.3f}" for c in sel)
+        auc = ", ".join(f"{c['kind'].upper()}{' (comparison only)' if c.get('compare_only') else ''} "
+                        f"{c['validation_auc']:.3f}" for c in sel)
         clf = r.get("model_kind", "lgbm").upper() + (f" ({auc})" if auc else "")
         L.append(f"| {HORIZON_LABELS.get(h, h)} | {clf} | {mode} | {sp['val_start']} → {sp['val_end']} | "
                  f"P ≥ {rule['buy_threshold']:.2f} | {'on' if rule['use_regime'] else 'off'} | "

@@ -117,3 +117,12 @@ def test_cache_invalidates_when_new_signals_land(client):
 def test_gzip_on_large_responses(client):
     r = client.get(f"/api/backtest/results/{H}", headers={"Accept-Encoding": "gzip"})
     assert r.headers.get("content-encoding") == "gzip"
+
+
+def test_lean_api_does_not_import_torch():
+    import subprocess
+    import sys
+    code = "import sys, api.lean, api.horizon_service; print('torch' in sys.modules)"
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
+                         env={**__import__("os").environ, "SENSEI_LIVE_REFRESH": "0"})
+    assert out.stdout.strip().endswith("False"), out.stderr[-500:]
