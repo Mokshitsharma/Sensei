@@ -54,7 +54,7 @@ def child() -> None:
         for p in PATHS:
             r = c.get(p, headers={"Accept-Encoding": "gzip"})
             assert r.status_code == 200, (p, r.status_code)
-            sizes[p] = int(r.headers.get("content-length") or len(r.content))
+            sizes[p] = int(r.num_bytes_downloaded)  # on the wire (compressed if gzip)
         out["rss_after_warm_mb"] = round(current_rss_bytes() / 1e6, 1)
         lat = {}
         for p in PATHS:

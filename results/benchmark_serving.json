@@ -1,0 +1,139 @@
+{
+  "before": {
+    "cold_start_s": 3.318,
+    "rss_after_start_mb": 104.5,
+    "rss_after_warm_mb": 227.6,
+    "endpoints": {
+      "/api/health": {
+        "p50_ms": 3.55,
+        "p95_ms": 7.82,
+        "bytes": 234
+      },
+      "/api/v2/signals": {
+        "p50_ms": 2.58,
+        "p95_ms": 8.08,
+        "bytes": 38375
+      },
+      "/api/v2/signals/RELIANCE.NS": {
+        "p50_ms": 2.25,
+        "p95_ms": 3.53,
+        "bytes": 7832
+      },
+      "/api/backtest/results": {
+        "p50_ms": 2.49,
+        "p95_ms": 3.95,
+        "bytes": 83492
+      },
+      "/api/backtest/results/21": {
+        "p50_ms": 2.47,
+        "p95_ms": 3.92,
+        "bytes": 36222
+      },
+      "/api/backtest/series?ticker=RELIANCE.NS&horizon=252": {
+        "p50_ms": 31.74,
+        "p95_ms": 49.86,
+        "bytes": 81512
+      },
+      "/api/backtest/replay?ticker=RELIANCE.NS&date=2025-11-10": {
+        "p50_ms": 21.42,
+        "p95_ms": 27.31,
+        "bytes": 2551
+      }
+    },
+    "score_5_tickers_9_horizons_ms": {
+      "p50": 112.8,
+      "p95": 120.9
+    },
+    "wall_s": 19.0
+  },
+  "after": {
+    "cold_start_s": 4.027,
+    "rss_after_start_mb": 104.8,
+    "rss_after_warm_mb": 228.9,
+    "endpoints": {
+      "/api/health": {
+        "p50_ms": 3.57,
+        "p95_ms": 4.8,
+        "bytes": 197
+      },
+      "/api/v2/signals": {
+        "p50_ms": 2.53,
+        "p95_ms": 4.73,
+        "bytes": 5046
+      },
+      "/api/v2/signals/RELIANCE.NS": {
+        "p50_ms": 2.53,
+        "p95_ms": 4.04,
+        "bytes": 1981
+      },
+      "/api/backtest/results": {
+        "p50_ms": 2.5,
+        "p95_ms": 3.89,
+        "bytes": 21772
+      },
+      "/api/backtest/results/21": {
+        "p50_ms": 2.62,
+        "p95_ms": 4.03,
+        "bytes": 7400
+      },
+      "/api/backtest/series?ticker=RELIANCE.NS&horizon=252": {
+        "p50_ms": 6.59,
+        "p95_ms": 8.94,
+        "bytes": 17186
+      },
+      "/api/backtest/replay?ticker=RELIANCE.NS&date=2025-11-10": {
+        "p50_ms": 3.56,
+        "p95_ms": 10.24,
+        "bytes": 833
+      }
+    },
+    "score_5_tickers_9_horizons_ms": {
+      "p50": 57.5,
+      "p95": 75.8
+    },
+    "wall_s": 15.9
+  },
+  "bundle_mb": {
+    "native_lightgbm_gz": 4.98,
+    "onnx_gz": 1.71,
+    "tcn_onnx": 0.0,
+    "total": 6.77
+  },
+  "dependencies": {
+    "lean_api_packages_mb": {
+      "fastapi": 1.4,
+      "starlette": 0.7,
+      "pydantic": 3.8,
+      "pydantic_core": 5.6,
+      "uvicorn": 0.6,
+      "pandas": 66.0,
+      "numpy": 33.2,
+      "scipy": 118.2,
+      "lightgbm": 4.9,
+      "onnxruntime": 43.4,
+      "pyarrow": 89.7,
+      "yfinance": 1.2,
+      "requests": 0.5
+    },
+    "dropped_from_api_mb": {
+      "torch": 543.5,
+      "stable_baselines3": 1.5,
+      "transformers": 110.8,
+      "shap": 3.2,
+      "streamlit": 37.8,
+      "gymnasium": 3.7,
+      "sklearn": 44.1,
+      "hmmlearn": 0.8,
+      "duckdb": 31.8
+    },
+    "lean_total_mb": 369.2,
+    "dropped_total_mb": 777.2
+  },
+  "old_pipeline_per_ticker_s": {
+    "cold_p50": 0.3872875000015483,
+    "warm_p50": 0.19090610000057495,
+    "warm_p95": 0.3192351599995163,
+    "scope": "run_signal_pipeline only; excludes network fetches, FinBERT news, fundamentals"
+  },
+  "old_models_mb": 3.22
+}
