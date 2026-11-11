@@ -1,24 +1,17 @@
 """Background analysis jobs: enqueue, then poll status."""
 
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import JSONResponse
 
-from api import compute, jobs
-from api.routes.stock import _validate
+from api import appdata, jobs
 
 router = APIRouter(prefix="/jobs")
 
 
 @router.post("/analysis", status_code=202)
 def submit_analysis(ticker: str, timeframe: str = "1y"):
-    _validate(ticker, timeframe)
-    try:
-        job = jobs.submit("analysis", {"ticker": ticker, "timeframe": timeframe})
-    except jobs.QueueFull:
-        return JSONResponse(status_code=503, content={"detail": "Analysis queue is full, retry later"},
-                            headers={"Retry-After": "30"})
-    return {"job_id": job["id"], "status": job["status"], "poll": f"/api/jobs/{job['id']}",
-            "company": compute.company_for(ticker)}
+    # Analysis jobs ran the live ML pipeline. Predictions are precomputed
+    # nightly now and locked (POST /api/unlock).
+    raise appdata.not_ready("analysis jobs")
 
 
 @router.get("/{job_id}")

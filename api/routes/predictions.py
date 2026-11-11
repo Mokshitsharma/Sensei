@@ -2,6 +2,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 from fastapi import APIRouter, HTTPException
 
+from api import appdata
+
 from api import accuracy, compute
 from api.routes.meta import _MOVERS_UNIVERSE
 from api.serializers import to_jsonable
@@ -39,8 +41,6 @@ def get_predictions(horizon: str = "7d", direction: str = "ALL"):
     if direction not in ("UP", "DOWN", "FLAT", "ALL"):
         raise HTTPException(status_code=400, detail="direction must be UP, DOWN, FLAT, or ALL")
 
-    rows = _predictions_at_horizon(horizon)
-    if direction != "ALL":
-        rows = [r for r in rows if r["direction"] == direction]
-    rows.sort(key=lambda r: r["expected_move_pct"], reverse=True)
-    return rows
+    # Was computed live per request. Predictions are now precomputed and
+    # locked: POST /api/unlock, GET /api/predictions/{ticker}.
+    raise appdata.not_ready("prediction list")

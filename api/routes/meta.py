@@ -1,6 +1,13 @@
+"""Market overview routes. Request paths read precomputed data only
+(api/appdata.py, deploy/data/v3): no Yahoo call or model run per request.
+The ticker sets below are still used by the background accuracy agent."""
+
 from concurrent.futures import ThreadPoolExecutor
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
+
+from api import appdata as A
+from api.http_cache import cached, seconds_until_next_refresh
 
 from src.data.nifty50 import NIFTY_50
 from src.data.nse_stocks import ALL_NSE_STOCKS
@@ -50,39 +57,51 @@ _TICKER_TO_NAME.update({ticker: name for name, ticker in NIFTY_50.items()})
 ALL_STOCKS = [{"name": name, "ticker": ticker} for ticker, name in _TICKER_TO_NAME.items()]
 
 
+def _pub(request: Request, key: tuple, build):
+    return cached(request, ("meta", A.version(), *key), build, max_age=seconds_until_next_refresh())
+
+
+def _indices() -> dict:
+    out = {}
+    for name, q in A.market()["indices"].items():
+        v, c = q.get("value"), q.get("change_pct")
+        out[name] = None if v is None else {
+            "value": v, "change": None if c is None else round(v - v / (1 + c), 2),
+            "pct": None if c is None else round(c * 100, 2)}
+    return out
+
+
 @router.get("/indices")
-def get_indices():
-    return {name: compute.index_quote(symbol) for name, symbol in INDICES.items()}
+def get_indices(request: Request):
+    # NIFTY 50 and India VIX from the nightly snapshot (the warehouse has no SENSEX or BANK NIFTY).
+    return _pub(request, ("indices",), _indices)
 
 
 @router.get("/stocks")
-def list_stocks():
-    return ALL_STOCKS
+def list_stocks(request: Request):
+    # The stocks with precomputed data: the app's universe.
+    return _pub(request, ("stocks",), lambda: [{"name": r["name"], "ticker": r["ticker"]} for r in A.market()["stocks"]])
 
 
 @router.get("/stocks/popular")
-def popular_stocks():
-    out = []
-    for name, ticker in POPULAR:
-        quote = compute.stock_quote(ticker)
-        out.append({"name": name, "ticker": ticker, "quote": to_jsonable(quote)})
-    return out
+def popular_stocks(request: Request):
+    def build():
+        rows = A.rows_by_ticker()
+        return [{"name": name, "ticker": t, "quote": A.quote(t)} for name, t in POPULAR if t in rows]
+    return _pub(request, ("popular",), build)
 
 
 @router.get("/stocks/movers")
 def stock_movers():
     """Top 5 predicted gainers and losers over the next 7 days, from the
     curated large/mid/small-cap universe (see market_cap.py)."""
-    results = _predict_many(_MOVERS_UNIVERSE)
-    ranked = sorted(results, key=lambda r: r["expected_move_pct"], reverse=True)
-    losers = [r for r in reversed(ranked) if r["expected_move_pct"] < 0][:5]
-    gainers = [r for r in ranked if r["expected_move_pct"] > 0][:5]
-    return {"gainers": gainers, "losers": losers}
+    # Was computed live per request. Predictions are now precomputed and
+    # locked (POST /api/unlock); day gainers/losers come from /api/app/market.
+    raise A.not_ready("movers")
 
 
 @router.get("/stocks/by-cap")
 def stocks_by_cap(segment: str):
-    universe = CAP_SEGMENTS.get(segment)
-    if universe is None:
+    if segment not in CAP_SEGMENTS:
         raise HTTPException(status_code=400, detail="segment must be large, mid, or small")
-    return _predict_many(universe)
+    raise A.not_ready("cap segments")

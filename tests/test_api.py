@@ -170,8 +170,16 @@ def test_stock_routes_validate_ticker_and_timeframe(client):
     assert client.get("/api/stocks/NOTREAL.NS/quote").status_code == 404
     assert client.get("/api/stocks/http:%2F%2Fevil/quote").status_code == 404
     assert client.get("/api/stocks/HDFCBANK.NS/price?timeframe=10y").status_code == 400
-    assert client.get("/api/stocks/HDFCBANK.NS/outlook?horizon=5000d").status_code == 400
-    assert client.get("/api/stocks/HDFCBANK.NS/setup?mode=yolo").status_code == 400
+
+
+def test_live_compute_routes_answer_503_not_ready(client):
+    # Requests read precomputed data only; nothing runs the ML pipeline per request.
+    for path in ("/api/stocks/HDFCBANK.NS/outlook", "/api/stocks/HDFCBANK.NS/setup", "/api/stocks/HDFCBANK.NS/analysis",
+                 "/api/stocks/HDFCBANK.NS/news", "/api/stocks/HDFCBANK.NS/fundamentals", "/api/stocks/by-cap?segment=large",
+                 "/api/screener?filter=rsi_oversold", "/api/predictions?horizon=7d"):
+        r = client.get(path)
+        assert r.status_code == 503 and "not ready" in r.json()["detail"], path
+    assert client.post("/api/jobs/analysis?ticker=HDFCBANK.NS").status_code == 503
 
 
 def test_rate_limit_returns_429_with_retry_after(client):
@@ -200,28 +208,26 @@ def test_cors_allowlist(client):
 # ---- background jobs ----------------------------------------------------------
 
 def test_analysis_job_lifecycle(client, monkeypatch):
+    # The HTTP submit route is closed (503 above); the queue itself still works
+    # for jobs enqueued in-process.
     from api import jobs
     monkeypatch.setitem(jobs.HANDLERS, "analysis", lambda ticker, timeframe: {"ticker": ticker, "ok": True})
-    r = client.post("/api/jobs/analysis?ticker=HDFCBANK.NS")
-    assert r.status_code == 202
-    job_id = r.json()["job_id"]
-    # A duplicate submit returns the same job (single-flight).
-    assert client.post("/api/jobs/analysis?ticker=HDFCBANK.NS").json()["job_id"] == job_id
-    assert client.get(f"/api/jobs/{job_id}").json()["status"] == "queued"
+    job = jobs.submit("analysis", {"ticker": "HDFCBANK.NS", "timeframe": "1y"})
+    assert jobs.submit("analysis", {"ticker": "HDFCBANK.NS", "timeframe": "1y"})["id"] == job["id"]  # single-flight
+    assert client.get(f"/api/jobs/{job['id']}").json()["status"] == "queued"
     jobs.run_one("test")
-    body = client.get(f"/api/jobs/{job_id}").json()
+    body = client.get(f"/api/jobs/{job['id']}").json()
     assert body["status"] == "done" and body["result"] == {"ticker": "HDFCBANK.NS", "ok": True}
     assert client.get("/api/jobs/" + "0" * 32).status_code == 404
     assert client.get("/api/jobs/not-hex").status_code == 404
-    assert client.post("/api/jobs/analysis?ticker=EVIL").status_code == 404
 
 
-def test_job_queue_full_returns_503(client, monkeypatch):
+def test_job_queue_full(client, monkeypatch):
     from api import jobs
     monkeypatch.setattr(jobs, "MAX_QUEUED", 1)
-    assert client.post("/api/jobs/analysis?ticker=HDFCBANK.NS").status_code == 202
-    r = client.post("/api/jobs/analysis?ticker=TCS.NS")
-    assert r.status_code == 503 and r.headers["Retry-After"] == "30"
+    jobs.submit("analysis", {"ticker": "HDFCBANK.NS", "timeframe": "1y"})
+    with pytest.raises(jobs.QueueFull):
+        jobs.submit("analysis", {"ticker": "TCS.NS", "timeframe": "1y"})
 
 
 def test_metrics_exposes_cache_and_queue(client):

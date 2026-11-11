@@ -1,8 +1,21 @@
-from src.security.validation import TIMEFRAMES, is_valid_ticker
-from fastapi import APIRouter, HTTPException
+"""Per-stock routes. Precomputed data only (api/appdata.py): quote, price
+history and support/resistance. Everything that used to run the ML pipeline
+or fetch news or fundamentals per request now answers 503 "not ready";
+predictions are served only through POST /api/unlock."""
 
+from src.security.validation import TIMEFRAMES, is_valid_ticker
+from fastapi import APIRouter, HTTPException, Request
+
+from api import appdata as A
 from api import compute
-from api.serializers import df_to_records, to_jsonable
+from api.http_cache import cached, seconds_until_next_refresh
+from api.serializers import to_jsonable
+
+_SPAN = {"1d": 2, "5d": 5, "1mo": 21, "3mo": 63, "6mo": 126, "1y": 252, "2y": 504, "5y": 1260, "max": 10**6}
+
+
+def _pub(request: Request, key: tuple, build):
+    return cached(request, ("stock", A.version(), *key), build, max_age=seconds_until_next_refresh())
 
 router = APIRouter(prefix="/stocks/{ticker}")
 
@@ -15,64 +28,54 @@ def _validate(ticker: str, timeframe: str = "1y") -> None:
 
 
 @router.get("/quote")
-def get_quote(ticker: str):
-    _validate(ticker)
-    return to_jsonable(compute.stock_quote(ticker))
+def get_quote(ticker: str, request: Request):
+    A.slug_for(ticker)
+    return _pub(request, ("quote", ticker), lambda: A.quote(ticker))
 
 
 @router.get("/price")
-def get_price(ticker: str, timeframe: str = "1y"):
-    _validate(ticker, timeframe)
-    df = compute.prices(ticker, timeframe)
-    if df.empty:
-        raise HTTPException(status_code=502, detail="No price data available")
-    return {
-        "ticker": ticker,
-        "company": compute.company_for(ticker),
-        "timeframe": timeframe,
-        "records": df_to_records(df),
-    }
+def get_price(ticker: str, request: Request, timeframe: str = "1y"):
+    if timeframe not in _SPAN:
+        raise HTTPException(status_code=400, detail=f"timeframe must be one of {sorted(_SPAN)}")
+    A.slug_for(ticker)
+
+    def build():
+        bars = A.bars(ticker)[-_SPAN[timeframe]:]
+        return {"ticker": ticker, "company": A.stock(ticker)["name"], "timeframe": timeframe,
+                "records": [{"date": d, "open": o, "high": h, "low": lo, "close": c, "volume": None}
+                            for d, o, h, lo, c in bars]}
+    return _pub(request, ("price", ticker, timeframe), build)
 
 
 @router.get("/fundamentals")
 def get_fundamentals(ticker: str):
-    _validate(ticker)
-    return to_jsonable(compute.fundamentals(ticker))
+    raise A.not_ready("fundamentals")
 
 
 @router.get("/news")
 def get_news(ticker: str):
-    _validate(ticker)
-    return to_jsonable(compute.news(ticker))
+    raise A.not_ready("news")
 
 
 @router.get("/support-resistance")
-def get_support_resistance_route(ticker: str, timeframe: str = "1y"):
-    _validate(ticker, timeframe)
-    return to_jsonable(compute.support_resistance(ticker, timeframe))
+def get_support_resistance_route(ticker: str, request: Request, timeframe: str = "1y"):
+    A.slug_for(ticker)
+    return _pub(request, ("sr", ticker), lambda: A.stock(ticker)["levels"])
 
 
 @router.get("/setup")
 def get_setup(ticker: str, mode: str = "swing", timeframe: str = "1y"):
-    _validate(ticker, timeframe)
-    if mode not in ("intraday", "swing"):
-        raise HTTPException(status_code=400, detail="mode must be 'intraday' or 'swing'")
-    return to_jsonable(compute.trade_setup(ticker, timeframe, mode))
+    raise A.not_ready("setups (use POST /api/unlock)")
 
 
 @router.get("/backtest")
 def get_backtest(ticker: str, timeframe: str = "1y"):
-    _validate(ticker, timeframe)
-    return to_jsonable(compute.backtest(ticker, timeframe))
+    raise A.not_ready("per-stock backtest")
 
 
 @router.get("/outlook")
 def get_outlook(ticker: str, horizon: str = "30d"):
-    _validate(ticker)
-    valid_horizons = {"1d", "7d", "30d", "90d", "180d", "365d", "730d"}
-    if horizon not in valid_horizons:
-        raise HTTPException(status_code=400, detail=f"horizon must be one of {sorted(valid_horizons)}")
-    return to_jsonable(compute.outlook(ticker, horizon))
+    raise A.not_ready("outlook (use POST /api/unlock)")
 
 
 def build_analysis(ticker: str, timeframe: str = "1y") -> dict:
@@ -105,5 +108,6 @@ def get_analysis(ticker: str, timeframe: str = "1y"):
     """Combined endpoint mirroring what the Streamlit detail view renders.
     Heaviest endpoint — hits the ML pipeline (cached per ticker). For a cold
     ticker prefer POST /api/jobs/analysis and poll the job."""
-    _validate(ticker, timeframe)
-    return build_analysis(ticker, timeframe)
+    # Was the full live ML pipeline per request; predictions are now
+    # precomputed nightly and locked (POST /api/unlock).
+    raise A.not_ready("analysis (use POST /api/unlock)")

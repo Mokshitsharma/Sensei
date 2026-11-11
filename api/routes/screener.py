@@ -2,6 +2,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 from fastapi import APIRouter, HTTPException
 
+from api import appdata
+
 from api import compute
 from api.cache import ttl_cache
 from api.routes.meta import CAP_SEGMENTS, _MOVERS_UNIVERSE
@@ -75,21 +77,7 @@ def get_screener(filter: str = "rsi_oversold", segment: str = "all"):
     if segment not in ("all", "large", "mid", "small"):
         raise HTTPException(status_code=400, detail="segment must be all, large, mid, or small")
 
-    rows = _screener_universe(segment)
-    if filter == "rsi_oversold":
-        matches = [r for r in rows if r["rsi"] < _OVERSOLD_MAX]
-        matches.sort(key=lambda r: r["rsi"])
-    elif filter == "rsi_overbought":
-        matches = [r for r in rows if r["rsi"] > _OVERBOUGHT_MIN]
-        matches.sort(key=lambda r: r["rsi"], reverse=True)
-    elif filter == "macd_bullish":
-        matches = [r for r in rows if r["macd_bullish"]]
-    elif filter == "macd_bearish":
-        matches = [r for r in rows if not r["macd_bullish"]]
-    elif filter == "near_52w_high":
-        matches = [r for r in rows if r["pct_from_52w_high"] is not None and r["pct_from_52w_high"] <= _NEAR_EXTREME_PCT]
-        matches.sort(key=lambda r: r["pct_from_52w_high"])
-    else:  # near_52w_low
-        matches = [r for r in rows if r["pct_from_52w_low"] is not None and r["pct_from_52w_low"] <= _NEAR_EXTREME_PCT]
-        matches.sort(key=lambda r: r["pct_from_52w_low"])
-    return matches
+    # The screens ran the indicator pipeline over Yahoo data per request.
+    # Requests now read precomputed data only; the app's screener is the
+    # filterable table from /api/app/market.
+    raise appdata.not_ready("live screener")

@@ -11,6 +11,7 @@ them as they are and never writes them.
 
 from __future__ import annotations
 
+import json
 import os
 import re
 from pathlib import Path
@@ -24,22 +25,51 @@ NAMES = {"market", "track", "accuracy"}
 SLUG = re.compile(r"^[a-z0-9_-]{1,40}$")
 
 
-def _send(p: Path) -> Response:
+# Today's targets and ranges are predictions: locked (POST /api/unlock).
+# These public files keep only what is already resolved or factual.
+_LOCKED_KEYS = {"target", "range80", "range_mid", "today", "median_price", "probability"}
+
+
+def _strip(o):
+    if isinstance(o, dict):
+        return {k: (None if k in _LOCKED_KEYS else _strip(v)) for k, v in o.items()}
+    if isinstance(o, list):
+        return [_strip(v) for v in o]
+    return o
+
+
+def _public_track(t: dict) -> dict:
+    # Pending (unresolved) forward-test rows: keep that a target exists and its
+    # direction, drop its price until it resolves.
+    for arm in (t.get("arms") or {}).values():
+        arm["pending"] = [{"date": p.get("date"), "ticker": p.get("ticker"), "direction": p.get("direction"),
+                           "target": None, "close": p.get("close"), "probability": None} for p in arm.get("pending", [])]
+    return t
+
+
+def _send(p: Path, name: str = "") -> Response:
     if not p.is_file():
         raise HTTPException(404, "Not available in the latest export.")
-    return Response(p.read_bytes(), media_type="application/json",
-                    headers={"Cache-Control": "public, max-age=300"})
+    obj = json.loads(p.read_bytes())
+    if name == "track":
+        obj = _public_track(obj)
+    elif name in ("market", "stock"):
+        obj = _strip(obj)
+        if name == "stock" and isinstance(obj.get("track"), dict):
+            obj["track"] = _public_track({"arms": {"A": obj["track"]}})["arms"]["A"]
+    body = json.dumps(obj, separators=(",", ":")).encode()
+    return Response(body, media_type="application/json", headers={"Cache-Control": "public, max-age=300"})
 
 
 @router.get("/v2/stocks/{slug}")
 def stock(slug: str):
     if not SLUG.match(slug):
         raise HTTPException(404, "Unknown stock.")
-    return _send(DATA / "stocks" / f"{slug}.json")
+    return _send(DATA / "stocks" / f"{slug}.json", "stock")
 
 
 @router.get("/v2/{name}")
 def dataset(name: str):
     if name not in NAMES:
         raise HTTPException(404, "Unknown dataset.")
-    return _send(DATA / f"{name}.json")
+    return _send(DATA / f"{name}.json", name)

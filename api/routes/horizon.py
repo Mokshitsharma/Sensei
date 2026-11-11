@@ -59,13 +59,22 @@ def _run_version() -> str:
     return _summary()["run_id"]
 
 
+def _signals_public() -> None:
+    # Current signals are predictions: locked behind POST /api/unlock in the app.
+    # Only a deployment that opts in (the old static demo) serves them openly.
+    if os.environ.get("SENSEI_PUBLIC_SIGNALS") != "1":
+        raise HTTPException(404, "Not found")
+
+
 @router.get("/v2/signals")
 def signals(request: Request):
+    _signals_public()
     return cached(request, ("signals", None, _sig_version()), hs.grouped_signals)
 
 
 @router.get("/v2/signals/{ticker}")
 def signal(ticker: str, request: Request):
+    _signals_public()
     t = _ticker(ticker)
     if not hs.grouped_signals(t)["tickers"]:
         raise HTTPException(404, "ticker not served")

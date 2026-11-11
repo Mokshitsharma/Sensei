@@ -8,8 +8,8 @@ daily job runs after the forward-test step:
     python scripts/export_web.py
 
 Writes deploy/data/v3/
-  manifest.json          data_date, model versions, refresh dates, every file with its sha256
-                         (the Space syncs changed files by this list)
+  manifest.json          data_date, model versions, refresh dates, and every served file under
+                         deploy/ (v2, v3, prices) with its sha256 (the Space syncs by this list)
   market.json            PUBLIC  index snapshot, market regime, one row per stock (quote, trend,
                                  distance to support/resistance, which predictions exist)
   accuracy.json          PUBLIC  honest held-out stats per horizon (from committed results)
@@ -286,10 +286,13 @@ def build(panel: pd.DataFrame, asof: pd.Timestamp, today: dict, pq: Path, market
         "regime": market_v2.get("regime"), "regime_rule": market_v2.get("regime_rule"), "stocks": rows})
     write(OUT / "accuracy.json", accuracy_payload(hm, run))
 
+    # Every file the API serves, relative to deploy/, with its sha256: the
+    # Space's data sync (api/data_sync.py) downloads only the ones that changed.
+    deploy = OUT.parents[1]
     files = {}
-    for p in sorted(OUT.rglob("*.json")):
-        if p.name != "manifest.json":
-            files[p.relative_to(OUT).as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()
+    for p in sorted([*deploy.joinpath("data").rglob("*.json"), *deploy.joinpath("prices").glob("*.parquet")]):
+        if p != OUT / "manifest.json":
+            files[p.relative_to(deploy).as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()
     write(OUT / "manifest.json", {
         "data_date": str(data_date), "long_term_as_of": long_as_of,
         "model_versions": {"h1": h1_version, "horizon": hversion},

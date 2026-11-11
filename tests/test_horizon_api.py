@@ -41,6 +41,7 @@ def client(tmp_path_factory):
     mp.setenv("SENSEI_BACKTEST_DIR", str(d))
     mp.setenv("SENSEI_STATE_DIR", str(state))
     mp.setenv("SENSEI_LIVE_REFRESH", "0")
+    mp.setenv("SENSEI_PUBLIC_SIGNALS", "1")  # the old static demo serves signals openly
     from api import horizon_service
     horizon_service._run_json.cache_clear()
     horizon_service._predictions.cache_clear()
@@ -134,3 +135,10 @@ def test_responses_are_strict_json_without_nan(client):
     for path in ("/api/backtest/results", f"/api/backtest/results/{H}", "/api/v2/signals"):
         body = client.get(path).text
         _json.loads(body, parse_constant=lambda c: (_ for _ in ()).throw(ValueError(c)))
+
+
+def test_signals_are_not_public_by_default(client, monkeypatch):
+    # In the app, current signals are predictions: locked behind POST /api/unlock.
+    monkeypatch.delenv("SENSEI_PUBLIC_SIGNALS")
+    assert client.get("/api/v2/signals").status_code == 404
+    assert client.get("/api/v2/signals/AAA.NS").status_code == 404
