@@ -19,7 +19,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from api import horizon_service
 from api.observability import RequestLogMiddleware, metrics_text
 from api.rate_limit import RateLimitMiddleware, SecurityHeadersMiddleware
-from api.routes import horizon
+from api.routes import horizon, verify
 
 logging.basicConfig(level=logging.INFO)
 
@@ -36,7 +36,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Sensei (lean)", lifespan=lifespan)
 app.add_middleware(RateLimitMiddleware, default_limit=120, window_seconds=60,
-                   path_limits={"/backtest/replay": 60, "/backtest/series": 60})
+                   path_limits={"/backtest/replay": 60, "/backtest/series": 60, "/verify": 10})
 app.add_middleware(SecurityHeadersMiddleware)
 if os.environ.get("SENSEI_GZIP", "1") == "1":
     app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=6)
@@ -49,6 +49,7 @@ app.add_middleware(
     allow_headers=["Content-Type"],
 )
 app.include_router(horizon.router, prefix="/api")
+app.include_router(verify.router, prefix="/api")
 
 
 @app.get("/api/health")
