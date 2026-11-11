@@ -7,7 +7,12 @@ rem   4. Fridays: scripts\targets_weekly.py
 rem Output: %SENSEI_LOGS%\forward_YYYYMMDD.log. Logging is skipped when ingest fails,
 rem so targets are never logged from stale or partial prices.
 setlocal
-if "%SENSEI_HOME%"=="" set "SENSEI_HOME=D:\sensei"
+rem SENSEI_HOME must be set (setx SENSEI_HOME <path>). No drive default: a wrong
+rem default could log to a removable drive.
+if "%SENSEI_HOME%"=="" (
+  echo SENSEI_HOME is not set; nothing run 1>&2
+  exit /b 2
+)
 set "SENSEI_LOGS=%SENSEI_HOME%\logs"
 cd /d "%~dp0.."
 set "PY=%CD%\.venv\Scripts\python.exe"

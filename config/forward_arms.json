@@ -1,0 +1,16 @@
+{
+  "_doc": "Pre-registered forward-test arms for the h1 price targets. Registered 2026-11-11 before any forward row was logged; its SHA-256 is in results/targets/FROZEN.sha256. Do not edit: a changed rule needs a new file with a new date and a new arm name.",
+  "registered": "2026-11-11",
+  "horizon": 1,
+  "arms": {
+    "A": {"description": "every published h1 target, as frozen", "vix_min": null},
+    "B": {"description": "published h1 targets only when India VIX (signal-day close) >= 20", "vix_min": 20.0}
+  },
+  "trade": {
+    "entry": ["close", "open"],
+    "primary_entry": "open",
+    "exit": "target when a bar reaches it (at the open if it gaps through), else close of bar t+h",
+    "stop": null,
+    "cost_per_side": 0.001
+  }
+}

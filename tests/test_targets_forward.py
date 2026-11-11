@@ -66,6 +66,63 @@ def test_resolved_matches_labels_and_flags_late_rows(tmp_path):
     assert r["up_1.0"].iloc[0] == lab.loc[3, "up_1.0"]
 
 
+def test_make_records_keeps_vix():
+    pred = _pred(pd.Timestamp("2026-01-05")).assign(vix=21.5)
+    r = make_records(pred, 1, CONF, "m", pd.Timestamp("2026-01-05 12:00", tz="UTC"))
+    assert r["vix"].iloc[0] == 21.5
+
+
+def test_arm_rows_vix_filter():
+    from src.targets.forward import arm_rows
+
+    preds = pd.concat([_pred(pd.Timestamp("2026-01-05")).assign(ticker=t, vix=v)
+                       for t, v in (("A", 19.99), ("B", 20.0), ("C", 25.0), ("D", np.nan))], ignore_index=True)
+    none = _pred(pd.Timestamp("2026-01-05"), None, np.nan).assign(ticker="E", vix=30.0)
+    rec = make_records(pd.concat([preds, none], ignore_index=True), 1, CONF, "m",
+                       pd.Timestamp("2026-01-05 12:00", tz="UTC"))
+    assert list(arm_rows(rec, 1, None)["ticker"]) == ["A", "B", "C", "D"]  # unpublished E never trades
+    assert list(arm_rows(rec, 1, 20.0)["ticker"]) == ["B", "C"]  # boundary included, missing VIX excluded
+    assert arm_rows(rec, 5, None).empty
+
+
+def test_arms_are_preregistered_and_frozen():
+    import hashlib
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    cfg = root / "config" / "forward_arms.json"
+    arms = json.loads(cfg.read_text())
+    assert arms["registered"] == "2026-11-11" and arms["horizon"] == 1
+    assert arms["arms"]["A"]["vix_min"] is None and arms["arms"]["B"]["vix_min"] == 20.0
+    assert arms["trade"]["cost_per_side"] == 0.001
+    frozen = (root / "results" / "targets" / "FROZEN.sha256").read_text()
+    lf = cfg.read_bytes().replace(b"\r\n", b"\n")  # git may check it out with CRLF
+    assert hashlib.sha256(lf).hexdigest() in frozen
+
+
+def test_score_arms_pnl_after_costs(tmp_path, monkeypatch):
+    import scripts.targets_forward as F
+
+    bars = _bars(40).assign(open=lambda d: d["close"])
+    monkeypatch.setattr(F, "FWD", tmp_path)
+    monkeypatch.setattr(F, "ARMS", {**F.ARMS, "arms": {"A": {"description": "all", "vix_min": None},
+                                                       "B": {"description": "vix", "vix_min": 20.0}}})
+    for i, v in ((10, 15.0), (20, 25.0)):
+        d = bars["date"].iloc[i]
+        rec = make_records(_pred(d, "up", 0.5).assign(vix=v, close=bars["close"].iloc[i]), 1, CONF, "m",
+                           d.tz_localize("UTC") + pd.Timedelta(hours=11))
+        for name, arm in F.ARMS["arms"].items():
+            append_log(F.arm_log(name), F.arm_rows(rec, 1, arm["vix_min"]))
+    out = F.score_arms(bars)
+    a, b = out["arm_A"], out["arm_B"]
+    assert a["resolved_trades"] == 2 and b["resolved_trades"] == 1
+    t = a["entry_close"]
+    assert t["trades"] == 2
+    assert abs(t["expectancy"] - (t["expectancy_gross"] - 2 * 0.001)) < 1e-12  # 0.1% per side
+    assert (tmp_path / "arms_score.json").exists()
+
+
 def test_partial_bar_is_not_final():
     day = pd.Timestamp("2026-11-11")
     assert not bar_is_final(day, pd.Timestamp("2026-11-11 12:40", tz="Asia/Kolkata"))

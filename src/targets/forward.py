@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 
 KEY = ["h", "ticker", "date"]
-COLS = KEY + ["logged_at", "model_id", "close", "sigma", "pub_side", "pub_k", "pub_p", "target_price",
+COLS = KEY + ["logged_at", "model_id", "close", "sigma", "vix", "pub_side", "pub_k", "pub_p", "target_price",
               "q50", "lo", "hi", "median_price", "range_lo_price", "range_hi_price"]
 NSE_OPEN_UTC = pd.Timedelta(hours=3, minutes=45)  # 09:15 IST
 BAR_FINAL_UTC = pd.Timedelta(hours=10, minutes=30)  # 16:00 IST: 30 min after the 15:30 close
@@ -40,7 +40,8 @@ def make_records(pred: pd.DataFrame, h: int, conformal: dict, model_id: str, log
     out["logged_at"] = pd.Timestamp(logged_at).tz_convert("UTC") if pd.Timestamp(logged_at).tzinfo \
         else pd.Timestamp(logged_at).tz_localize("UTC")
     out["model_id"] = model_id
-    sign = np.where(out["pub_side"] == "up", 1.0, np.where(out["pub_side"] == "dn", -1.0, np.nan))
+    out["vix"] = pred["vix"].to_numpy(float) if "vix" in pred else np.nan
+    sign =np.where(out["pub_side"] == "up", 1.0, np.where(out["pub_side"] == "dn", -1.0, np.nan))
     out["target_price"] = out["close"] * np.exp(sign * out["pub_k"] * out["sigma"] * np.sqrt(h))
     out["lo"] = pred[conformal["lo"]].to_numpy() - conformal["e"]
     out["hi"] = pred[conformal["hi"]].to_numpy() + conformal["e"]
@@ -69,6 +70,16 @@ def append_log(path: Path, rec: pd.DataFrame) -> int:
                    logged_at=new["logged_at"].map(lambda t: t.isoformat())) \
             .to_csv(path, mode="a", header=not path.exists(), index=False)
     return len(new)
+
+
+def arm_rows(rec: pd.DataFrame, h: int, vix_min: float | None) -> pd.DataFrame:
+    """Published rows of horizon h that belong to an arm. vix_min=None: every
+    published row. Otherwise only rows whose signal-day India VIX >= vix_min
+    (a missing VIX never qualifies)."""
+    r = rec[(rec["h"] == h) & rec["pub_side"].isin(["up", "dn"])]
+    if vix_min is not None:
+        r = r[pd.to_numeric(r["vix"], errors="coerce") >= vix_min]
+    return r
 
 
 def resolved(log: pd.DataFrame, labels: pd.DataFrame, h: int) -> pd.DataFrame:
