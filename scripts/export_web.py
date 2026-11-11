@@ -371,6 +371,9 @@ def main() -> int:
     write(OUT / "market.json", market)
     write(OUT / "track.json", fwd)
     write(OUT / "accuracy.json", accuracy())
+    import scripts.precompute_app as P  # app data (deploy/data/v3), same panel
+
+    P.build(panel, asof, today, pq, market)
     years = export_prices(pq, [r["ticker"] for r in market["stocks"]], asof)
     print(f"verifier prices: {len(market['stocks'])} stocks -> {PRICES} (changed: {', '.join(years) or 'none'})")
     print(f"as of {asof.date()}: {len(market['stocks'])} stocks, {sum(r['target'] is not None for r in market['stocks'])} "

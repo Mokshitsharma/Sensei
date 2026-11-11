@@ -4,8 +4,9 @@ rem   1. scripts\ingest.py               refresh prices (refuses today's bar bef
 rem   2. scripts\targets_forward.py log  log today's published targets (refuses before 16:00 IST)
 rem   3. scripts\targets_forward.py score
 rem   4. Fridays: scripts\targets_weekly.py
-rem   5. scripts\export_web.py          app JSON (deploy\data) + verifier prices (deploy\prices)
-rem   6. git: stage only those two folders, commit "data: <date>", push to
+rem   5. scripts\precompute_signals.py horizon-model signals 1W..5Y (results\live\signals.json)
+rem   6. scripts\export_web.py          app JSON (deploy\data v2 + v3) + verifier prices (deploy\prices)
+rem   7. git: stage only those two folders, commit "data: <date>", push to
 rem      private horizon-backtest (Render redeploys on push). No commit when
 rem      nothing changed. A failed export, commit or push is logged and the
 rem      script exits non-zero (4).
@@ -60,6 +61,10 @@ if /i "%DOW%"=="Friday" (
   echo ==== %DATE% %TIME% targets_weekly >> "%LOG%"
   "%PY%" scripts\targets_weekly.py >> "%LOG%" 2>&1
 )
+
+echo ==== %DATE% %TIME% precompute_signals >> "%LOG%"
+"%PY%" scripts\precompute_signals.py >> "%LOG%" 2>&1
+if errorlevel 1 echo ==== precompute_signals failed; swing and long-term keep the previous signals >> "%LOG%"
 
 :publish
 echo ==== %DATE% %TIME% export_web >> "%LOG%"
