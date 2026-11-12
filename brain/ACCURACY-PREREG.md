@@ -34,3 +34,11 @@ Otherwise, it is shown as "research only" with its numbers.
 At h = 10 the EV rule traded almost every stock-day, and its profit equalled the market's drift, not model skill. Two checks are added, and both can only reject more:
 - Eligibility 6: the per-trade excess over the same-day market buy-and-hold (buy every stock at the next open, sell at the close of day h; short trades are compared with selling it) has t > 2.0.
 - Product rule: the holdout must also show a positive mean excess over that same-day buy-and-hold.
+
+## Ranking product (registered 2026-11-12 19:20, before any ranking result exists)
+Model: a LightGBM regressor on the h-day excess return (stock forward return minus the same-day cross-sectional mean). Features: v2 candidates plus Alpha158-style features (`scripts/acc_run.py rank`). Same 3 nested folds and the same development / holdout split.
+Portfolios rebalance every h trading days (non-overlapping), equal weight, base costs 0.15% per side:
+- `ls`: long the top 5, short the bottom 5 (both legs pay costs)
+- `lx`: long the top 5 vs. the cross-sectional mean (hedged with index futures; hedge cost ignored, ~0.02%)
+Eligible on CV if all hold: mean net return per rebalance > 0 with t > 2.0 (non-overlapping), at least 55% of rebalances positive, top 3 months < 50% of P&L, mean daily rank IC > 0.
+Pick: the highest t across (h, portfolio). Holdout once; goes live only if the holdout mean net return > 0.
