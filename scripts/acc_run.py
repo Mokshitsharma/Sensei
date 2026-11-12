@@ -112,14 +112,18 @@ def log_exp(h: int, stage: str, name: str, cfg: dict, res: dict) -> None:
 
 # ------------------------------------------------------------------ data
 
-def frame(h: int) -> pd.DataFrame:
+def frame(h: int, columns: list[str] | None = None) -> pd.DataFrame:
     """Target panel + alpha features + touch labels and raw trade returns
     (cost 0) for every side, k in ALL_KS, entry mode and stop."""
     pq = paths.prices_parquet()
     key = hashlib.sha256(f"{pq.stat().st_size}-{pq.stat().st_mtime}-acc1-{h}".encode()).hexdigest()[:12]
     cache = paths.home() / "cache" / f"acc_h{h}_{key}.parquet"
     if cache.exists():
-        return pd.read_parquet(cache)
+        if columns is None:
+            return pd.read_parquet(cache)
+        import pyarrow.parquet as pq_
+        have = set(pq_.read_schema(cache).names)
+        return pd.read_parquet(cache, columns=[c for c in columns if c in have])
     import scripts.targets_run as T  # v1 panel (cached by the same parquet key)
 
     panel = T.load_panel()
@@ -208,7 +212,9 @@ def with_ext(df: pd.DataFrame) -> pd.DataFrame:
             last[m] = np.where(j >= 0, pp - ep[np.maximum(j, 0)], np.nan)
         df["earn_in_2"] = np.where(np.isfinite(nxt), (nxt <= 2).astype(float), np.nan)
         df["days_since_earn"] = np.minimum(last, 20)
-    f = d / "news_gdelt.parquet"
+    f = d / "news.parquet"  # Google News RSS + FinBERT (scripts/news_rss.py); GDELT as fallback
+    if not f.exists():
+        f = d / "news_gdelt.parquet"
     if f.exists():
         n = pd.read_parquet(f).sort_values(["ticker", "date"])
         n["date"] = pd.to_datetime(n["date"]).astype("datetime64[ns]")
@@ -676,7 +682,11 @@ def stage_ev(h: int, args) -> None:
     for fold i the EV maps are fitted on the other folds only."""
     cfg = EXPS[args.exp]
     out = hdir(h, args.exp)
-    dev = dev_rows(load(h))
+    need = ["rid", "ticker", "date", "end", "fwd", "sigma", "touch0"] + [
+        f"{p}{s}_{k}{suf}" for s in SIDES for k in cfg["ks"]
+        for p, suf in (("", ""), ("r_", "_next_open_nostop"), ("r_", "_close_nostop"),
+                       ("r_", "_next_open_stop1"), ("r_", "_close_stop1"))]
+    dev = dev_rows(frame(h, need))  # labels and trade returns only: no features needed
     oof = pd.read_parquet(out / "oof.parquet")
     res = {}
     for entry in ("next_open", "close"):
@@ -746,6 +756,9 @@ def stage_final_ev(h: int, args) -> None:
     from src.acc.portfolio import deflated_sharpe, portfolio
 
     sel = read_json(hdir(h) / "selection.json", {}).get("pick")
+    if args.dry and args.force_pick:  # code rehearsal only; never used for a real holdout
+        e_, r_ = args.force_pick.split(",")
+        sel = {"exp": e_, "rule": r_}
     if not sel:
         print(f"h={h}: no eligible candidate on CV; holdout not used, no product for this horizon")
         return
@@ -932,6 +945,7 @@ def main() -> int:
                                      "refit", "report"])
     ap.add_argument("--exp", default="v1", choices=list(EXPS))
     ap.add_argument("--dry", action="store_true", help="final_ev rehearsal on the last 6 dev months")
+    ap.add_argument("--force-pick", default=None, help="with --dry only: 'exp,rule' to rehearse")
     args = ap.parse_args()
     {"frame": stage_frame, "cv": stage_cv, "meta": stage_meta, "holdout": stage_holdout, "final": stage_final, "refit": stage_refit, "ev": stage_ev,
      "select": stage_select, "final_ev": stage_final_ev, "refit_ev": stage_refit_ev,
