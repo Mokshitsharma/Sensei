@@ -3,140 +3,68 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { api } from "@/lib/api";
 import { AppShell } from "@/components/AppShell";
-import { PriceChart } from "@/components/PriceChart";
-import { Tabs } from "@/components/ui/Tabs";
-import { AiSignalPanel } from "@/components/AiSignalPanel";
-import { OverviewTab } from "@/components/OverviewTab";
-import { TechnicalsTab } from "@/components/TechnicalsTab";
-import { NewsPanel } from "@/components/NewsPanel";
-import { TradeSetupTab } from "@/components/TradeSetupTab";
 import { RecentlyVisitedTracker } from "@/components/RecentlyVisitedTracker";
-import { PaperTradePanel } from "@/components/PaperTradePanel";
+import { StockView } from "@/components/stock/StockView";
+import { inr, serverGet, spct, type Accuracy, type Bar, type Market, type StockData } from "@/lib/app";
 
-export async function generateMetadata(
-  props: PageProps<"/stock/[ticker]">
-): Promise<Metadata> {
-  const { ticker: rawTicker } = await props.params;
-  const ticker = decodeURIComponent(rawTicker);
+// Public data only (prices, chart, levels, trend). Rebuilt in the background at
+// most every 10 minutes; the data itself changes once a day at 16:30 IST.
+export const revalidate = 600;
+
+type Props = { params: Promise<{ ticker: string }> };
+
+// Every stock in the precomputed universe is built ahead of time and then kept
+// fresh by ISR; a ticker outside it is a 404.
+export async function generateStaticParams() {
+  const m = await serverGet<Market>("/api/app/market");
+  return m.stocks.map((s) => ({ ticker: s.ticker }));
+}
+export const dynamicParams = false;
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const ticker = decodeURIComponent((await props.params).ticker);
   try {
-    const stocks = await api.stocks();
-    const match = stocks.find((s) => s.ticker === ticker);
-    if (!match) return { title: "Stock not found | Sensei AI" };
+    const s = await serverGet<StockData>(`/api/app/stocks/${encodeURIComponent(ticker)}`);
     return {
-      title: `${match.name} (${ticker}) | Sensei AI`,
-      description: `AI-powered price analysis, technicals, news sentiment, and trade setup for ${match.name}.`,
+      title: `${s.name} (${s.symbol}) | Sensei AI`,
+      description: `${s.name}: daily chart, support and resistance, trend, and Intraday, Swing and Long-term predictions.`,
     };
   } catch {
-    return { title: "Sensei AI" };
+    return { title: "Stock not found | Sensei AI" };
   }
 }
 
-export default async function StockDetailPage(
-  props: PageProps<"/stock/[ticker]">
-) {
-  const { ticker: rawTicker } = await props.params;
-  const ticker = decodeURIComponent(rawTicker);
+export default async function StockDetailPage(props: Props) {
+  const ticker = decodeURIComponent((await props.params).ticker);
+  const [indices, stocks] = await Promise.all([api.indices(), api.stocks()]);
+  if (!stocks.some((s) => s.ticker === ticker)) notFound();
 
-  const [indices, stocks] = await Promise.all([
-    api.indices(),
-    api.stocks(),
+  const [stock, chart, accuracy] = await Promise.all([
+    serverGet<StockData>(`/api/app/stocks/${encodeURIComponent(ticker)}`),
+    serverGet<{ bars: Bar[] }>(`/api/app/chart/${encodeURIComponent(ticker)}`),
+    serverGet<Accuracy>("/api/app/accuracy").catch(() => undefined),
   ]);
-
-  if (!stocks.some((s) => s.ticker === ticker)) {
-    notFound();
-  }
-
-  const [price, fundamentals, analysis, news, backtest] = await Promise.all([
-    api.price(ticker),
-    api.fundamentals(ticker),
-    api.analysis(ticker),
-    api.news(ticker),
-    api.backtest(ticker),
-  ]);
-
-  const priceUp = analysis.signals.regime === "CALM";
+  const q = stock.quote;
+  const up = (q.change ?? 0) >= 0;
 
   return (
     <AppShell indices={indices} stocks={stocks}>
-      <RecentlyVisitedTracker ticker={ticker} name={analysis.company} />
-      <div className="mx-auto max-w-6xl px-6 py-8">
-        <Link href="/explore" className="text-sm text-muted hover:text-foreground">
-          ← Back to Explore
-        </Link>
-
-        <div className="mt-3 mb-6 flex items-baseline gap-3">
-          <h1 className="text-2xl font-bold">{analysis.company}</h1>
-          <span className="text-xs text-muted font-mono">{ticker}</span>
-          <span
-            className={`text-xl font-mono font-semibold ${
-              priceUp ? "text-green" : "text-red"
-            }`}
-          >
-            ₹{fundamentals.current_price.toLocaleString(undefined, {
-              maximumFractionDigits: 2,
-            })}
+      <RecentlyVisitedTracker ticker={ticker} name={stock.name} />
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+        <Link href="/explore" className="text-sm text-muted hover:text-foreground">← Back to Explore</Link>
+        <div className="mb-5 mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h1 className="text-2xl font-bold">{stock.name}</h1>
+          <span className="font-mono text-xs text-muted">{ticker}</span>
+          <span className="font-mono text-xl font-semibold">{inr(q.close)}</span>
+          <span className={`font-mono text-sm ${up ? "text-green" : "text-red"}`}>
+            {up ? "▲" : "▼"} {inr(Math.abs(q.change ?? 0))} ({spct(q.change_pct)})
           </span>
+          <span className="text-xs text-muted">as of close, {stock.data_date}</span>
         </div>
-
-        <div className="rounded-xl border border-border bg-surface p-2 mb-6">
-          <PriceChart records={price.records} />
-        </div>
-
-        <div className="grid lg:grid-cols-3 gap-6 items-start">
-          <div className="lg:col-span-2 min-w-0">
-            <Tabs
-              tabs={[
-                {
-                  label: "Overview",
-                  content: (
-                    <OverviewTab
-                      signals={analysis.signals}
-                      fundamentals={fundamentals}
-                      backtest={backtest}
-                    />
-                  ),
-                },
-                {
-                  label: "Technicals",
-                  content: (
-                    <TechnicalsTab
-                      signals={analysis.signals}
-                      decision={analysis.decision}
-                      supportResistance={analysis.support_resistance}
-                    />
-                  ),
-                },
-                {
-                  label: "News",
-                  content: (
-                    <NewsPanel news={news} forecast={analysis.news_price_forecast} />
-                  ),
-                },
-                {
-                  label: "Trade Setup",
-                  content: (
-                    <TradeSetupTab
-                      intraday={analysis.setup.intraday}
-                      swing={analysis.setup.swing}
-                    />
-                  ),
-                },
-              ]}
-            />
-          </div>
-
-          <div className="order-first lg:order-last space-y-6">
-            <AiSignalPanel
-              decision={analysis.decision}
-              swingSetup={analysis.setup.swing}
-            />
-            <PaperTradePanel
-              ticker={ticker}
-              currentPrice={fundamentals.current_price}
-              suggestedEntry={analysis.setup.swing.entry_zone?.[0]}
-            />
-          </div>
-        </div>
+        <StockView stock={stock} bars={chart.bars.slice(-260)} accuracy={accuracy} />
+        <p className="mt-8 text-xs text-muted">
+          Research tool. Not investment advice. Past performance doesn&apos;t guarantee future results.
+        </p>
       </div>
     </AppShell>
   );

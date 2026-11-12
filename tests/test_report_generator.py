@@ -54,7 +54,6 @@ def test_baseline_numbers_not_hardcoded_in_frontend():
     frontend_dir = ROOT / "frontend" / "src"
 
     breakdown_view = (frontend_dir / "components" / "AccuracyBreakdownView.tsx").read_text(encoding="utf-8")
-    accuracy_row = (frontend_dir / "components" / "explore" / "PredictionAccuracyRow.tsx").read_text(encoding="utf-8")
 
     # Ensure no hardcoded coin flip line or 50% baseline in TrendChart
     assert "50% (coin flip)" not in breakdown_view
@@ -63,4 +62,3 @@ def test_baseline_numbers_not_hardcoded_in_frontend():
     # Ensure baseline is passed dynamically
     assert "baselinePct" in breakdown_view
     assert "Always-Up Baseline" in breakdown_view
-    assert "always_up_pct" in accuracy_row

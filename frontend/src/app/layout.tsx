@@ -34,6 +34,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <ClerkProvider
+      // Load Clerk's UI bundle only when a sign-in modal or user menu is shown,
+      // not on every page view (about 260 KB and ~1 s of mobile CPU).
+      prefetchUI={false}
       appearance={{
         variables: {
           colorPrimary: "#a3e635",

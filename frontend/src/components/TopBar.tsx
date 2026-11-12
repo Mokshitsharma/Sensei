@@ -1,22 +1,17 @@
 import Link from "next/link";
-import { SignInButton, UserButton } from "@clerk/nextjs";
-import { auth } from "@clerk/nextjs/server";
+import { AuthButtons } from "./AuthButtons";
 import type { StockListItem } from "@/lib/types";
 import { SearchBar } from "./SearchBar";
 
 const NAV_ITEMS = [
   { label: "Explore", href: "/explore", enabled: true },
-  { label: "Predictions", href: "/predictions", enabled: true },
-  { label: "Predict Stock", href: "/predict", enabled: true },
-  { label: "Screener", href: "/screener", enabled: true },
-  { label: "Portfolio", href: "/portfolio", enabled: true },
+  { label: "Unlock predictions", href: "/unlock", enabled: true },
   { label: "Track Record", href: "/track-record", enabled: true },
   { label: "Verifier", href: "/verifier", enabled: true },
+  { label: "Portfolio", href: "/portfolio", enabled: true },
 ];
 
-export async function TopBar({ stocks }: { stocks: StockListItem[] }) {
-  const { userId } = await auth();
-
+export function TopBar({ stocks }: { stocks: StockListItem[] }) {
   return (
     <header className="flex items-center gap-3 sm:gap-5 border-b border-border bg-surface px-3 sm:px-4 py-3">
       <Link href="/" className="text-lg sm:text-xl font-bold text-accent shrink-0">
@@ -58,19 +53,7 @@ export async function TopBar({ stocks }: { stocks: StockListItem[] }) {
         <Link href="/settings" aria-label="Settings" className="hover:text-foreground">
           ⚙
         </Link>
-        {userId ? (
-          <UserButton
-            appearance={{
-              elements: { avatarBox: "h-8 w-8" },
-            }}
-          />
-        ) : (
-          <SignInButton mode="modal">
-            <button className="rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-black hover:bg-accent-hover">
-              Sign in
-            </button>
-          </SignInButton>
-        )}
+        <AuthButtons />
       </div>
     </header>
   );

@@ -28,10 +28,11 @@ import type {
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 async function get<T>(path: string, token?: string): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
-    cache: "no-store",
-    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-  });
+  // Public data changes once a day (16:30 IST): cache it (ISR, 10 min) on the
+  // server. Anything sent with a user token is never cached.
+  const res = await fetch(`${API_BASE}${path}`, token
+    ? { cache: "no-store", headers: { Authorization: `Bearer ${token}` } }
+    : { next: { revalidate: 600 } });
   if (!res.ok) {
     throw new Error(`API ${path} failed: ${res.status}`);
   }

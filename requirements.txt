@@ -1,30 +1,38 @@
 --extra-index-url https://download.pytorch.org/whl/cpu
 pandas==2.1.4
 numpy==1.26.4
-scikit-learn==1.3.2
+scikit-learn>=1.5.0
 yfinance==1.6.0
 joblib==1.3.2
 hmmlearn==0.3.2
 nsepython==0.0.972
 feedparser==6.0.11
 shap>=0.44.0
-requests==2.31.0
+requests>=2.33.0
 beautifulsoup4==4.12.3
 lxml==5.1.0
 python-dateutil==2.8.2
 pytz==2024.1
-tqdm==4.66.2
-torch==2.2.2+cpu
+tqdm>=4.66.3
+torch>=2.13.0
 stable-baselines3==2.3.2
 fastapi==0.141.1
 uvicorn[standard]==0.52.3
 PyJWT[crypto]==2.10.1
 duckdb==1.1.3
 # FinBERT news sentiment (src/data/news.py) and HF Dataset persistence (api/hf_sync.py)
-transformers==4.46.3
+transformers>=4.53.0
 huggingface_hub==0.26.2
 
 # Streamlit app (app.py). Streamlit Community Cloud only installs this file, so these must live here.
-streamlit==1.32.2
+streamlit>=1.54.0
 streamlit-lightweight-charts==0.7.20
 matplotlib==3.8.2
+
+# --- security minimums (pip-audit, 2026-11-06) ---
+certifi>=2026.10.18
+gitpython>=3.2.1
+pyjwt>=2.15.0
+setuptools>=65.5.1
+tornado>=6.6
+urllib3>=2.8.0

@@ -47,3 +47,22 @@ results/index.sqlite
 infra/.terraform/
 *.tfstate
 *.tfstate.*
+
+# Security hardening
+*.pem
+*.key
+serviceAccountKey.json
+google-services.json
+GoogleService-Info.plist
+firebase-applet-config.json
+venv/
+dist/
+build/
+*.db
+*.sqlite
+*.pt
+*.pkl
+*.joblib
+*.h5
+*.onnx
+*.zip
