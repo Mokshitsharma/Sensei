@@ -1,6 +1,6 @@
 # Accuracy and profit results (v2)
 
-Generated 2026-11-12 18:51 by `scripts/acc_report.py`.
+Generated 2026-11-12 20:00 by `scripts/acc_report.py`.
 
 ## Method
 
@@ -53,6 +53,7 @@ The pick is the eligible candidate with the highest t-statistic. Its holdout is 
 | ens | mean of LightGBM, XGBoost, CatBoost | 5304 | 2.3% | 81.2% | 61.6% | +19.7 (17.2%, 22.1%) | 0.006% |
 | de | DoubleEnsemble-lite | 2197 | 1.0% | 84.1% | 64.1% | +20.0 (17.7%, 22.2%) | -0.131% |
 | tb | triple-barrier label | 0 | 0.0% | – | – | – | – |
+| ext | + NSE delivery/OI/PCR, FII positioning, earnings, news | 5696 | 2.5% | 81.8% | 63.2% | +18.6 (17.1%, 20.0%) | -0.077% |
 
 ### Meta-label filter (CV)
 
@@ -102,6 +103,28 @@ Failed checks across 12 candidates: months_pos>=55% (12), top3<50% (12).
 | v1 | both | 24233 | 28.7% | +12.3 (10.8%, 13.8%) | 0.028% | -0.272% | 1.02 | 1.07 | 106/205 | 218% |
 | t82 | long | 6087 | 63.8% | +19.4 (16.4%, 22.0%) | -0.143% | -0.443% | 0.89 | -2.86 | 122/193 | – |
 | t82 | both | 7446 | 62.9% | +19.0 (16.4%, 21.5%) | -0.011% | -0.311% | 0.99 | -0.24 | 117/195 | – |
+| alpha | long | 4687 | 65.0% | +19.3 (15.7%, 22.6%) | -0.233% | -0.533% | 0.82 | -3.85 | 113/170 | – |
+| alpha | both | 5677 | 64.0% | +18.8 (16.0%, 21.6%) | -0.116% | -0.416% | 0.91 | -2.16 | 106/176 | – |
+
+### Ranking (CV): long top 5 / short bottom 5 by predicted excess return, rebalanced every h days
+
+Mean daily rank IC 0.039, IC IR 0.223.
+
+| portfolio | rebalances | mean net / rebalance | t-stat | share positive | annualised | top-3 months share |
+|---|---|---|---|---|---|---|
+| long-short | 863 | 0.040% | 0.37 | 48.3% | 2.0% | 203% |
+| long top 5 vs. market | 863 | 0.087% | 1.22 | 50.3% | 4.4% | 55% |
+| long-short before costs | 863 | 0.640% | 5.91 | 58.2% | 32.3% | 14% |
+
+### Ranking + NSE/earnings/news features (CV): long top 5 / short bottom 5 by predicted excess return, rebalanced every h days
+
+Mean daily rank IC 0.0452, IC IR 0.257.
+
+| portfolio | rebalances | mean net / rebalance | t-stat | share positive | annualised | top-3 months share |
+|---|---|---|---|---|---|---|
+| long-short | 863 | 0.057% | 0.52 | 49.7% | 2.9% | 183% |
+| long top 5 vs. market | 863 | 0.155% | 2.1 | 50.9% | 7.8% | 41% |
+| long-short before costs | 863 | 0.657% | 6.01 | 58.4% | 33.1% | 17% |
 
 ## h = 10 trading days
 
@@ -113,6 +136,27 @@ Failed checks across 12 candidates: months_pos>=55% (12), top3<50% (12).
 | t82 | v1 + 82% CV threshold + k=0.75 | 433 | 0.2% | 79.4% | 63.2% | +16.3 (4.5%, 24.0%) | -1.177% |
 | alpha | + Alpha158-style features | 1033 | 0.5% | 78.4% | 63.4% | +15.0 (6.7%, 21.6%) | -1.050% |
 
+### Profit-first (EV) rule (CV, entry at next open)
+
+| exp | sides | trades | win rate | edge pp (95% CI) | exp/trade | stress | profit factor | t-stat | months + | top-3 months share |
+|---|---|---|---|---|---|---|---|---|---|---|
+| v1 | long | 218636 | 14.1% | -0.4 (-0.6%, -0.2%) | 0.276% | -0.024% | 1.13 | 19.97 | 126/212 | 41% |
+| v1 | both | 218644 | 14.1% | -0.3 (-0.6%, -0.1%) | 0.291% | -0.009% | 1.13 | 21.06 | 126/212 | 39% |
+| t82 | long | 153581 | 38.0% | +0.6 (-0.3%, 1.6%) | 0.094% | -0.206% | 1.05 | 6.82 | 129/212 | 73% |
+| t82 | both | 153789 | 38.1% | +0.7 (-0.3%, 1.6%) | 0.095% | -0.205% | 1.05 | 6.86 | 129/212 | 73% |
+| alpha | long | 198814 | 38.8% | +1.7 (1.4%, 2.1%) | 0.162% | -0.138% | 1.08 | 12.61 | 127/212 | 39% |
+| alpha | both | 198817 | 38.8% | +1.7 (1.4%, 2.1%) | 0.163% | -0.137% | 1.08 | 12.72 | 127/212 | 39% |
+
+### Ranking (CV): long top 5 / short bottom 5 by predicted excess return, rebalanced every h days
+
+Mean daily rank IC 0.0334, IC IR 0.194.
+
+| portfolio | rebalances | mean net / rebalance | t-stat | share positive | annualised | top-3 months share |
+|---|---|---|---|---|---|---|
+| long-short | 431 | -0.092% | -0.45 | 46.4% | -2.3% | – |
+| long top 5 vs. market | 431 | 0.055% | 0.39 | 49.9% | 1.4% | 146% |
+| long-short before costs | 431 | 0.508% | 2.47 | 53.4% | 12.8% | 32% |
+
 ## h = 21 trading days
 
 ### Threshold rule (CV, accuracy-first)
@@ -122,6 +166,27 @@ Failed checks across 12 candidates: months_pos>=55% (12), top3<50% (12).
 | v1 | old frozen config | 6783 | 3.0% | 78.7% | 67.6% | +11.1 (7.6%, 14.4%) | 0.449% |
 | t82 | v1 + 82% CV threshold + k=0.75 | 687 | 0.3% | 77.9% | 67.6% | +10.3 (4.5%, 15.7%) | 0.510% |
 | alpha | + Alpha158-style features | 2152 | 1.0% | 78.3% | 67.6% | +10.8 (7.0%, 14.6%) | 0.631% |
+
+### Profit-first (EV) rule (CV, entry at next open)
+
+| exp | sides | trades | win rate | edge pp (95% CI) | exp/trade | stress | profit factor | t-stat | months + | top-3 months share |
+|---|---|---|---|---|---|---|---|---|---|---|
+| v1 | long | 225511 | 15.4% | -0.9 (-1.1%, -0.6%) | 1.020% | 0.720% | 1.35 | 51.68 | 133/212 | 21% |
+| v1 | both | 225510 | 15.5% | -0.9 (-1.2%, -0.6%) | 1.011% | 0.711% | 1.34 | 51.22 | 133/212 | 21% |
+| t82 | long | 224254 | 40.6% | +0.2 (0.1%, 0.4%) | 0.809% | 0.509% | 1.29 | 45.43 | 137/212 | 18% |
+| t82 | both | 224256 | 40.6% | +0.2 (0.1%, 0.4%) | 0.805% | 0.505% | 1.29 | 45.19 | 137/212 | 18% |
+| alpha | long | 224641 | 40.4% | +0.1 (0.1%, 0.2%) | 0.811% | 0.511% | 1.29 | 45.55 | 139/212 | 18% |
+| alpha | both | 224642 | 40.4% | +0.1 (0.0%, 0.3%) | 0.808% | 0.508% | 1.29 | 45.32 | 139/212 | 18% |
+
+### Ranking (CV): long top 5 / short bottom 5 by predicted excess return, rebalanced every h days
+
+Mean daily rank IC 0.0255, IC IR 0.124.
+
+| portfolio | rebalances | mean net / rebalance | t-stat | share positive | annualised | top-3 months share |
+|---|---|---|---|---|---|---|
+| long-short | 205 | 0.057% | 0.12 | 50.7% | 0.7% | 486% |
+| long top 5 vs. market | 205 | 0.018% | 0.06 | 48.8% | 0.2% | 978% |
+| long-short before costs | 205 | 0.657% | 1.34 | 55.1% | 7.9% | 43% |
 
 ## Notes
 

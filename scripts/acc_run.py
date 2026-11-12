@@ -57,7 +57,7 @@ from src.targets.metrics import touch_metrics  # noqa: E402
 HOLD_START = pd.Timestamp("2026-05-11")
 SIDES = ("up", "dn")
 ALL_KS = (0.5, 0.75, 1.0, 1.5, 2.0)
-STRIDE = {1: 1, 5: 2, 10: 3, 21: 5}
+STRIDE = {1: 1, 5: 2, 10: 3, 21: 5, 63: 10, 126: 20, 252: 20}
 OUT = paths.results_dir("acc")
 EXP_LOG = OUT / "experiments.csv"
 V1_DIR = paths.results_dir("targets")
@@ -136,6 +136,12 @@ def frame(h: int, columns: list[str] | None = None) -> pd.DataFrame:
     panel = panel[panel["vol_21"] > 0].reset_index(drop=True)
     panel["sigma"] = panel["vol_21"].astype(float)
     panel["end"] = panel.groupby("ticker")["date"].shift(-h)
+    if h > 21:
+        _long_labels(panel, h)
+        panel["rid"] = np.arange(len(panel))
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        panel.to_parquet(cache, index=False)
+        return panel
     fb = TR.forward_bars(panel, h)
     lc_end = fb["close"][:, -1]
     panel["fwd"] = lc_end
@@ -158,6 +164,46 @@ def frame(h: int, columns: list[str] | None = None) -> pd.DataFrame:
     cache.parent.mkdir(parents=True, exist_ok=True)
     panel.to_parquet(cache, index=False)
     return panel
+
+
+def _long_labels(panel: pd.DataFrame, h: int) -> None:
+    """Memory-light labels for long horizons (h > 21): forward max(high) / min(low)
+    over t+1..t+h by reversed rolling windows, no (rows x h) path arrays.
+    Trades have no stop (a 1-sigma stop over months is meaningless), so the
+    stop1 columns equal nostop. Entry at the next open skips a trade whose
+    open is already past the target; a touch counts at the target price."""
+    g = panel.groupby("ticker", sort=False)
+    lc = np.log(panel["close"].astype(float))
+
+    def fwd_ext(col, fn):
+        x = np.log(panel[col].astype(float))
+        rev = x.groupby(panel["ticker"]).transform(lambda s: getattr(s[::-1].rolling(h, min_periods=h), fn)()[::-1])
+        return rev.groupby(panel["ticker"]).shift(-1) - lc  # window t+1 .. t+h
+
+    hi, lo = fwd_ext("high", "max"), fwd_ext("low", "min")
+    fwd = lc.groupby(panel["ticker"]).shift(-h) - lc
+    o1 = np.log(panel["open"].astype(float)).groupby(panel["ticker"]).shift(-1) - lc
+    ok = hi.notna() & lo.notna() & fwd.notna()
+    panel["fwd"] = fwd.where(ok)
+    panel["touch0"] = np.where(ok, ((lo <= 0) & (hi >= 0)).astype(float), np.nan)
+    sq = np.sqrt(h)
+    for k in ALL_KS:
+        d = k * panel["sigma"].to_numpy() * sq
+        for side, sg in (("up", 1.0), ("dn", -1.0)):
+            hit = (hi >= d) if side == "up" else (lo <= -d)
+            panel[f"{side}_{k}"] = np.where(ok, hit.astype(float), np.nan).astype("float32")
+            panel[f"tb_{side}_{k}"] = panel[f"{side}_{k}"]
+            base = np.where(hit, d, sg * fwd)  # exit at target if touched, else at the close of day h
+            e = sg * o1
+            for entry in ("close", "next_open"):
+                if entry == "close":
+                    r = np.where(sg * o1 >= d, sg * o1, base)  # gap through the target at the first open
+                else:
+                    r = np.where(e >= d, np.nan, base - e)
+                r = np.where(ok, r, np.nan).astype("float32")
+                panel[f"r_{side}_{k}_{entry}_nostop"] = r
+                panel[f"r_{side}_{k}_{entry}_stop1"] = r
+    del g
 
 
 EXT = ["deliv_pct", "deliv_z", "fut_oi_chg_pct", "fut_oi_z", "pcr", "pcr_chg5", "fii_long_share",
@@ -1044,7 +1090,7 @@ def stage_report(h: int, args) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--h", type=int, required=True, choices=[1, 5, 10, 21])
+    ap.add_argument("--h", type=int, required=True, choices=[1, 5, 10, 21, 63, 126, 252])
     ap.add_argument("stage", choices=["frame", "cv", "meta", "ev", "select", "final_ev", "refit_ev", "rank", "holdout", "final",
                                      "refit", "report"])
     ap.add_argument("--exp", default="v1", choices=list(EXPS))
