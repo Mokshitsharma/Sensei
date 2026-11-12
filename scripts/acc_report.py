@@ -18,7 +18,7 @@ from src.utils import paths  # noqa: E402
 
 SRC = paths.results_dir("acc")
 OUT = ROOT / "results" / "acc" / "RESULTS.md"
-HS = (1, 5, 10, 21)
+HS = (1, 5, 10, 21, 63, 126, 252)
 EXPS = ["v1", "t82", "alpha", "xgb", "cat", "ens", "de", "tb", "ext"]
 NOTES = {"v1": "old frozen config", "t82": "v1 + 82% CV threshold + k=0.75", "alpha": "+ Alpha158-style features",
          "xgb": "XGBoost", "cat": "CatBoost", "ens": "mean of LightGBM, XGBoost, CatBoost", "de": "DoubleEnsemble-lite",
