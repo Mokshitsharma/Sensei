@@ -705,6 +705,145 @@ def stage_ev(h: int, args) -> None:
     write_json(out / "ev.json", res)
 
 
+PREREG = {"min_trades": 300, "min_months_pos": 0.55, "max_top3": 0.50}
+
+
+def stage_select(h: int, args) -> None:
+    """brain/ACCURACY-PREREG.md: pick one (exp, rule) per horizon on CV only."""
+    rows = []
+    for name in EXPS:
+        ev = read_json(OUT / f"h{h}" / name / "ev.json")
+        if not ev:
+            continue
+        for rule, tkey in (("next_open|both", "next_open|nostop|all"), ("next_open|long", "next_open|nostop|long")):
+            r = ev.get(rule)
+            if not r:
+                continue
+            a, t, c = r["A"], r["trades"].get(tkey, {}), r.get("concentration", {})
+            mp = (c.get("months_positive") or 0) / max(c.get("months_active") or 1, 1)
+            top3 = c.get("top3_months_share_of_pnl")
+            checks = {"trades>=300": (t.get("trades") or 0) >= PREREG["min_trades"],
+                      "expectancy>0": (t.get("expectancy") or -1) > 0,
+                      "edge_lo>0": (a.get("edge_lo") if a.get("edge_lo") is not None else -1) > 0,
+                      "months_pos>=55%": mp >= PREREG["min_months_pos"],
+                      "top3<50%": top3 is not None and top3 < PREREG["max_top3"]}
+            rows.append({"exp": name, "rule": rule, "trades": t.get("trades"), "expectancy": t.get("expectancy"),
+                         "t_stat": t.get("t_stat"), "win_rate": a.get("win_rate"), "edge": a.get("edge"),
+                         "edge_lo": a.get("edge_lo"), "months_pos": mp, "top3": top3, "checks": checks,
+                         "eligible": all(checks.values())})
+    elig = [r for r in rows if r["eligible"] and r["t_stat"] is not None]
+    pick = max(elig, key=lambda r: r["t_stat"]) if elig else None
+    write_json(hdir(h) / "selection.json", {"rule": PREREG, "candidates": rows, "pick": pick})
+    for r in sorted(rows, key=lambda r: -(r["t_stat"] or -99)):
+        print(f"h={h} {r['exp']:6s} {r['rule']:15s} n={r['trades']} exp={_fmt(r['expectancy'], nd=3)} "
+              f"t={r['t_stat'] and round(r['t_stat'], 2)} win={_fmt(r['win_rate'])} eligible={r['eligible']} "
+              f"{[k for k, v in r['checks'].items() if not v]}")
+    print(f"h={h} PICK: {pick and (pick['exp'], pick['rule'])}")
+
+
+def stage_final_ev(h: int, args) -> None:
+    """ONE SHOT on the holdout for the pre-registered pick."""
+    from src.acc.portfolio import deflated_sharpe, portfolio
+
+    sel = read_json(hdir(h) / "selection.json", {}).get("pick")
+    if not sel:
+        print(f"h={h}: no eligible candidate on CV; holdout not used, no product for this horizon")
+        return
+    done = hdir(h) / "holdout_done.json"
+    if done.exists() and not args.dry:
+        print(f"h={h}: holdout already used ({read_json(done)}); refusing to rerun")
+        return
+    name, rule = sel["exp"], sel["rule"]
+    cfg = EXPS[name]
+    entry, sname = rule.split("|")
+    sides = ("up",) if sname == "long" else SIDES
+    out = hdir(h, name)
+    df = load(h)
+    dev, ho = dev_rows(df), holdout_rows(df)
+    oof = pd.read_parquet(out / "oof.parquet")
+    if args.dry:  # rehearsal: last 6 dev months act as the holdout; the real one is untouched
+        cut = HOLD_START - pd.DateOffset(months=6)
+        ho = dev[dev["date"] >= cut].reset_index(drop=True)
+        dev = dev[dev["end"] < cut].reset_index(drop=True)
+        oof = oof[oof["rid"].isin(dev["rid"])]
+    ev = fit_ev(dev, oof, cfg["ks"], entry, sides)
+    pred, feats = fit_predict(cfg, h, dev, ho)
+    pub = publish_ev(pred, ev)
+    res = evaluate(ho, pub, h, cfg["ks"])
+    dk = ho.merge(pub[pub["pub_side"].notna()], on="rid")
+    rr = np.full(len(dk), np.nan)
+    for side in SIDES:
+        for k in cfg["ks"]:
+            m = ((dk["pub_side"] == side) & (dk["pub_k"] == k)).to_numpy()
+            rr[m] = dk.loc[m, f"r_{side}_{k}_{entry}_nostop"].to_numpy() - 2 * COST_PER_SIDE
+    dk["r_trade"] = rr
+    kept = dk.dropna(subset=["r_trade"])
+    pf = portfolio(kept["date"], kept["r_trade"].to_numpy(), kept["sigma"].to_numpy(), h)
+    pf.pop("daily", None)
+    log = pd.read_csv(EXP_LOG) if EXP_LOG.exists() else pd.DataFrame()
+    n_trials = max(2, int(len(log[log["h"] == h])) if len(log) else 2) + 2 * len(EXPS)  # cv runs + EV rules tried
+    r = kept["r_trade"].to_numpy()
+    cands = [c for c in read_json(hdir(h) / "selection.json")["candidates"] if c["t_stat"] and c["trades"]]
+    sr_trials = [c["t_stat"] / np.sqrt(c["trades"]) for c in cands]
+    dsr = None
+    if len(r) > 3 and r.std() > 0:
+        dsr = {"per_trade_sharpe": float(r.mean() / r.std()), "n_trades": int(len(r)), "n_trials": n_trials,
+               "p_true_sharpe_above_0": deflated_sharpe(r.mean() / r.std(), len(r), n_trials,
+                                                        float(np.var(sr_trials)) if len(sr_trials) > 1 else 0.01,
+                                                        float(pd.Series(r).skew()), float(pd.Series(r).kurt() + 3))}
+    tkey = f"{entry}|nostop|{'long' if sname == 'long' else 'all'}"
+    t, a = res["trades"][tkey], res["A"]
+    live = bool((t.get("expectancy") or -1) > 0 and (a.get("edge_lo") or -1) > 0)
+    final = {"pick": sel, "features": feats, "ev_maps": ev, "holdout": res, "trade_key": tkey,
+             "concentration": _concentration(kept[["date", "ticker", "r_trade"]]), "portfolio": pf,
+             "deflated_sharpe": dsr, "goes_live": live}
+    if args.dry:
+        write_json(out / f"final_ev_{sname}_DRY.json", final)
+    else:
+        write_json(out / f"final_ev_{sname}.json", final)
+        write_json(done, {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "exp": name, "rule": rule})
+        log_exp(h, "final_ev", name, {**cfg, "rule": rule}, res)
+    print(f"HOLDOUT h={h} {name} {rule}: n={a.get('n')} win={_fmt(a.get('win_rate'))} base={_fmt(a.get('best_baseline'))} "
+          f"edge={_fmt(a.get('edge'))} ({_fmt(a.get('edge_lo'))}, {_fmt(a.get('edge_hi'))}) trades={t.get('trades')} "
+          f"exp={_fmt(t.get('expectancy'), nd=3)} stress={_fmt(res['trades'][tkey + '|stress'].get('expectancy'), nd=3)} "
+          f"PF={t.get('profit_factor')} goes_live={live}")
+    print(json.dumps({"concentration": final["concentration"], "portfolio": pf, "dsr": dsr}, indent=1, default=str))
+
+
+def stage_refit_ev(h: int, args) -> None:
+    """Production models for the picked EV rule: primary refit on every
+    resolved row; EV maps frozen from development OOF."""
+    import pickle
+
+    sel = read_json(hdir(h) / "selection.json", {}).get("pick")
+    if not sel:
+        raise SystemExit(f"h={h}: nothing picked")
+    name, rule = sel["exp"], sel["rule"]
+    sname = rule.split("|")[1]
+    fin = read_json(hdir(h, name) / f"final_ev_{sname}.json")
+    if not fin:
+        raise SystemExit("run final_ev first")
+    cfg = EXPS[name]
+    df = load(h)
+    tr = strided(df[df["fwd"].notna()].reset_index(drop=True), h)
+    params = v1_params(h) if cfg.get("params") == "v1" else {}
+    primary = {}
+    for key in fin["ev_maps"]:
+        side, k = key.split("_")
+        col = ycol(cfg, side, float(k))
+        t = tr.dropna(subset=[col])
+        primary[key] = make(cfg["model"], fin["features"], params).fit(t, t[col].astype(int).to_numpy())
+    d = models_dir(h)
+    blob = pickle.dumps({"primary": primary})
+    (d / "models.pkl").write_bytes(blob)
+    write_json(d / "config.json", {"h": h, "exp": name, "rule": rule, "config": cfg, "features": fin["features"],
+                                   "ev_maps": fin["ev_maps"], "ev_margin": EV_MARGIN, "goes_live": fin["goes_live"],
+                                   "trained_through": str(tr["date"].max().date()),
+                                   "models_sha256": hashlib.sha256(blob).hexdigest(),
+                                   "holdout": {"A": fin["holdout"]["A"], "trades": fin["holdout"]["trades"][fin["trade_key"]]}})
+    print(f"h={h}: production EV models -> {d} (goes_live={fin['goes_live']})")
+
+
 def models_dir(h: int) -> Path:
     return paths.models_dir("acc", f"h{h}")
 
@@ -789,10 +928,13 @@ def stage_report(h: int, args) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--h", type=int, required=True, choices=[1, 5, 10, 21])
-    ap.add_argument("stage", choices=["frame", "cv", "meta", "ev", "holdout", "final", "refit", "report"])
+    ap.add_argument("stage", choices=["frame", "cv", "meta", "ev", "select", "final_ev", "refit_ev", "holdout", "final",
+                                     "refit", "report"])
     ap.add_argument("--exp", default="v1", choices=list(EXPS))
+    ap.add_argument("--dry", action="store_true", help="final_ev rehearsal on the last 6 dev months")
     args = ap.parse_args()
     {"frame": stage_frame, "cv": stage_cv, "meta": stage_meta, "holdout": stage_holdout, "final": stage_final, "refit": stage_refit, "ev": stage_ev,
+     "select": stage_select, "final_ev": stage_final_ev, "refit_ev": stage_refit_ev,
      "report": stage_report}[args.stage](args.h, args)
     return 0
 

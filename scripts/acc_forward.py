@@ -65,12 +65,18 @@ def cmd_log() -> int:
         pred = pd.DataFrame({"rid": today["rid"]})
         for key, mod in models["primary"].items():
             pred[f"p_{key}"] = mod.predict(today)
-        pub = A.publish(pred, cfg["calib"], cfg["config"]["ks"])
-        d = today.merge(pub, on="rid")
-        d["is_up"] = (d["pub_side"] == "up").astype(float)
-        d["meta_p"] = np.where(d["pub_side"].notna(), models["meta"].predict(d), np.nan)
-        t = cfg["meta_threshold"]
-        d["kept"] = d["pub_side"].notna() & (d["meta_p"] >= t if t is not None else False)
+        if "ev_maps" in cfg:  # profit-first rule (acc_run.py refit_ev): pub_p = expected net return
+            pub = A.publish_ev(pred, cfg["ev_maps"], cfg["ev_margin"])
+            d = today.merge(pub, on="rid")
+            d["meta_p"] = np.nan
+            d["kept"] = d["pub_side"].notna() & bool(cfg.get("goes_live"))
+        else:
+            pub = A.publish(pred, cfg["calib"], cfg["config"]["ks"])
+            d = today.merge(pub, on="rid")
+            d["is_up"] = (d["pub_side"] == "up").astype(float)
+            d["meta_p"] = np.where(d["pub_side"].notna(), models["meta"].predict(d), np.nan)
+            t = cfg["meta_threshold"]
+            d["kept"] = d["pub_side"].notna() & (d["meta_p"] >= t if t is not None else False)
         sg = np.where(d["pub_side"] == "up", 1.0, -1.0)
         d["target_price"] = np.where(d["pub_side"].notna(),
                                      d["close"] * np.exp(sg * d["pub_k"] * d["sigma"] * np.sqrt(h)), np.nan)
