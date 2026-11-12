@@ -739,6 +739,79 @@ def stage_ev(h: int, args) -> None:
     write_json(out / "ev.json", res)
 
 
+# ------------------------------------------------------------------ ranking product (brain/ACCURACY-PREREG.md)
+
+TOP_N = 5
+
+
+def rank_portfolios(d: pd.DataFrame, h: int, score: str = "score") -> dict:
+    """d: rows with date, ticker, ex (h-day excess log return), score.
+    Non-overlapping rebalances every h trading days."""
+    days = np.array(sorted(d["date"].unique()))
+    keep = set(days[::h])
+    d = d[d["date"].isin(keep) & d["ex"].notna()]
+    ic = d.groupby("date").apply(lambda g: g[score].rank().corr(g["ex"].rank()) if len(g) > 10 else np.nan).dropna()
+    out = {"rebalances": int(d["date"].nunique()), "ic_mean": float(ic.mean()) if len(ic) else None,
+           "ic_ir": float(ic.mean() / ic.std()) if len(ic) > 2 and ic.std() > 0 else None}
+    rows = []
+    for dt, g in d.groupby("date"):
+        if len(g) < 2 * TOP_N:
+            continue
+        g = g.sort_values(score)
+        top, bot = g["ex"].iloc[-TOP_N:].mean(), g["ex"].iloc[:TOP_N].mean()
+        rows.append({"date": dt, "ls": top - bot - 4 * COST_PER_SIDE, "lx": top - 2 * COST_PER_SIDE,
+                     "ls_gross": top - bot})
+    pr = pd.DataFrame(rows)
+    for col in ("ls", "lx", "ls_gross"):
+        if pr.empty:
+            break
+        x = pr[col].to_numpy()
+        m = pr.groupby(pr["date"].dt.to_period("M"))[col].sum()
+        tot = x.sum()
+        out[col] = {"n": int(len(x)), "mean": float(x.mean()),
+                    "t_stat": float(x.mean() / x.std(ddof=1) * np.sqrt(len(x))) if len(x) > 2 and x.std() > 0 else None,
+                    "share_positive": float((x > 0).mean()),
+                    "top3_months_share": float(m.nlargest(3).sum() / tot) if tot > 0 else None,
+                    "ann_return": float(x.mean() * 252 / h)}
+    return out
+
+
+def stage_rank(h: int, args) -> None:
+    """Cross-sectional ranking: LightGBM regressor on h-day excess return; nested CV."""
+    import lightgbm as lgb
+
+    out = hdir(h, "rank")
+    df = load(h)
+    df["ex"] = df["fwd"] - df.groupby("date")["fwd"].transform("mean")
+    dev = dev_rows(df)
+    cal_days = pd.DatetimeIndex(sorted(df["date"].unique()))
+    folds = covering_splits(cpcv_splits(dev["date"], dev["end"], cal_days, n_groups=6, k_test=2, embargo=h))
+    pool = CANDIDATES + ALPHA
+    p = {"objective": "regression", "learning_rate": 0.03, "num_leaves": 15, "min_child_samples": 1000,
+         "feature_fraction": 0.7, "bagging_fraction": 0.7, "bagging_freq": 1, "lambda_l2": 5.0, "verbose": -1,
+         "seed": 42, "num_threads": 3}
+    parts = []
+    for i, s in enumerate(folds):
+        tr = strided(dev.iloc[s.train], h).dropna(subset=["ex"])
+        te = dev.iloc[s.test]
+        b0 = lgb.train(p, lgb.Dataset(tr[pool], tr["ex"], categorical_feature=["sector"]), num_boost_round=150)
+        g = pd.Series(b0.feature_importance("gain"), index=pool).sort_values(ascending=False)
+        feats = list(dict.fromkeys(list(g.index[:N_SEL]) + ["sector"]))
+        b = lgb.train(p, lgb.Dataset(tr[feats], tr["ex"], categorical_feature=["sector"]), num_boost_round=300)
+        parts.append(pd.DataFrame({"rid": te["rid"].to_numpy(), "score": b.predict(te[feats]), "fold": i}))
+        print(f"h={h} rank fold {i + 1}/{len(folds)}", flush=True)
+    oof = pd.concat(parts, ignore_index=True)
+    oof.to_parquet(out / "oof.parquet", index=False)
+    d = dev[["rid", "date", "ticker", "ex"]].merge(oof, on="rid")
+    res = rank_portfolios(d, h)
+    write_json(out / "cv.json", res)
+    for c in ("ls", "lx"):
+        r = res.get(c, {})
+        print(f"h={h} RANK {c}: rebal={r.get('n')} mean={_fmt(r.get('mean'), nd=3)} t={r.get('t_stat') and round(r['t_stat'], 2)} "
+              f"pos={_fmt(r.get('share_positive'))} ann={_fmt(r.get('ann_return'))} IC={res.get('ic_mean') and round(res['ic_mean'], 4)}",
+              flush=True)
+
+
 PREREG = {"min_trades": 300, "min_months_pos": 0.55, "max_top3": 0.50}
 
 
@@ -971,14 +1044,14 @@ def stage_report(h: int, args) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--h", type=int, required=True, choices=[1, 5, 10, 21])
-    ap.add_argument("stage", choices=["frame", "cv", "meta", "ev", "select", "final_ev", "refit_ev", "holdout", "final",
+    ap.add_argument("stage", choices=["frame", "cv", "meta", "ev", "select", "final_ev", "refit_ev", "rank", "holdout", "final",
                                      "refit", "report"])
     ap.add_argument("--exp", default="v1", choices=list(EXPS))
     ap.add_argument("--dry", action="store_true", help="final_ev rehearsal on the last 6 dev months")
     ap.add_argument("--force-pick", default=None, help="with --dry only: 'exp,rule' to rehearse")
     args = ap.parse_args()
     {"frame": stage_frame, "cv": stage_cv, "meta": stage_meta, "holdout": stage_holdout, "final": stage_final, "refit": stage_refit, "ev": stage_ev,
-     "select": stage_select, "final_ev": stage_final_ev, "refit_ev": stage_refit_ev,
+     "select": stage_select, "final_ev": stage_final_ev, "refit_ev": stage_refit_ev, "rank": stage_rank,
      "report": stage_report}[args.stage](args.h, args)
     return 0
 

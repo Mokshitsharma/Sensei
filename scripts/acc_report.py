@@ -125,6 +125,17 @@ def main() -> int:
                              f"| {pc(t.get('expectancy'), 3)} | {pc(s.get('expectancy'), 3)} | {pfs} "
                              f"| {ts} "
                              f"| {c.get('months_positive', '–')}/{c.get('months_active', '–')} | {pc(c.get('top3_months_share_of_pnl'), 0)} |")
+        rk = rj(hd / "rank" / "cv.json")
+        if rk:
+            L += ["", "### Ranking (CV): long top 5 / short bottom 5 by predicted excess return, rebalanced every h days", "",
+                  f"Mean daily rank IC {rk.get('ic_mean') and round(rk['ic_mean'], 4)}, IC IR {rk.get('ic_ir') and round(rk['ic_ir'], 3)}.", "",
+                  "| portfolio | rebalances | mean net / rebalance | t-stat | share positive | annualised | top-3 months share |",
+                  "|---|---|---|---|---|---|---|"]
+            for c, nm in (("ls", "long-short"), ("lx", "long top 5 vs. market"), ("ls_gross", "long-short before costs")):
+                r = rk.get(c)
+                if r:
+                    L.append(f"| {nm} | {r['n']} | {pc(r['mean'], 3)} | {r['t_stat'] and round(r['t_stat'], 2)} | {pc(r['share_positive'])} "
+                             f"| {pc(r['ann_return'])} | {pc(r.get('top3_months_share'), 0)} |")
         sel = rj(hd / "selection.json")
         if sel:
             p = sel.get("pick")
