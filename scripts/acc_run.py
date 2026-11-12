@@ -780,13 +780,14 @@ def stage_rank(h: int, args) -> None:
     """Cross-sectional ranking: LightGBM regressor on h-day excess return; nested CV."""
     import lightgbm as lgb
 
-    out = hdir(h, "rank")
+    ext = args.exp == "ext"
+    out = hdir(h, "rank_ext" if ext else "rank")
     df = load(h)
     df["ex"] = df["fwd"] - df.groupby("date")["fwd"].transform("mean")
     dev = dev_rows(df)
     cal_days = pd.DatetimeIndex(sorted(df["date"].unique()))
     folds = covering_splits(cpcv_splits(dev["date"], dev["end"], cal_days, n_groups=6, k_test=2, embargo=h))
-    pool = CANDIDATES + ALPHA
+    pool = CANDIDATES + ALPHA + (EXT if ext else [])
     p = {"objective": "regression", "learning_rate": 0.03, "num_leaves": 15, "min_child_samples": 1000,
          "feature_fraction": 0.7, "bagging_fraction": 0.7, "bagging_freq": 1, "lambda_l2": 5.0, "verbose": -1,
          "seed": 42, "num_threads": 3}

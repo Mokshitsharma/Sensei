@@ -125,9 +125,10 @@ def main() -> int:
                              f"| {pc(t.get('expectancy'), 3)} | {pc(s.get('expectancy'), 3)} | {pfs} "
                              f"| {ts} "
                              f"| {c.get('months_positive', '–')}/{c.get('months_active', '–')} | {pc(c.get('top3_months_share_of_pnl'), 0)} |")
-        rk = rj(hd / "rank" / "cv.json")
-        if rk:
-            L += ["", "### Ranking (CV): long top 5 / short bottom 5 by predicted excess return, rebalanced every h days", "",
+        for rname in ("rank", "rank_ext"):
+          rk = rj(hd / rname / "cv.json")
+          if rk:
+            L += ["", f"### Ranking{' + NSE/earnings/news features' if rname == 'rank_ext' else ''} (CV): long top 5 / short bottom 5 by predicted excess return, rebalanced every h days", "",
                   f"Mean daily rank IC {rk.get('ic_mean') and round(rk['ic_mean'], 4)}, IC IR {rk.get('ic_ir') and round(rk['ic_ir'], 3)}.", "",
                   "| portfolio | rebalances | mean net / rebalance | t-stat | share positive | annualised | top-3 months share |",
                   "|---|---|---|---|---|---|---|"]
