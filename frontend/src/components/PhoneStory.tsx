@@ -65,7 +65,7 @@ function SceneAnalyzing() {
         Analyzing RELIANCE.NS…
       </p>
       <p className="mt-1 text-[10px] text-white/40">
-        LSTM · TCN · News · SHAP
+        Gradient-boosted models · held-out tested
       </p>
     </div>
   );
@@ -75,12 +75,12 @@ function ScenePrediction() {
   return (
     <div className="animate-story-scene-c absolute inset-0 flex flex-col px-4 pt-6 text-center">
       <p className="text-[10px] uppercase tracking-wide text-white/40">
-        AI Recommendation
+        Example signal
       </p>
       <div className="mx-auto mt-2 rounded-md border border-[#4ade80]/40 bg-[#4ade80]/10 px-4 py-1.5">
-        <span className="text-sm font-bold text-[#4ade80]">STRONG BUY</span>
+        <span className="text-sm font-bold text-[#4ade80]">NEXT-DAY TARGET</span>
       </div>
-      <p className="mt-2 text-[11px] text-white/60">87% confidence</p>
+      <p className="mt-2 text-[11px] text-white/60">Illustration, not a real call</p>
 
       <svg viewBox="0 0 200 70" className="mt-4 w-full" fill="none">
         <path
@@ -109,11 +109,11 @@ function SceneProfit() {
         Target hit
       </p>
       <p className="mt-1 text-2xl font-bold text-[#4ade80] font-mono">
-        +₹4,120
+        Touched
       </p>
-      <p className="text-[11px] font-mono text-[#4ade80]">+18.4%</p>
+      <p className="text-[11px] font-mono text-white/50">Illustration only</p>
       <div className="mt-5 rounded-lg bg-white/5 px-3 py-2 text-[10px] text-white/50">
-        ✅ Called by Sensei AI
+        Every call is logged before the outcome
       </div>
     </div>
   );

@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import { SenseiChart, type Overlay } from "@/components/chart/SenseiChart";
 import { AdvancedChart, HowToRead } from "@/components/chart/AdvancedChart";
 import { PredictionPanel, type Tab } from "./PredictionPanel";
+import { PaperTradePanel } from "@/components/PaperTradePanel";
 import {
   day, inr, NA, pct, spct,
   type Accuracy, type Bar, type HorizonKey, type Intraday, type StockData, type Swing, type Unlocked,
@@ -61,6 +62,7 @@ export function StockView({ stock, bars: initialBars, accuracy: initialAcc }: { 
         </div>
         <PredictionPanel stock={stock} accuracy={accuracy} tab={tab} onTab={setTab} onUnlocked={onUnlocked} />
       </div>
+      <div className="space-y-6">
       <aside className="rounded-xl border border-border bg-surface p-4">
         <h2 className="text-sm font-semibold">At a glance</h2>
         <p className="mb-2 text-xs text-muted">As of close, {day(stock.data_date)}</p>
@@ -75,6 +77,8 @@ export function StockView({ stock, bars: initialBars, accuracy: initialAcc }: { 
         <Fact k="Nearest resistance" v={inr(stock.levels.resistances[0]?.price)}
           sub={stock.levels.resistances[0] ? `${pct(stock.levels.resistances[0].distance_pct)} above, ${stock.levels.resistances[0].touches} touches` : undefined} />
       </aside>
+      <PaperTradePanel ticker={stock.ticker} currentPrice={q.close} />
+      </div>
     </div>
   );
 }

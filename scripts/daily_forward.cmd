@@ -3,6 +3,8 @@ rem Daily price-target forward test (Windows Task Scheduler, weekdays 16:30 IST)
 rem   1. scripts\ingest.py               refresh prices (refuses today's bar before 15:45 IST)
 rem   2. scripts\targets_forward.py log  log today's published targets (refuses before 16:00 IST)
 rem   3. scripts\targets_forward.py score
+rem   3b. accuracy v2: NSE files + news refresh (earnings on Fridays), then
+rem       scripts\acc_forward.py log / score (models from acc_run.py refit)
 rem   4. Fridays: scripts\targets_weekly.py
 rem   5. scripts\precompute_signals.py horizon-model signals 1W..5Y (results\live\signals.json)
 rem   6. scripts\export_web.py          app JSON (deploy\data v2 + v3) + verifier prices (deploy\prices)
@@ -57,6 +59,15 @@ echo ==== %DATE% %TIME% targets_forward log >> "%LOG%"
 set "RC=%ERRORLEVEL%"
 echo ==== %DATE% %TIME% targets_forward score >> "%LOG%"
 "%PY%" scripts\targets_forward.py score >> "%LOG%" 2>&1
+echo ==== %DATE% %TIME% accuracy-v2 inputs: NSE delivery / participants / F^&O, news >> "%LOG%"
+for %%k in (mto part fo) do "%PY%" scripts\nse_fetch.py %%k >> "%LOG%" 2>&1
+"%PY%" scripts\nse_fetch.py build >> "%LOG%" 2>&1
+"%PY%" scripts\news_fetch.py recent >> "%LOG%" 2>&1
+"%PY%" scripts\news_fetch.py build >> "%LOG%" 2>&1
+if /i "%DOW%"=="Friday" "%PY%" scripts\earnings_fetch.py >> "%LOG%" 2>&1
+echo ==== %DATE% %TIME% acc_forward log + score >> "%LOG%"
+"%PY%" scripts\acc_forward.py log >> "%LOG%" 2>&1
+"%PY%" scripts\acc_forward.py score >> "%LOG%" 2>&1
 if /i "%DOW%"=="Friday" (
   echo ==== %DATE% %TIME% targets_weekly >> "%LOG%"
   "%PY%" scripts\targets_weekly.py >> "%LOG%" 2>&1

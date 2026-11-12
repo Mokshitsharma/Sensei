@@ -1,10 +1,11 @@
+// 6 steps x 2 s = the 12 s loader-msg-cycle in globals.css
 const STEPS = [
-  { emoji: "🔍", text: "Scanning price action…" },
-  { emoji: "🧠", text: "Running LSTM & TCN predictions…" },
+  { emoji: "📥", text: "Loading tonight's precomputed predictions…" },
+  { emoji: "📈", text: "Drawing the price chart…" },
   { emoji: "📊", text: "Mapping support & resistance…" },
-  { emoji: "📰", text: "Reading the latest news…" },
-  { emoji: "⚖️", text: "Weighing the AI verdict…" },
-  { emoji: "🎯", text: "Building your trade setup…" },
+  { emoji: "🎯", text: "Reading held-out accuracy…" },
+  { emoji: "🧾", text: "Checking the forward-test log…" },
+  { emoji: "✅", text: "Almost there…" },
 ];
 
 export default function Loading() {
@@ -33,8 +34,8 @@ export default function Loading() {
         </div>
 
         <p className="mt-8 text-xs text-muted/70 max-w-xs">
-          First look at a stock runs several AI models fresh — after this,
-          it's cached and loads instantly for a few minutes.
+          Predictions are computed once a day after the close; this page only
+          loads them.
         </p>
       </div>
     </div>
