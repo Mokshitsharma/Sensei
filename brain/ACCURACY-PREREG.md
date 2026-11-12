@@ -29,3 +29,8 @@ If no candidate is eligible for a horizon, that horizon ships no product and its
 ## Product rule
 A horizon goes live in the app only if its holdout expectancy after base costs is > 0 and its edge CI lower bound is > 0.
 Otherwise, it is shown as "research only" with its numbers.
+
+## Amendment 2026-11-12 19:05 (stricter only, made before any real holdout use)
+At h = 10 the EV rule traded almost every stock-day, and its profit equalled the market's drift, not model skill. Two checks are added, and both can only reject more:
+- Eligibility 6: the per-trade excess over the same-day market buy-and-hold (buy every stock at the next open, sell at the close of day h; short trades are compared with selling it) has t > 2.0.
+- Product rule: the holdout must also show a positive mean excess over that same-day buy-and-hold.

@@ -677,16 +677,39 @@ def publish_ev(pred: pd.DataFrame, ev: dict, margin: float = EV_MARGIN) -> pd.Da
     return out
 
 
+def market_bh(rows: pd.DataFrame, h: int) -> pd.Series:
+    """Per date: mean net return of buying every stock at the next open and
+    selling at the close of day h (the same-day buy-and-hold alternative)."""
+    r = rows.sort_values(["ticker", "date"])
+    o1 = r.groupby("ticker")["open"].shift(-1)
+    bh = r["fwd"] - np.log(o1 / r["close"]) - 2 * COST_PER_SIDE
+    return bh.groupby(r["date"]).mean()
+
+
+def excess_stats(dk: pd.DataFrame, bh: pd.Series) -> dict:
+    """dk: trades with date, pub_side, r_trade. Long trades are compared with
+    the same-day market buy-and-hold, short trades with selling it."""
+    m = dk["date"].map(bh)
+    sg = np.where(dk["pub_side"] == "up", 1.0, -1.0)
+    ex = (dk["r_trade"] - sg * m).dropna().to_numpy()
+    if len(ex) < 3:
+        return {"n": int(len(ex))}
+    return {"n": int(len(ex)), "mean": float(ex.mean()), "t_stat": float(ex.mean() / ex.std(ddof=1) * np.sqrt(len(ex)))}
+
+
 def stage_ev(h: int, args) -> None:
     """Nested CV of the profit-first rule on an experiment's OOF predictions:
     for fold i the EV maps are fitted on the other folds only."""
     cfg = EXPS[args.exp]
     out = hdir(h, args.exp)
-    need = ["rid", "ticker", "date", "end", "fwd", "sigma", "touch0"] + [
+    need = ["rid", "ticker", "date", "end", "fwd", "sigma", "touch0", "open", "close"] + [
         f"{p}{s}_{k}{suf}" for s in SIDES for k in cfg["ks"]
         for p, suf in (("", ""), ("r_", "_next_open_nostop"), ("r_", "_close_nostop"),
                        ("r_", "_next_open_stop1"), ("r_", "_close_stop1"))]
-    dev = dev_rows(frame(h, need))  # labels and trade returns only: no features needed
+    full = frame(h, need)  # labels and trade returns only: no features needed
+    bh = market_bh(full, h)
+    dev = dev_rows(full)
+    del full
     oof = pd.read_parquet(out / "oof.parquet")
     res = {}
     for entry in ("next_open", "close"):
@@ -705,13 +728,14 @@ def stage_ev(h: int, args) -> None:
                     rr[sel] = dk.loc[sel, f"r_{side}_{k}_{entry}_nostop"].to_numpy() - 2 * COST_PER_SIDE
             dk["r_trade"] = rr
             r["concentration"] = _concentration(dk[["date", "ticker", "r_trade"]].dropna())
+            r["excess_vs_market"] = excess_stats(dk.dropna(subset=["r_trade"]), bh)
             res[f"{entry}|{sname}"] = r
             t = r["trades"][f"{entry}|nostop|{'long' if sname == 'long' else 'all'}"]
             a = r["A"]
             print(f"h={h} {args.exp} EV {entry} {sname}: n={a.get('n')} win={_fmt(a.get('win_rate'))} "
                   f"edge={_fmt(a.get('edge'))} trades={t.get('trades')} exp={_fmt(t.get('expectancy'), nd=3)} "
                   f"PF={t.get('profit_factor')} months+={r['concentration'].get('months_positive')}/"
-                  f"{r['concentration'].get('months_active')}", flush=True)
+                  f"{r['concentration'].get('months_active')} excess={_fmt(r['excess_vs_market'].get('mean'), nd=3)}", flush=True)
     write_json(out / "ev.json", res)
 
 
@@ -736,7 +760,10 @@ def stage_select(h: int, args) -> None:
                       "expectancy>0": (t.get("expectancy") or -1) > 0,
                       "edge_lo>0": (a.get("edge_lo") if a.get("edge_lo") is not None else -1) > 0,
                       "months_pos>=55%": mp >= PREREG["min_months_pos"],
-                      "top3<50%": top3 is not None and top3 < PREREG["max_top3"]}
+                      "top3<50%": top3 is not None and top3 < PREREG["max_top3"],
+                      # amendment 2026-11-12 19:05 (stricter only): must beat same-day market buy-and-hold
+                      "beats_market": (r.get("excess_vs_market") or {}).get("t_stat") is not None
+                                      and r["excess_vs_market"]["t_stat"] > 2.0}
             rows.append({"exp": name, "rule": rule, "trades": t.get("trades"), "expectancy": t.get("expectancy"),
                          "t_stat": t.get("t_stat"), "win_rate": a.get("win_rate"), "edge": a.get("edge"),
                          "edge_lo": a.get("edge_lo"), "months_pos": mp, "top3": top3, "checks": checks,
@@ -806,7 +833,10 @@ def stage_final_ev(h: int, args) -> None:
                                                         float(pd.Series(r).skew()), float(pd.Series(r).kurt() + 3))}
     tkey = f"{entry}|nostop|{'long' if sname == 'long' else 'all'}"
     t, a = res["trades"][tkey], res["A"]
-    live = bool((t.get("expectancy") or -1) > 0 and (a.get("edge_lo") or -1) > 0)
+    exm = excess_stats(kept.assign(pub_side=kept["pub_side"]), market_bh(ho, h))
+    res["excess_vs_market"] = exm
+    # amendment 2026-11-12 19:05 (stricter only): live also needs a positive excess over same-day market buy-and-hold
+    live = bool((t.get("expectancy") or -1) > 0 and (a.get("edge_lo") or -1) > 0 and (exm.get("mean") or -1) > 0)
     final = {"pick": sel, "features": feats, "ev_maps": ev, "holdout": res, "trade_key": tkey,
              "concentration": _concentration(kept[["date", "ticker", "r_trade"]]), "portfolio": pf,
              "deflated_sharpe": dsr, "goes_live": live}
