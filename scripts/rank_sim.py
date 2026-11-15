@@ -7,6 +7,7 @@ Registered in brain/ACCURACY-PREREG.md (amendment 2026-11-15) before any result:
 - portfolio lx: long TOP_N vs. the same-day equal-weight universe (close to close)
 
 Usage: python scripts/rank_sim.py            # all 12 registered trials
+       python scripts/rank_sim.py --regime   # amendment (b): one trial, V2R
 """
 
 from __future__ import annotations
@@ -50,7 +51,7 @@ def load(h: int, name: str) -> pd.DataFrame:
     return d[["date", "ticker", "fwd", "gap", "score"]]
 
 
-def simulate(d: pd.DataFrame, h: int, buffer: int, gate: float | None) -> pd.DataFrame:
+def simulate(d: pd.DataFrame, h: int, buffer: int, gate: float | None, skip: set | None = None) -> pd.DataFrame:
     days = np.array(sorted(d["date"].unique()))[::h]
     by_day = {dt: g.set_index("ticker") for dt, g in d[d["date"].isin(set(days))].groupby("date")}
     held: list[str] = []
@@ -58,6 +59,11 @@ def simulate(d: pd.DataFrame, h: int, buffer: int, gate: float | None) -> pd.Dat
     for dt in days:
         g = by_day.get(dt)
         if g is None or len(g) < 2 * TOP_N:
+            continue
+        if skip is not None and dt in skip:  # regime off: sell all, sells charged to the last traded period
+            if held and rows:
+                rows[-1]["net"] -= len(held) * COST_PER_SIDE / TOP_N
+            held = []
             continue
         g = g[g["gap"].notna()]
         order = list(g.sort_values("score", ascending=False).index)
@@ -116,6 +122,38 @@ def eligible(s: dict, ic: float | None) -> list[str]:
     return fails
 
 
+def regime_off_dates() -> set:
+    """Dates where the ^NSEI close is below its 200-session SMA (known at that close)."""
+    from src.data.nifty50 import INDEX_TICKER
+    from src.etl.store import read_prices_parquet
+
+    ix = read_prices_parquet(paths.prices_parquet(), tickers=[INDEX_TICKER], columns=["date", "ticker", "close"])
+    ix = ix.sort_values("date")
+    sma = ix["close"].rolling(200, min_periods=200).mean()
+    return set(ix.loc[sma.notna() & (ix["close"] < sma), "date"])
+
+
+def main_regime() -> int:
+    """Amendment 2026-11-15 (b): one trial, V2R = h5 rank_ext V2 + regime filter."""
+    h, name = 5, "rank_ext"
+    d = load(h, name)
+    ic = json.loads((OUT / f"h{h}" / name / "cv.json").read_text()).get("ic_mean")
+    pr = simulate(d, h, **VARIANTS["V2"], skip=regime_off_dates())
+    s = stats(pr, h)
+    fails = eligible(s, ic) + ([] if s["n"] >= 300 else ["n>=300"])
+    r = {"h": h, "set": name, "variant": "V2R", "ic_mean": ic, **s, "fails": fails}
+    (OUT / "rank_sim_regime.json").write_text(json.dumps(r, indent=2, default=str))
+    with open(OUT / "experiments.csv", "a", newline="") as fh:
+        csv.writer(fh).writerow([time.strftime("%Y-%m-%dT%H:%M:%S"), h, "rank_sim", f"{name}|V2R",
+                                 json.dumps({k: r[k] for k in ("mean", "t_stat", "share_positive",
+                                                               "top3_months_share", "avg_turnover", "fails")}),
+                                 s["n"], "", s["share_positive"], "", "", s["mean"]])
+    print(f"h={h} {name} V2R: n={s['n']} net={s['mean']:.4%} gross={s['mean_gross']:.4%} t={s['t_stat']:.2f} "
+          f"pos={s['share_positive']:.1%} top3={s['top3_months_share']} turn={s['avg_turnover']:.2f} "
+          f"ann={s['ann_return']:.1%} -> {'ELIGIBLE' if not fails else 'fails ' + ','.join(fails)}")
+    return 0
+
+
 def main() -> int:
     results = []
     for h, name in SETS:
@@ -146,4 +184,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main_regime() if "--regime" in sys.argv else main())
