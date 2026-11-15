@@ -59,3 +59,10 @@ Variants (`scripts/rank_sim.py`, which re-uses the existing CV OOF scores, with 
 Score sets: h5 `rank`, h5 `rank_ext`, h10 `rank`. That is 12 trials.
 
 Eligibility: the rules of the ranking product above, with the t threshold raised from 2.0 to 2.5 because of the 12 trials. Pick: the highest t among eligible trials. Holdout once; it goes live only if the holdout mean net excess per rebalance is > 0.
+
+## Amendment 2026-11-15 (b): regime filter, one trial (registered before its result exists)
+The 12 swing trials above had no eligible pick. The best, h5 `rank_ext` V2, failed only on the positive share (54.0%). This is one new trial; it does not reuse the 12 as a search.
+- Trial `V2R`: h5 `rank_ext`, V2 (top-15 hysteresis), plus a regime filter. On each rebalance date, if the Nifty 50 index (`^NSEI`) close is below its 200-session simple moving average (known at that close), the portfolio sits out: everything held is sold at the next open, and that period is not traded.
+- Exit cost on sitting out: the sells are charged to the last traded period. Re-entry pays the buys like a new portfolio.
+- Statistics are computed over the traded periods only. Eligibility needs at least 300 traded rebalances, plus every rule of the 12 trials: net mean > 0 with t > 2.5, at least 55% of traded rebalances positive, top 3 months < 50% of P&L, IC > 0.
+- If eligible: holdout once on V2R. If not: h5 V2 is shown as research only, and swing tuning stops.
