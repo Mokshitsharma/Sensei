@@ -42,3 +42,20 @@ Portfolios rebalance every h trading days (non-overlapping), equal weight, base 
 - `lx`: long the top 5 vs. the cross-sectional mean (hedged with index futures; hedge cost ignored, ~0.02%)
 Eligible on CV if all hold: mean net return per rebalance > 0 with t > 2.0 (non-overlapping), at least 55% of rebalances positive, top 3 months < 50% of P&L, mean daily rank IC > 0.
 Pick: the highest t across (h, portfolio). Holdout once; goes live only if the holdout mean net return > 0.
+
+## Amendment 2026-11-15: swing ranking fixes (registered before any of these results exist)
+Two corrections to the ranking simulation, applied to every variant below:
+- Entry at the next open. A stock newly bought pays the gap from the signal-day close to the next open. A stock already held keeps its close-to-close return. The benchmark is the same-day equal-weight universe, close to close.
+- Costs by turnover. Each replaced slot pays one sell and one buy at 0.15% per side; the first portfolio pays the buys. The old rule charged a full portfolio swap every rebalance.
+
+Portfolio: `lx` only (long 5 names vs. the universe mean). It suits a long-only swing watchlist.
+
+Variants (`scripts/rank_sim.py`, which re-uses the existing CV OOF scores, with no retraining):
+- `V0`: full rebalance to the top 5 every h days (corrected baseline).
+- `V1`: hysteresis. Keep a held stock while its rank is within the top 10; fill empty slots from the top.
+- `V2`: as V1, with a top-15 buffer.
+- `V3`: as V1, plus a cost gate. Replace a held stock only if the best candidate's score beats the held stock's score by more than the round-trip cost (0.30%).
+
+Score sets: h5 `rank`, h5 `rank_ext`, h10 `rank`. That is 12 trials.
+
+Eligibility: the rules of the ranking product above, with the t threshold raised from 2.0 to 2.5 because of the 12 trials. Pick: the highest t among eligible trials. Holdout once; it goes live only if the holdout mean net excess per rebalance is > 0.
