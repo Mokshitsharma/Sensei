@@ -1,21 +1,21 @@
-# Free Render web services sleep after 15 idle minutes. Waking the demo API
-# after the NSE close makes its refresh loop compute that day's signals, so
-# the first visitor the next morning sees fresh data. Set the repo variable
-# DEMO_API_URL (e.g. https://sensei-api.onrender.com) to enable.
-name: demo-wake
+# Free Hugging Face Spaces sleep after 48 hours without visitors, and the next
+# visitor then waits 1-2 minutes. One request a day keeps the Space awake.
+# Set the repo variable SENSEI_SPACE_URL (e.g. https://<you>-sensei.hf.space).
+name: keep-awake
 
 on:
   schedule:
-    - cron: "15 11 * * 1-5"   # 11:15 UTC = 16:45 IST
+    - cron: "15 11 * * *"   # daily 11:15 UTC = 16:45 IST
   workflow_dispatch:
 
 jobs:
   wake:
-    if: vars.DEMO_API_URL != ''
+    if: vars.SENSEI_SPACE_URL != ''
     runs-on: ubuntu-latest
     steps:
-      - name: Wake API (cold start can take ~1 min)
+      - name: Ping the Space (a sleeping Space takes ~1-2 min to start)
         run: |
           for i in 1 2 3 4 5 6; do
-            curl -fsS --max-time 60 "${{ vars.DEMO_API_URL }}/api/health" && break || sleep 20
+            curl -fsS --max-time 60 "${{ vars.SENSEI_SPACE_URL }}/api/live" && exit 0 || sleep 30
           done
+          echo "Space did not answer" && exit 1
