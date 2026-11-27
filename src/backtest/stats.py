@@ -15,7 +15,6 @@ from __future__ import annotations
 import math
 
 import numpy as np
-from scipy import stats as sps
 
 TRADING_DAYS = 252
 
@@ -150,6 +149,7 @@ def hit_rate_cluster_bootstrap(hits_by_date: np.ndarray, counts_by_date: np.ndar
 
 
 def binomial_vs_baseline(k: int, n: int, p0: float) -> dict:
+    from scipy import stats as sps  # lazy: scipy costs ~3 s at API startup
     r = sps.binomtest(int(k), int(n), float(p0), alternative="two-sided")
     ci = r.proportion_ci(confidence_level=0.95, method="exact")
     return {"k": int(k), "n": int(n), "baseline_p0": float(p0), "hit_rate": k / n, "p_value": float(r.pvalue),
@@ -157,6 +157,7 @@ def binomial_vs_baseline(k: int, n: int, p0: float) -> dict:
 
 
 def binomial_vs_half(k: int, n: int) -> dict:
+    from scipy import stats as sps
     r = sps.binomtest(int(k), int(n), 0.5, alternative="two-sided")
     ci = r.proportion_ci(confidence_level=0.95, method="exact")
     return {"k": int(k), "n": int(n), "hit_rate": k / n, "p_value": float(r.pvalue),
@@ -204,6 +205,7 @@ def paired_across_tickers(strat: np.ndarray, bench: np.ndarray, *, n_boot: int, 
     d = np.asarray(strat, float) - np.asarray(bench, float)
     rng = np.random.default_rng(seed)
     bs = np.array([d[rng.integers(0, len(d), len(d))].mean() for _ in range(n_boot)])
+    from scipy import stats as sps
     w = sps.wilcoxon(d) if np.any(d != 0) else None
     sd = d.std(ddof=1)
     return {**metric(d.mean(), *_ci(bs), n=int(len(d))),

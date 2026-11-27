@@ -1,7 +1,6 @@
 # src/data/providers/nse.py
 
 import pandas as pd
-from nsepython import equity_history
 
 from src.data.providers.base import PriceProvider
 from src.utils.data import sanitize_ohlcv
@@ -17,6 +16,8 @@ class NSEProvider(PriceProvider):
         """
         Fetch last 1 year daily OHLCV from NSE.
         """
+        # Imported here: nsepython pulls in scipy (~3 s), which the API never needs at startup.
+        from nsepython import equity_history
 
         df = equity_history(
             symbol=symbol.replace(".NS", ""),
