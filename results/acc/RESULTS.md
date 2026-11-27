@@ -1,6 +1,6 @@
 # Accuracy and profit results (v2)
 
-Generated 2026-11-12 20:00 by `scripts/acc_report.py`.
+Generated 2026-11-27 22:50 by `scripts/acc_report.py`.
 
 ## Method
 
@@ -81,6 +81,10 @@ The pick is the eligible candidate with the highest t-statistic. Its holdout is 
 | ens | both | 1006 | 77.0% | +27.9 (21.8%, 33.1%) | 0.357% | 0.057% | 1.50 | 3.84 | 53/117 | 116% |
 | de | long | 892 | 72.9% | +30.5 (26.1%, 34.3%) | 0.146% | -0.154% | 1.23 | 1.80 | 58/115 | 203% |
 | de | both | 918 | 72.4% | +30.1 (25.8%, 33.8%) | 0.125% | -0.175% | 1.19 | 1.56 | 57/116 | 232% |
+| tb | long | 792 | 68.7% | +27.2 (18.9%, 34.0%) | 0.252% | -0.048% | 1.34 | 2.59 | 28/44 | 149% |
+| tb | both | 817 | 68.2% | +26.6 (18.5%, 33.0%) | 0.237% | -0.063% | 1.32 | 2.49 | 31/52 | 155% |
+| ext | long | 809 | 70.8% | +30.0 (23.2%, 36.4%) | 0.178% | -0.122% | 1.20 | 1.56 | 52/102 | 163% |
+| ext | both | 1943 | 56.0% | +18.6 (14.4%, 22.7%) | -0.125% | -0.425% | 0.85 | -2.20 | 50/128 | – |
 
 **Pre-registered pick:** none eligible: no product for this horizon, holdout not used.
 Failed checks across 12 candidates: months_pos>=55% (12), top3<50% (12).
@@ -187,6 +191,138 @@ Mean daily rank IC 0.0255, IC IR 0.124.
 | long-short | 205 | 0.057% | 0.12 | 50.7% | 0.7% | 486% |
 | long top 5 vs. market | 205 | 0.018% | 0.06 | 48.8% | 0.2% | 978% |
 | long-short before costs | 205 | 0.657% | 1.34 | 55.1% | 7.9% | 43% |
+
+## h = 63 trading days
+
+### Threshold rule (CV, accuracy-first)
+
+| exp | what | signals | coverage | win rate | best baseline | edge pp (95% CI) | exp/trade next open, long |
+|---|---|---|---|---|---|---|---|
+| t82 | v1 + 82% CV threshold + k=0.75 | 2014 | 0.9% | 74.9% | 71.7% | +3.2 (-4.1%, 9.9%) | -0.002% |
+| alpha | + Alpha158-style features | 3693 | 1.6% | 76.4% | 71.7% | +4.7 (-1.6%, 10.4%) | 0.303% |
+| ext | + NSE delivery/OI/PCR, FII positioning, earnings, news | 10413 | 4.7% | 75.3% | 71.7% | +3.7 (-3.0%, 9.6%) | 0.829% |
+
+### Profit-first (EV) rule (CV, entry at next open)
+
+| exp | sides | trades | win rate | edge pp (95% CI) | exp/trade | stress | profit factor | t-stat | months + | top-3 months share |
+|---|---|---|---|---|---|---|---|---|---|---|
+| t82 | long | 223829 | 43.6% | +0.0 (0.0%, 0.1%) | 3.228% | 2.928% | 1.84 | 114.07 | 153/210 | 8% |
+| t82 | both | 223829 | 43.6% | +0.0 (-0.0%, 0.1%) | 3.226% | 2.926% | 1.84 | 114.01 | 153/210 | 8% |
+| alpha | long | 223820 | 43.5% | +0.0 (-0.0%, 0.0%) | 3.229% | 2.929% | 1.84 | 114.07 | 153/210 | 8% |
+| alpha | both | 223820 | 43.5% | +0.0 (-0.0%, 0.0%) | 3.229% | 2.929% | 1.84 | 114.05 | 153/210 | 8% |
+| ext | long | 223866 | 43.5% | +0.0 (-0.0%, 0.0%) | 3.232% | 2.932% | 1.84 | 114.16 | 153/210 | 8% |
+| ext | both | 223866 | 43.5% | +0.0 (-0.0%, 0.0%) | 3.231% | 2.931% | 1.84 | 114.13 | 153/210 | 8% |
+
+### Ranking (CV): long top 5 / short bottom 5 by predicted excess return, rebalanced every h days
+
+Mean daily rank IC 0.0311, IC IR 0.139.
+
+| portfolio | rebalances | mean net / rebalance | t-stat | share positive | annualised | top-3 months share |
+|---|---|---|---|---|---|---|
+| long-short | 68 | -0.721% | -0.48 | 48.5% | -2.9% | – |
+| long top 5 vs. market | 68 | 0.287% | 0.3 | 44.1% | 1.1% | 233% |
+| long-short before costs | 68 | -0.121% | -0.08 | 50.0% | -0.5% | – |
+
+### Ranking + NSE/earnings/news features (CV): long top 5 / short bottom 5 by predicted excess return, rebalanced every h days
+
+Mean daily rank IC 0.0541, IC IR 0.238.
+
+| portfolio | rebalances | mean net / rebalance | t-stat | share positive | annualised | top-3 months share |
+|---|---|---|---|---|---|---|
+| long-short | 68 | 1.543% | 1.0 | 54.4% | 6.2% | 71% |
+| long top 5 vs. market | 68 | 1.417% | 1.48 | 58.8% | 5.7% | 50% |
+| long-short before costs | 68 | 2.143% | 1.38 | 58.8% | 8.6% | 52% |
+
+**Pre-registered pick:** none eligible: no product for this horizon, holdout not used.
+Failed checks across 6 candidates: beats_market (6), edge_lo>0 (5).
+
+## h = 126 trading days
+
+### Threshold rule (CV, accuracy-first)
+
+| exp | what | signals | coverage | win rate | best baseline | edge pp (95% CI) | exp/trade next open, long |
+|---|---|---|---|---|---|---|---|
+| t82 | v1 + 82% CV threshold + k=0.75 | 0 | 0.0% | – | – | – | – |
+| alpha | + Alpha158-style features | 0 | 0.0% | – | – | – | – |
+| ext | + NSE delivery/OI/PCR, FII positioning, earnings, news | 0 | 0.0% | – | – | – | – |
+
+### Profit-first (EV) rule (CV, entry at next open)
+
+| exp | sides | trades | win rate | edge pp (95% CI) | exp/trade | stress | profit factor | t-stat | months + | top-3 months share |
+|---|---|---|---|---|---|---|---|---|---|---|
+| t82 | long | 220239 | 47.5% | +0.1 (-0.0%, 0.2%) | 7.013% | 6.713% | 2.66 | 187.02 | 163/206 | 7% |
+| t82 | both | 220239 | 47.5% | +0.1 (-0.0%, 0.2%) | 7.012% | 6.712% | 2.66 | 187.01 | 163/206 | 7% |
+| alpha | long | 220243 | 47.4% | +0.0 (-0.0%, 0.1%) | 7.030% | 6.730% | 2.66 | 187.20 | 163/206 | 7% |
+| alpha | both | 220243 | 47.4% | +0.0 (-0.0%, 0.1%) | 7.030% | 6.730% | 2.66 | 187.20 | 163/206 | 7% |
+| ext | long | 220243 | 47.2% | +0.0 (-0.0%, 0.0%) | 7.048% | 6.748% | 2.67 | 187.28 | 164/206 | 7% |
+| ext | both | 220243 | 47.2% | +0.0 (-0.0%, 0.0%) | 7.048% | 6.748% | 2.67 | 187.28 | 164/206 | 7% |
+
+### Ranking (CV): long top 5 / short bottom 5 by predicted excess return, rebalanced every h days
+
+Mean daily rank IC 0.0099, IC IR 0.049.
+
+| portfolio | rebalances | mean net / rebalance | t-stat | share positive | annualised | top-3 months share |
+|---|---|---|---|---|---|---|
+| long-short | 34 | -0.322% | -0.11 | 55.9% | -0.6% | – |
+| long top 5 vs. market | 34 | 0.856% | 0.4 | 50.0% | 1.7% | 252% |
+| long-short before costs | 34 | 0.278% | 0.1 | 55.9% | 0.6% | 845% |
+
+### Ranking + NSE/earnings/news features (CV): long top 5 / short bottom 5 by predicted excess return, rebalanced every h days
+
+Mean daily rank IC 0.0268, IC IR 0.13.
+
+| portfolio | rebalances | mean net / rebalance | t-stat | share positive | annualised | top-3 months share |
+|---|---|---|---|---|---|---|
+| long-short | 34 | 3.786% | 1.36 | 55.9% | 7.6% | 75% |
+| long top 5 vs. market | 34 | 3.587% | 1.88 | 58.8% | 7.2% | 60% |
+| long-short before costs | 34 | 4.386% | 1.58 | 55.9% | 8.8% | 66% |
+
+**Pre-registered pick:** none eligible: no product for this horizon, holdout not used.
+Failed checks across 6 candidates: edge_lo>0 (6), beats_market (6).
+
+## h = 252 trading days
+
+### Threshold rule (CV, accuracy-first)
+
+| exp | what | signals | coverage | win rate | best baseline | edge pp (95% CI) | exp/trade next open, long |
+|---|---|---|---|---|---|---|---|
+| t82 | v1 + 82% CV threshold + k=0.75 | 69985 | 32.9% | 72.6% | 78.4% | -5.8 (-12.9%, 0.3%) | 4.129% |
+| alpha | + Alpha158-style features | 69985 | 32.9% | 72.6% | 78.4% | -5.8 (-12.9%, 0.3%) | 4.129% |
+| ext | + NSE delivery/OI/PCR, FII positioning, earnings, news | 69985 | 32.9% | 72.6% | 78.4% | -5.8 (-12.9%, 0.3%) | 4.129% |
+
+### Profit-first (EV) rule (CV, entry at next open)
+
+| exp | sides | trades | win rate | edge pp (95% CI) | exp/trade | stress | profit factor | t-stat | months + | top-3 months share |
+|---|---|---|---|---|---|---|---|---|---|---|
+| t82 | long | 212937 | 54.5% | +0.4 (0.0%, 0.8%) | 12.689% | 12.389% | 3.82 | 258.49 | 179/200 | 6% |
+| t82 | both | 212937 | 54.5% | +0.4 (0.0%, 0.8%) | 12.689% | 12.389% | 3.82 | 258.49 | 179/200 | 6% |
+| alpha | long | 212937 | 54.6% | +0.4 (0.0%, 0.8%) | 12.681% | 12.381% | 3.82 | 258.56 | 179/200 | 6% |
+| alpha | both | 212937 | 54.6% | +0.4 (0.0%, 0.8%) | 12.681% | 12.381% | 3.82 | 258.56 | 179/200 | 6% |
+| ext | long | 212937 | 54.5% | +0.4 (0.0%, 0.8%) | 12.683% | 12.383% | 3.82 | 258.72 | 179/200 | 6% |
+| ext | both | 212937 | 54.5% | +0.4 (0.0%, 0.8%) | 12.683% | 12.383% | 3.82 | 258.72 | 179/200 | 6% |
+
+### Ranking (CV): long top 5 / short bottom 5 by predicted excess return, rebalanced every h days
+
+Mean daily rank IC -0.0086, IC IR -0.05.
+
+| portfolio | rebalances | mean net / rebalance | t-stat | share positive | annualised | top-3 months share |
+|---|---|---|---|---|---|---|
+| long-short | 17 | 3.190% | 0.83 | 64.7% | 3.2% | 133% |
+| long top 5 vs. market | 17 | 3.407% | 1.0 | 70.6% | 3.4% | 119% |
+| long-short before costs | 17 | 3.790% | 0.99 | 64.7% | 3.8% | 115% |
+
+### Ranking + NSE/earnings/news features (CV): long top 5 / short bottom 5 by predicted excess return, rebalanced every h days
+
+Mean daily rank IC -0.0141, IC IR -0.072.
+
+| portfolio | rebalances | mean net / rebalance | t-stat | share positive | annualised | top-3 months share |
+|---|---|---|---|---|---|---|
+| long-short | 17 | 2.383% | 0.68 | 52.9% | 2.4% | 191% |
+| long top 5 vs. market | 17 | 1.844% | 0.67 | 64.7% | 1.8% | 164% |
+| long-short before costs | 17 | 2.983% | 0.85 | 52.9% | 3.0% | 156% |
+
+**Pre-registered pick:** none eligible: no product for this horizon, holdout not used.
+Failed checks across 6 candidates: beats_market (6).
 
 ## Notes
 
