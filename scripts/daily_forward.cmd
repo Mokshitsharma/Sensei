@@ -63,6 +63,8 @@ echo ==== %DATE% %TIME% accuracy-v2 inputs: NSE delivery / participants / F^&O, 
 for %%k in (mto part fo) do "%PY%" scripts\nse_fetch.py %%k >> "%LOG%" 2>&1
 "%PY%" scripts\nse_fetch.py build >> "%LOG%" 2>&1
 "%PY%" scripts\news_rss.py recent >> "%LOG%" 2>&1
+rem Newest 4000 headlines a day (about 5 min); the old backlog drains over later days.
+set "NEWS_SCORE_MAX=4000"
 "%PY%" scripts\news_rss.py score >> "%LOG%" 2>&1
 "%PY%" scripts\news_rss.py build >> "%LOG%" 2>&1
 if /i "%DOW%"=="Friday" "%PY%" scripts\earnings_fetch.py >> "%LOG%" 2>&1

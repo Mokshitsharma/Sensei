@@ -15,6 +15,7 @@ date (scripts/acc_run.with_ext).
 
 from __future__ import annotations
 
+import os
 import sys
 import time
 from email.utils import parsedate_to_datetime
@@ -123,14 +124,29 @@ def score() -> None:
     files = [f for f in raw_dir().glob("*_*.parquet") if f.name != "scored.parquet"]
     allh = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True).drop_duplicates(["ticker", "published", "title"])
     todo = allh[~allh["title"].isin(set(old["title"]))]
-    titles = todo["title"].drop_duplicates().tolist()
-    print(f"{len(allh)} headlines, {len(titles)} new titles to score", flush=True)
+    # Newest first, so today's headlines are scored even when an old backlog remains.
+    titles = todo.sort_values("published", ascending=False)["title"].drop_duplicates().tolist()
+    total = len(titles)
+    cap = int(os.environ.get("NEWS_SCORE_MAX", "0") or 0)  # 0 = no cap; daily run sets one
+    if cap:
+        titles = titles[:cap]
+    print(f"{len(allh)} headlines, {total} new titles to score, {len(titles)} this run", flush=True)
     if titles:
         tok = AutoTokenizer.from_pretrained("ProsusAI/finbert")
         model = AutoModelForSequenceClassification.from_pretrained("ProsusAI/finbert").eval()
         torch.set_num_threads(3)
         labels = [model.config.id2label[i].lower() for i in range(model.config.num_labels)]
         res = []
+
+        def save() -> None:
+            # Checkpoint: a killed run keeps everything scored so far.
+            nonlocal old, res
+            if res:
+                new = todo.merge(pd.DataFrame(res), on="title", how="inner")
+                old = pd.concat([old, new], ignore_index=True)
+                old.to_parquet(out, index=False)
+                res = []
+
         for i in range(0, len(titles), 64):
             batch = titles[i:i + 64]
             with torch.no_grad():
@@ -139,10 +155,10 @@ def score() -> None:
             for t, row in zip(batch, p):
                 d = dict(zip(labels, row))
                 res.append({"title": t, "tone": float(d.get("positive", 0) - d.get("negative", 0))})
-            if i % 6400 == 0:
+            if i % 3200 == 0:
+                save()
                 print(f"scored {i}/{len(titles)}", flush=True)
-        new = todo.merge(pd.DataFrame(res), on="title", how="inner")
-        pd.concat([old, new], ignore_index=True).to_parquet(out, index=False)
+        save()
     print("score: done")
 
 
