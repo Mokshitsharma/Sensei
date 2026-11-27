@@ -71,6 +71,9 @@ if /i "%DOW%"=="Friday" "%PY%" scripts\earnings_fetch.py >> "%LOG%" 2>&1
 echo ==== %DATE% %TIME% acc_forward log + score >> "%LOG%"
 "%PY%" scripts\acc_forward.py log >> "%LOG%" 2>&1
 "%PY%" scripts\acc_forward.py score >> "%LOG%" 2>&1
+echo ==== %DATE% %TIME% rank_forward: 6-month top-5 picks, once a month >> "%LOG%"
+"%PY%" scripts\rank_forward.py log >> "%LOG%" 2>&1
+"%PY%" scripts\rank_forward.py score >> "%LOG%" 2>&1
 if /i "%DOW%"=="Friday" (
   echo ==== %DATE% %TIME% targets_weekly >> "%LOG%"
   "%PY%" scripts\targets_weekly.py >> "%LOG%" 2>&1
