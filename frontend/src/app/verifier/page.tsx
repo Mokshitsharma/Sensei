@@ -3,7 +3,7 @@ import { api } from "@/lib/api";
 import { AppShell } from "@/components/AppShell";
 import { VerifierView } from "@/components/VerifierView";
 
-export const metadata: Metadata = { title: "Tool Verifier | Sensei AI" };
+export const metadata: Metadata = { title: "Tool Verifier | Sensei" };
 
 export default async function VerifierPage() {
   const [indices, stocks] = await Promise.all([api.indices(), api.stocks()]);

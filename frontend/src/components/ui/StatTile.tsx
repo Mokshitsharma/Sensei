@@ -22,7 +22,7 @@ export function StatTile({
 
   return (
     <div className="rounded-lg border border-border bg-surface-2 px-4 py-3">
-      <div className="text-[11px] uppercase tracking-wide text-muted font-medium">
+      <div className="text-xs text-muted font-medium">
         {label}
       </div>
       <div

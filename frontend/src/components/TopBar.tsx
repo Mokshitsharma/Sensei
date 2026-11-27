@@ -14,8 +14,8 @@ const NAV_ITEMS = [
 export function TopBar({ stocks }: { stocks: StockListItem[] }) {
   return (
     <header className="flex items-center gap-3 sm:gap-5 border-b border-border bg-surface px-3 sm:px-4 py-3">
-      <Link href="/" className="text-lg sm:text-xl font-bold text-accent shrink-0">
-        Sensei AI
+      <Link href="/" className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-extrabold tracking-tight text-foreground shrink-0">
+        Sensei
       </Link>
 
       <nav className="hidden md:flex items-center gap-1 shrink-0">
@@ -35,7 +35,7 @@ export function TopBar({ stocks }: { stocks: StockListItem[] }) {
               className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium text-muted/40 cursor-not-allowed"
             >
               {item.label}
-              <span className="text-[9px] uppercase tracking-wide border border-border rounded px-1 py-0.5">
+              <span className="text-[10px] border border-border rounded px-1 py-0.5">
                 Soon
               </span>
             </span>

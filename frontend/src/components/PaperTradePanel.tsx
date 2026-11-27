@@ -40,7 +40,7 @@ export function PaperTradePanel({
   if (!isSignedIn) {
     return (
       <div className="rounded-xl border border-border bg-surface p-5">
-        <p className="text-xs uppercase tracking-wide text-muted font-semibold mb-3">
+        <p className="text-sm text-muted font-semibold mb-3">
           Paper Trade
         </p>
         <p className="text-sm text-muted mb-4">
@@ -48,7 +48,7 @@ export function PaperTradePanel({
           no real money.
         </p>
         <SignInButton mode="modal">
-          <button className="w-full rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-black hover:bg-accent-hover">
+          <button className="w-full rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:bg-accent-hover">
             Sign in free
           </button>
         </SignInButton>
@@ -58,7 +58,7 @@ export function PaperTradePanel({
 
   return (
     <div className="rounded-xl border border-border bg-surface p-5">
-      <p className="text-xs uppercase tracking-wide text-muted font-semibold mb-3">
+      <p className="text-sm text-muted font-semibold mb-3">
         Paper Trade
       </p>
 

@@ -30,7 +30,7 @@ export function ThemeToggle() {
         }}
         className={`flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors ${
           theme === "dark"
-            ? "bg-accent text-black"
+            ? "bg-accent text-on-accent"
             : "text-muted hover:text-foreground"
         }`}
       >
@@ -43,7 +43,7 @@ export function ThemeToggle() {
         }}
         className={`flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors ${
           theme === "light"
-            ? "bg-accent text-black"
+            ? "bg-accent text-on-accent"
             : "text-muted hover:text-foreground"
         }`}
       >

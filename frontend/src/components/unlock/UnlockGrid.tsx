@@ -67,7 +67,7 @@ export function UnlockGrid({ initial }: { initial: Market }) {
           <>
             <p className="text-sm text-muted">Sign in to unlock predictions. Free: 3 a day.</p>
             <SignInButton mode="modal">
-              <button type="button" className="rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-black hover:bg-accent-hover">Sign in</button>
+              <button type="button" className="rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-on-accent hover:bg-accent-hover">Sign in</button>
             </SignInButton>
           </>
         )}

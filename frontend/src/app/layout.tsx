@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, IBM_Plex_Sans } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const plex = IBM_Plex_Sans({
+  variable: "--font-plex",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
+  weight: ["500", "700", "800"],
 });
 
 export const metadata: Metadata = {
@@ -18,15 +20,15 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
   ),
   title: {
-    default: "Sensei AI",
+    default: "Sensei: NSE stock setups with a public track record",
     template: "%s",
   },
   description:
-    "AI-powered market intelligence for Indian equities — price prediction, technical analysis, news sentiment, and trade setups.",
+    "Weekly and monthly setups for NSE stocks. Every call is logged before the outcome and scored in public.",
   openGraph: {
-    title: "Sensei AI",
-    description: "AI-powered market intelligence for Indian equities.",
-    siteName: "Sensei AI",
+    title: "Sensei",
+    description: "NSE stock setups, logged before the outcome and scored in public.",
+    siteName: "Sensei",
     type: "website",
   },
 };
@@ -39,15 +41,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       prefetchUI={false}
       appearance={{
         variables: {
-          colorPrimary: "#a3e635",
-          colorBackground: "#171717",
+          colorPrimary: "#f0b43c",
+          colorBackground: "#16291f",
         },
       }}
     >
       <html
         lang="en"
         suppressHydrationWarning
-        className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+        className={`${plex.variable} ${bricolage.variable} h-full antialiased`}
       >
         <body className="min-h-full flex flex-col bg-background text-foreground">
           {children}

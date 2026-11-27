@@ -138,7 +138,7 @@ export function SenseiChart({ bars, levels, overlay, ticker }: { bars: Bar[]; le
     const g = prep(base.current);
     if (!g || !scale || !shown.length) return;
     const C = {
-      green: css("--green", "#4ade80"), red: css("--red", "#f87171"), accent: css("--accent", "#a3e635"),
+      green: css("--green", "#5cc28a"), red: css("--red", "#e5675a"), accent: css("--accent", "#f0b43c"),
       muted: css("--muted", "#8a8a8a"), border: css("--border", "#2a2a2a"), fg: css("--foreground", "#e5e5e5"),
       surface: css("--surface", "#171717"),
     };
@@ -309,7 +309,7 @@ export function SenseiChart({ bars, levels, overlay, ticker }: { bars: Bar[]; le
     const cy = Math.round(hover.y) + 0.5;
     g.beginPath(); g.moveTo(0, cy); g.lineTo(scale.plotW + scale.rightRoom, cy); g.stroke();
     g.setLineDash([]);
-    g.fillStyle = css("--accent", "#a3e635");
+    g.fillStyle = css("--accent", "#f0b43c");
     g.beginPath(); g.arc(scale.x(hover.i), scale.y(shown[hover.i][4]), 4, 0, Math.PI * 2); g.fill();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hover, scale, shown, period]);

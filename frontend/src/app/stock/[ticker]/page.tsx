@@ -26,11 +26,11 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   try {
     const s = await serverGet<StockData>(`/api/app/stocks/${encodeURIComponent(ticker)}`);
     return {
-      title: `${s.name} (${s.symbol}) | Sensei AI`,
+      title: `${s.name} (${s.symbol}) | Sensei`,
       description: `${s.name}: daily chart, support and resistance, trend, and Intraday, Swing and Long-term predictions.`,
     };
   } catch {
-    return { title: "Stock not found | Sensei AI" };
+    return { title: "Stock not found | Sensei" };
   }
 }
 

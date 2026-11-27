@@ -4,7 +4,7 @@ import { AppShell } from "@/components/AppShell";
 import { UnlockGrid } from "@/components/unlock/UnlockGrid";
 import { serverGet, type Market } from "@/lib/app";
 
-export const metadata: Metadata = { title: "Unlock predictions | Sensei AI" };
+export const metadata: Metadata = { title: "Unlock predictions | Sensei" };
 export const revalidate = 600;
 
 export default async function UnlockPage() {

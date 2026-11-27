@@ -180,7 +180,7 @@ export function VerifierView() {
           <strong className="text-sm">{file ? file.name : "Drop a CSV file here"}</strong>
           <span className="text-xs text-muted">{file ? `${(file.size / 1000).toFixed(1)} KB` : "or"}</span>
           <div className="flex flex-wrap justify-center gap-2">
-            <button type="button" disabled={busy} onClick={() => input.current?.click()} className={clsx(btn, "bg-accent text-black hover:bg-accent-hover")}>
+            <button type="button" disabled={busy} onClick={() => input.current?.click()} className={clsx(btn, "bg-accent text-on-accent hover:bg-accent-hover")}>
               {file ? "Choose another file" : "Browse files"}
             </button>
             <a href="/samples/verifier-sample.csv" download className={clsx(btn, "border border-border hover:bg-surface-2")}>Download sample CSV</a>

@@ -11,7 +11,7 @@ export function AuthButtons() {
     <UserButton appearance={{ elements: { avatarBox: "h-8 w-8" } }} />
   ) : (
     <SignInButton mode="modal">
-      <button className="rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-black hover:bg-accent-hover">
+      <button className="rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-on-accent hover:bg-accent-hover">
         Sign in
       </button>
     </SignInButton>

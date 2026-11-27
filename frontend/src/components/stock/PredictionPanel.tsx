@@ -76,12 +76,12 @@ function LockedCard({ h, label, available, unavailableText, a, signedIn, remaini
         <div className="mt-3 flex flex-wrap items-center gap-3">
           {signedIn ? (
             <button type="button" onClick={onUnlock} disabled={busy || remaining === 0}
-              className="rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-black hover:bg-accent-hover disabled:opacity-50">
+              className="rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-50">
               {busy ? "Unlocking…" : "Unlock"}
             </button>
           ) : (
             <SignInButton mode="modal">
-              <button type="button" className="rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-black hover:bg-accent-hover">Sign in to unlock</button>
+              <button type="button" className="rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-on-accent hover:bg-accent-hover">Sign in to unlock</button>
             </SignInButton>
           )}
           <span className="text-xs text-muted">

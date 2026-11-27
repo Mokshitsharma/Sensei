@@ -31,7 +31,7 @@ export function SearchBar({ stocks }: { stocks: StockListItem[] }) {
   return (
     <div className="relative w-full max-w-sm" ref={containerRef}>
       <div className="flex items-center gap-2 rounded-lg border border-border bg-surface-2 px-3 py-2">
-        <span className="text-muted text-sm">🔍</span>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" className="text-muted shrink-0" aria-hidden><circle cx="7" cy="7" r="5" /><path d="M11 11l3.5 3.5" strokeLinecap="round" /></svg>
         <input
           value={query}
           onChange={(e) => {

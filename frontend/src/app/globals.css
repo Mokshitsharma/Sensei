@@ -1,33 +1,35 @@
 @import "tailwindcss";
 
 :root {
-  /* Deep Black & Lime — high contrast, bold, energetic (dark, default) */
-  --background: #0a0a0a;
-  --surface: #171717;
-  --surface-2: #1f1f1f;
-  --border: #2a2a2a;
-  --foreground: #e5e5e5;
-  --muted: #8a8a8a;
-  --accent: #a3e635;
-  --accent-hover: #84cc16;
-  --green: #4ade80;
-  --red: #f87171;
-  --amber: #facc15;
+  /* Ledger green and marigold (dark, default): a trading desk at dusk, not a terminal */
+  --background: #0f1f1a;
+  --surface: #16291f;
+  --surface-2: #1d3329;
+  --border: #2b443a;
+  --foreground: #e7ece5;
+  --muted: #9aaba2;
+  --accent: #f0b43c;
+  --accent-hover: #e0a22a;
+  --on-accent: #1a1407;
+  --green: #5cc28a;
+  --red: #e5675a;
+  --amber: #e9c46a;
 }
 
 :root[data-theme="light"] {
-  /* Light Mode: Blue & Green — clean, fresh, user friendly */
-  --background: #f8fafc;
+  /* Light: cool paper with the same marigold, darkened for contrast */
+  --background: #f2f5f1;
   --surface: #ffffff;
-  --surface-2: #e2e8f0;
-  --border: #e2e8f0;
-  --foreground: #0f172a;
-  --muted: #64748b;
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --green: #22c55e;
-  --red: #dc2626;
-  --amber: #d97706;
+  --surface-2: #e4ebe5;
+  --border: #d3ddd6;
+  --foreground: #12241e;
+  --muted: #5b6d64;
+  --accent: #94600f;
+  --accent-hover: #7d500c;
+  --on-accent: #ffffff;
+  --green: #1f8a52;
+  --red: #c2412f;
+  --amber: #94600f;
 }
 
 @theme inline {
@@ -39,17 +41,42 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
   --color-green: var(--green);
   --color-red: var(--red);
   --color-amber: var(--amber);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-plex);
+  --font-display: var(--font-bricolage);
+  /* Prices use the UI face with tabular figures, not a code font */
+  --font-mono: var(--font-plex);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  font-feature-settings: "tnum" 1;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
 
 * {

@@ -20,7 +20,7 @@ export default async function PortfolioPage() {
             with fake money — no broker, no real trades.
           </p>
           <SignInButton mode="modal" forceRedirectUrl="/portfolio">
-            <button className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-black hover:bg-accent-hover">
+            <button className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:bg-accent-hover">
               Sign in free
             </button>
           </SignInButton>

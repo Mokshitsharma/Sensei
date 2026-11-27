@@ -3,7 +3,7 @@ import { api } from "@/lib/api";
 import { AppShell } from "@/components/AppShell";
 import { TrackRecordView } from "@/components/TrackRecordView";
 
-export const metadata: Metadata = { title: "Track Record | Sensei AI" };
+export const metadata: Metadata = { title: "Track Record | Sensei" };
 
 export default async function TrackRecordPage() {
   const [indices, stocks] = await Promise.all([api.indices(), api.stocks()]);
