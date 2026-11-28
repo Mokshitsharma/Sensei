@@ -20,7 +20,8 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements-pipeline.txt
-      - run: python -m pytest -q tests
+      # only the tests this job's dependencies cover; the full suite runs in ci.yml with all requirements
+      - run: python -m pytest -q tests/test_etl.py tests/test_clean.py tests/test_feature_store.py
 
   ingest:
     needs: test
