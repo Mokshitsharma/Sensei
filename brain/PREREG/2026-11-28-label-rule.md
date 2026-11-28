@@ -1,6 +1,6 @@
 # Pre-registration: Phase 3 label rule and live monitoring (written 2026-11-28, before the rule was applied to any data)
 
-Status: DRAFT, waiting for the owner's approval. Frozen on approval.
+Status: APPROVED by the owner 2026-11-28 (in the Claude Code session). FROZEN.
 Code: `src/forecast/signals.py` (rule), `scripts/forecast_live.py evaluate` (CV test), `src/forecast/calls.py` (scoring, monitor).
 
 ## Label rule (horizon 5 sessions)
