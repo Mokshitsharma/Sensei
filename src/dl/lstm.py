@@ -132,7 +132,7 @@ def predict(
 
 
 def save_model(model: nn.Module, path: str) -> None:
-    torch.save(model.state_dict(), path)
+    torch.save(model.state_dict(), path)  # nosec B614
 
 
 @functools.lru_cache(maxsize=None)
@@ -151,6 +151,6 @@ def load_model(
          raise ValueError(f"Invalid model file: {path}")
     from src.security.model_integrity import verify_model_file
     verify_model_file(path)
-    model.load_state_dict(torch.load(path, map_location=device, weights_only=True))
+    model.load_state_dict(torch.load(path, map_location=device, weights_only=True))  # nosec B614
     model.eval()
     return model
