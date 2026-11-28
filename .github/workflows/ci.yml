@@ -54,6 +54,8 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run lint
+      # Next 16 generates the global PageProps/LayoutProps types; tsc needs them first
+      - run: npx next typegen
       - run: npx tsc --noEmit
       - run: npm audit --audit-level=high || echo "::warning::npm audit reported vulnerabilities"
 
