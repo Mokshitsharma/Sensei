@@ -134,3 +134,14 @@ Change 2026-11-28 (owner): Telegram not wanted now. Code kept; brief + poll cron
 - news_rss.py off: steps commented in daily_forward.cmd, script header note, `src/data/news.py fetch_news` returns []
   unless SENSEI_GOOGLE_NEWS=1.
 - Publisher terms read (ET, BS, Mint forbid automated collection/storage; Moneycontrol 503): all keep off (`brain/SOURCES.md`).
+
+## Go-live 2026-11-29: LIVE
+
+- Pushed to `origin` (public Mokshitsharma/Sensei) and `private`; default branch of the public repo = `horizon-backtest`.
+- First successful evening run: 58 calls for 2026-11-27, model 8c8c7a1b9b129f99, `sensei-data/site/status.json` ok.
+- Fixed on the way: models refused on Linux (CRLF vs LF hashes -> line-ending-independent `model_sha`), exit code 1
+  counted as a passed step (`step_ok`), CI deps (PyJWT, huggingface_hub, lightgbm, SQLAlchemy, pyarrow, optuna),
+  `next typegen`, Terraform Linux checksums, ingest.yml test scope, a test needing a local prices file, bandit 1.7.10 B614.
+- All workflows green on 76fdf0f (ci, audit, ingest, sensei).
+- Left for the owner: HF Space + Vercel deploy, SENSEI_SPACE_URL variable, About/topics/pin, disable `\Sensei\ForwardDaily`,
+  close Naman, approve/reject `brain/PREREG/2026-11-28-low-turnover.md`.
