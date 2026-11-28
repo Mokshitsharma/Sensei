@@ -66,3 +66,6 @@ build/
 *.h5
 *.onnx
 *.zip
+
+# audit: download cache (bhavcopy) when SENSEI_HOME is not set
+audit/.cache/

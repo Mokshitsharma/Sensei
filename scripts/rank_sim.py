@@ -24,12 +24,14 @@ sys.path.insert(0, str(ROOT))
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
+from src.acc import mlog  # noqa: E402
 from src.acc.costs import COST_PER_SIDE  # noqa: E402
 from src.utils import paths  # noqa: E402
 
 TOP_N = 5
 HOLD_START = pd.Timestamp("2026-05-11")
 OUT = paths.results_dir("acc")
+LEDGERS = paths.results_dir("acc", "ledgers")  # per-rebalance picks + returns, read by audit/recompute.py
 SETS = [(5, "rank"), (5, "rank_ext"), (10, "rank")]
 VARIANTS = {"V0": dict(buffer=TOP_N, gate=None), "V1": dict(buffer=10, gate=None),
             "V2": dict(buffer=15, gate=None), "V3": dict(buffer=10, gate=2 * COST_PER_SIDE)}
@@ -63,6 +65,8 @@ def simulate(d: pd.DataFrame, h: int, buffer: int, gate: float | None, skip: set
         if skip is not None and dt in skip:  # regime off: sell all, sells charged to the last traded period
             if held and rows:
                 rows[-1]["net"] -= len(held) * COST_PER_SIDE / TOP_N
+                rows[-1]["cost"] += len(held) * COST_PER_SIDE / TOP_N
+                rows[-1]["exit_after"] = True
             held = []
             continue
         g = g[g["gap"].notna()]
@@ -92,9 +96,27 @@ def simulate(d: pd.DataFrame, h: int, buffer: int, gate: float | None, skip: set
         ret = np.mean([g.at[t, "fwd"] - (g.at[t, "gap"] if t in new else 0.0) for t in keep])
         ex = ret - g["fwd"].mean()
         cost = (len(new) + sells) * COST_PER_SIDE / TOP_N
-        rows.append({"date": dt, "net": ex - cost, "gross": ex, "turnover": len(new) / TOP_N})
+        rows.append({"date": dt, "net": ex - cost, "gross": ex, "turnover": len(new) / TOP_N,
+                     "cost": cost, "held": "|".join(keep), "new": "|".join(new), "sells": sells,
+                     "universe": "|".join(g.index)})
         held = keep
     return pd.DataFrame(rows)
+
+
+def save_ledger(pr: pd.DataFrame, h: int, name: str, variant: str) -> Path:
+    f = LEDGERS / f"h{h}_{name}_{variant}.csv"
+    out = pr.copy()
+    out.insert(0, "h", h)
+    out.to_csv(f, index=False)
+    return f
+
+
+def log_trial(r: dict, f: Path) -> None:
+    mlog.log_run("swing_rank", f"h{r['h']}|rank_sim|{r['set']}|{r['variant']}",
+                 {k: r.get(k) for k in ("h", "set", "variant", "buffer", "gate")} | {"top_n": TOP_N, "cost_per_side": COST_PER_SIDE},
+                 {k: r.get(k) for k in ("n", "mean", "t_stat", "share_positive", "top3_months_share", "ann_return",
+                                        "mean_gross", "avg_turnover", "ic_mean")} | {"eligible": float(not r["fails"])},
+                 data=[f], source="rank_sim.py")
 
 
 def stats(pr: pd.DataFrame, h: int) -> dict:
@@ -142,6 +164,7 @@ def main_regime() -> int:
     s = stats(pr, h)
     fails = eligible(s, ic) + ([] if s["n"] >= 300 else ["n>=300"])
     r = {"h": h, "set": name, "variant": "V2R", "ic_mean": ic, **s, "fails": fails}
+    log_trial(r, save_ledger(pr, h, name, "V2R"))
     (OUT / "rank_sim_regime.json").write_text(json.dumps(r, indent=2, default=str))
     with open(OUT / "experiments.csv", "a", newline="") as fh:
         csv.writer(fh).writerow([time.strftime("%Y-%m-%dT%H:%M:%S"), h, "rank_sim", f"{name}|V2R",
@@ -160,10 +183,12 @@ def main() -> int:
         d = load(h, name)
         ic = json.loads((OUT / f"h{h}" / name / "cv.json").read_text()).get("ic_mean")
         for v, cfg in VARIANTS.items():
-            s = stats(simulate(d, h, **cfg), h)
+            pr = simulate(d, h, **cfg)
+            s = stats(pr, h)
             fails = eligible(s, ic)
             r = {"h": h, "set": name, "variant": v, **cfg, "ic_mean": ic, **s, "fails": fails}
             results.append(r)
+            log_trial(r, save_ledger(pr, h, name, v))
             print(f"h={h} {name:8s} {v}: n={s['n']} net={s['mean']:.4%} gross={s['mean_gross']:.4%} "
                   f"t={s['t_stat']:.2f} pos={s['share_positive']:.1%} top3={s['top3_months_share']} "
                   f"turn={s['avg_turnover']:.2f} -> {'ELIGIBLE' if not fails else 'fails ' + ','.join(fails)}",

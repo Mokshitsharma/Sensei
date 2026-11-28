@@ -1,0 +1,158 @@
+{
+  "h": 5,
+  "set": "rank (CANDIDATES + ALPHA)",
+  "ran_at": "2026-11-28T17:46:42",
+  "git_commit": "27b852d-dirty",
+  "timestamps": {
+    "label_windows": {
+      "pass": true,
+      "end_after_date": true,
+      "end_is_row_t_plus_h": true,
+      "fwd_max_abs_err": 1.8457457784393227e-15,
+      "rows": 234622
+    },
+    "news_strict": {
+      "pass": true,
+      "note": "SYNTHETIC news rows; news_tone_1 on day t equals the tone of day t-1"
+    },
+    "price_perturbation": {
+      "stocks": [
+        "M&M",
+        "ADANIPORTS",
+        "HINDALCO",
+        "TRENT",
+        "TMPV",
+        "SUNPHARMA",
+        "MARUTI",
+        "ULTRACEMCO"
+      ],
+      "features_checked": 79,
+      "cutoffs": [
+        {
+          "k": "2019-10-15",
+          "features_moved_before_k": [],
+          "features_changed_after_k": 72
+        },
+        {
+          "k": "2023-12-04",
+          "features_moved_before_k": [],
+          "features_changed_after_k": 72
+        }
+      ],
+      "pass": true,
+      "seconds": 7
+    },
+    "source_rules": {
+      "nse_features (delivery %, F&O OI, PCR)": "NSE publishes the day-t files after the close (about 18:00-20:00 IST); they are joined on date t and used for an entry at the t+1 open (09:15 IST): before the label starts.",
+      "nse_participants (FII/DII/client index-futures positions)": "published after the day-t close; same rule.",
+      "earnings (earn_in_2, days_since_earn)": "earn_in_2 looks up to 2 sessions ahead at the stored results date. SEBI LODR Reg. 29 requires the board-meeting date to be announced at least 2 working days ahead, so the date is public at decision time when the stored date equals the meeting date. WARN: the stored date is the results date from yfinance, not the intimation timestamp; a rescheduled meeting could leak. Not used by the `rank` set tested here (EXT only).",
+      "news (Google News RSS + FinBERT)": "merged strictly as of the day before (tested above)."
+    }
+  },
+  "reproduce": {
+    "rows": 227265,
+    "saved_rows": 227265,
+    "max_abs_diff": 0.0,
+    "corr": 1.0,
+    "pass": true
+  },
+  "baseline": {
+    "ic_mean": 0.04087310132778714,
+    "ic_ci": [
+      0.03125831319367004,
+      0.051674203354157774
+    ],
+    "days": 4314,
+    "top5_gross_mean": 0.0038695282172205403,
+    "top5_ci": [
+      0.0024555116855772127,
+      0.005292022066061705
+    ],
+    "rebalances": 863
+  },
+  "shuffled": {
+    "ic_mean": 0.00410269753723573,
+    "ic_ci": [
+      -0.003316174860875281,
+      0.01136139410966984
+    ],
+    "days": 4314,
+    "top5_gross_mean": -0.00018005726348365039,
+    "top5_ci": [
+      -0.0014709436598417665,
+      0.0011580827102251469
+    ],
+    "rebalances": 863,
+    "pass": true
+  },
+  "extra_lag": {
+    "ic_mean": 0.03379561863453728,
+    "ic_ci": [
+      0.024300060294216067,
+      0.04358266349265152
+    ],
+    "days": 4314,
+    "top5_gross_mean": 0.003259298918881284,
+    "top5_ci": [
+      0.0018873852929323861,
+      0.004663916714348008
+    ],
+    "rebalances": 863,
+    "ic_ratio_vs_baseline": 0.8268425330270129,
+    "top5_ratio_vs_baseline": 0.8422987857735327,
+    "verdict": "shrinks"
+  },
+  "canary": {
+    "folds": [
+      {
+        "fold": 0,
+        "gain_share": 0.004476697719149624,
+        "rank": 64,
+        "of": 81,
+        "selected_top": false,
+        "avg_share": 0.012345679012345678
+      },
+      {
+        "fold": 1,
+        "gain_share": 0.0026994367525888527,
+        "rank": 71,
+        "of": 81,
+        "selected_top": false,
+        "avg_share": 0.012345679012345678
+      },
+      {
+        "fold": 2,
+        "gain_share": 0.0003158028001363339,
+        "rank": 77,
+        "of": 81,
+        "selected_top": false,
+        "avg_share": 0.012345679012345678
+      }
+    ],
+    "pass": true,
+    "edge_with_canary": {
+      "ic_mean": 0.044658776982898996,
+      "ic_ci": [
+        0.03432297758059232,
+        0.055553706515111476
+      ],
+      "days": 4314,
+      "top5_gross_mean": 0.00412105039549662,
+      "top5_ci": [
+        0.0027391715256807093,
+        0.005597515109235274
+      ],
+      "rebalances": 863
+    }
+  },
+  "seconds": 88,
+  "checks": {
+    "label_windows": true,
+    "news_strict": true,
+    "price_perturbation": true,
+    "reproduce": true,
+    "shuffled": true,
+    "canary": true
+  },
+  "pass": true
+}

@@ -1,0 +1,58 @@
+{
+  "h": 5,
+  "set": "rank (CANDIDATES + ALPHA)",
+  "ran_at": "2026-11-28T17:41:30",
+  "git_commit": "27b852d-dirty",
+  "timestamps": {
+    "label_windows": {
+      "pass": true,
+      "end_after_date": true,
+      "end_is_row_t_plus_h": true,
+      "fwd_max_abs_err": 1.8457457784393227e-15,
+      "rows": 234622
+    },
+    "news_strict": {
+      "pass": true,
+      "note": "SYNTHETIC news rows; news_tone_1 on day t equals the tone of day t-1"
+    },
+    "price_perturbation": {
+      "stocks": [
+        "M&M",
+        "ADANIPORTS",
+        "HINDALCO",
+        "TRENT",
+        "TMPV",
+        "SUNPHARMA",
+        "MARUTI",
+        "ULTRACEMCO"
+      ],
+      "features_checked": 79,
+      "cutoffs": [
+        {
+          "k": "2019-10-15",
+          "features_moved_before_k": [],
+          "features_changed_after_k": 72
+        },
+        {
+          "k": "2023-12-04",
+          "features_moved_before_k": [],
+          "features_changed_after_k": 72
+        }
+      ],
+      "pass": true,
+      "seconds": 7
+    },
+    "source_rules": {
+      "nse_features (delivery %, F&O OI, PCR)": "NSE publishes the day-t files after the close (about 18:00-20:00 IST); they are joined on date t and used for an entry at the t+1 open (09:15 IST): before the label starts.",
+      "nse_participants (FII/DII/client index-futures positions)": "published after the day-t close; same rule.",
+      "earnings (earn_in_2, days_since_earn)": "earn_in_2 looks up to 2 sessions ahead at the stored results date. SEBI LODR Reg. 29 requires the board-meeting date to be announced at least 2 working days ahead, so the date is public at decision time when the stored date equals the meeting date. WARN: the stored date is the results date from yfinance, not the intimation timestamp; a rescheduled meeting could leak. Not used by the `rank` set tested here (EXT only).",
+      "news (Google News RSS + FinBERT)": "merged strictly as of the day before (tested above)."
+    }
+  },
+  "checks": {
+    "label_windows": true,
+    "news_strict": true,
+    "price_perturbation": true
+  },
+  "pass": true
+}

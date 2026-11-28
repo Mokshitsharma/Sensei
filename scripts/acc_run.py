@@ -42,6 +42,7 @@ paths.setup_env()
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
+from src.acc import holdout_guard, mlog  # noqa: E402
 from src.acc import trades as TR  # noqa: E402
 from src.acc.alpha import ALPHA, alpha_features  # noqa: E402
 from src.acc.costs import COST_PER_SIDE, STRESS_COST_PER_SIDE  # noqa: E402
@@ -108,6 +109,17 @@ def log_exp(h: int, stage: str, name: str, cfg: dict, res: dict) -> None:
            "win_rate": a.get("win_rate"), "edge": a.get("edge"), "edge_lo": a.get("edge_lo"),
            "exp_next_open_long": (t.get("next_open|nostop|long") or {}).get("expectancy")}
     pd.DataFrame([row]).to_csv(EXP_LOG, mode="a", header=not EXP_LOG.exists(), index=False)
+    q = question(h, stage)
+    mlog.log_run(q, f"h{h}|{stage}|{name}", {"h": h, "stage": stage, "exp": name, "config": cfg},
+                 {"A": a, "trades": t, **{k: v for k, v in res.items() if isinstance(v, (int, float))}},
+                 data=[paths.prices_parquet()], source="acc_run.py", is_trial=stage not in ("holdout", "final", "final_ev"))
+
+
+def question(h: int, stage: str) -> str:
+    """Research question a run belongs to (trial counter for the deflated Sharpe)."""
+    if stage in ("rank", "rank_sim"):
+        return "swing_rank" if h <= 21 else "long_rank"
+    return f"touch_h{h}"
 
 
 # ------------------------------------------------------------------ data
@@ -297,6 +309,7 @@ def dev_rows(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def holdout_rows(df: pd.DataFrame) -> pd.DataFrame:
+    holdout_guard.check(f"holdout rows ({len(df)} frame rows)")
     return df[(df["date"] >= HOLD_START) & df["fwd"].notna()].reset_index(drop=True)
 
 
@@ -436,9 +449,10 @@ def evaluate(rows: pd.DataFrame, pub: pd.DataFrame, h: int, ks) -> dict:
 def stage_frame(h: int, args) -> None:
     t0 = time.time()
     df = frame(h)
-    dv, ho = dev_rows(df), holdout_rows(df)
+    dv = dev_rows(df)
+    hd = df.loc[df["date"] >= HOLD_START, "date"]  # dates only: no holdout labels are read
     print(f"h={h}: {len(df)} rows, dev {len(dv)} ({dv['date'].min().date()}..{dv['date'].max().date()}), "
-          f"holdout {len(ho)} ({ho['date'].min().date()}..{ho['date'].max().date()}), {time.time() - t0:.0f}s")
+          f"holdout {len(hd)} rows ({hd.min().date()}..{hd.max().date()}), {time.time() - t0:.0f}s")
 
 
 def stage_cv(h: int, args) -> None:
@@ -790,6 +804,19 @@ def stage_ev(h: int, args) -> None:
 TOP_N = 5
 
 
+def rank_series(d: pd.DataFrame, score: str = "score") -> pd.DataFrame:
+    """Per-rebalance returns (ls, lx, ls_gross) of rows already thinned to rebalance dates."""
+    rows = []
+    for dt, g in d.groupby("date"):
+        if len(g) < 2 * TOP_N:
+            continue
+        g = g.sort_values(score)
+        top, bot = g["ex"].iloc[-TOP_N:].mean(), g["ex"].iloc[:TOP_N].mean()
+        rows.append({"date": dt, "ls": top - bot - 4 * COST_PER_SIDE, "lx": top - 2 * COST_PER_SIDE,
+                     "ls_gross": top - bot})
+    return pd.DataFrame(rows)
+
+
 def rank_portfolios(d: pd.DataFrame, h: int, score: str = "score") -> dict:
     """d: rows with date, ticker, ex (h-day excess log return), score.
     Non-overlapping rebalances every h trading days."""
@@ -799,15 +826,7 @@ def rank_portfolios(d: pd.DataFrame, h: int, score: str = "score") -> dict:
     ic = d.groupby("date").apply(lambda g: g[score].rank().corr(g["ex"].rank()) if len(g) > 10 else np.nan).dropna()
     out = {"rebalances": int(d["date"].nunique()), "ic_mean": float(ic.mean()) if len(ic) else None,
            "ic_ir": float(ic.mean() / ic.std()) if len(ic) > 2 and ic.std() > 0 else None}
-    rows = []
-    for dt, g in d.groupby("date"):
-        if len(g) < 2 * TOP_N:
-            continue
-        g = g.sort_values(score)
-        top, bot = g["ex"].iloc[-TOP_N:].mean(), g["ex"].iloc[:TOP_N].mean()
-        rows.append({"date": dt, "ls": top - bot - 4 * COST_PER_SIDE, "lx": top - 2 * COST_PER_SIDE,
-                     "ls_gross": top - bot})
-    pr = pd.DataFrame(rows)
+    pr = rank_series(d, score)
     for col in ("ls", "lx", "ls_gross"):
         if pr.empty:
             break
@@ -822,10 +841,37 @@ def rank_portfolios(d: pd.DataFrame, h: int, score: str = "score") -> dict:
     return out
 
 
-def stage_rank(h: int, args) -> None:
-    """Cross-sectional ranking: LightGBM regressor on h-day excess return; nested CV."""
+RANK_PARAMS = {"objective": "regression", "learning_rate": 0.03, "num_leaves": 15, "min_child_samples": 1000,
+               "feature_fraction": 0.7, "bagging_fraction": 0.7, "bagging_freq": 1, "lambda_l2": 5.0, "verbose": -1,
+               "seed": 42, "num_threads": 3}
+
+
+def rank_cv(dev: pd.DataFrame, folds, h: int, pool: list[str], label: str = "ex",
+            train_label=None) -> tuple[pd.DataFrame, list[pd.Series]]:
+    """Nested CV of the ranking regressor. Per fold: rank `pool` by gain on the training rows,
+    keep the top N_SEL + sector, refit, score the test rows. train_label(tr) may replace the
+    training target (leak tests); scoring is always against the real rows.
+    Returns OOF (rid, score, fold) and each fold's selection-model gain table."""
     import lightgbm as lgb
 
+    p = RANK_PARAMS
+    parts, gains = [], []
+    for i, s in enumerate(folds):
+        tr = strided(dev.iloc[s.train], h).dropna(subset=[label])
+        y = tr[label] if train_label is None else train_label(tr)
+        te = dev.iloc[s.test]
+        b0 = lgb.train(p, lgb.Dataset(tr[pool], y, categorical_feature=["sector"]), num_boost_round=150)
+        g = pd.Series(b0.feature_importance("gain"), index=pool).sort_values(ascending=False)
+        gains.append(g)
+        feats = list(dict.fromkeys(list(g.index[:N_SEL]) + ["sector"]))
+        b = lgb.train(p, lgb.Dataset(tr[feats], y, categorical_feature=["sector"]), num_boost_round=300)
+        parts.append(pd.DataFrame({"rid": te["rid"].to_numpy(), "score": b.predict(te[feats]), "fold": i}))
+        print(f"h={h} rank fold {i + 1}/{len(folds)}", flush=True)
+    return pd.concat(parts, ignore_index=True), gains
+
+
+def stage_rank(h: int, args) -> None:
+    """Cross-sectional ranking: LightGBM regressor on h-day excess return; nested CV."""
     ext = args.exp == "ext"
     out = hdir(h, "rank_ext" if ext else "rank")
     df = load(h)
@@ -834,24 +880,16 @@ def stage_rank(h: int, args) -> None:
     cal_days = pd.DatetimeIndex(sorted(df["date"].unique()))
     folds = covering_splits(cpcv_splits(dev["date"], dev["end"], cal_days, n_groups=6, k_test=2, embargo=h))
     pool = CANDIDATES + ALPHA + (EXT if ext else [])
-    p = {"objective": "regression", "learning_rate": 0.03, "num_leaves": 15, "min_child_samples": 1000,
-         "feature_fraction": 0.7, "bagging_fraction": 0.7, "bagging_freq": 1, "lambda_l2": 5.0, "verbose": -1,
-         "seed": 42, "num_threads": 3}
-    parts = []
-    for i, s in enumerate(folds):
-        tr = strided(dev.iloc[s.train], h).dropna(subset=["ex"])
-        te = dev.iloc[s.test]
-        b0 = lgb.train(p, lgb.Dataset(tr[pool], tr["ex"], categorical_feature=["sector"]), num_boost_round=150)
-        g = pd.Series(b0.feature_importance("gain"), index=pool).sort_values(ascending=False)
-        feats = list(dict.fromkeys(list(g.index[:N_SEL]) + ["sector"]))
-        b = lgb.train(p, lgb.Dataset(tr[feats], tr["ex"], categorical_feature=["sector"]), num_boost_round=300)
-        parts.append(pd.DataFrame({"rid": te["rid"].to_numpy(), "score": b.predict(te[feats]), "fold": i}))
-        print(f"h={h} rank fold {i + 1}/{len(folds)}", flush=True)
-    oof = pd.concat(parts, ignore_index=True)
+    p = RANK_PARAMS
+    oof, _ = rank_cv(dev, folds, h, pool)
     oof.to_parquet(out / "oof.parquet", index=False)
     d = dev[["rid", "date", "ticker", "ex"]].merge(oof, on="rid")
     res = rank_portfolios(d, h)
     write_json(out / "cv.json", res)
+    for c in ("ls", "lx"):
+        mlog.log_run(question(h, "rank"), f"h{h}|rank|{'ext' if ext else 'base'}|{c}", {"h": h, "exp": args.exp, "portfolio": c,
+                     "params": p, "top_n": TOP_N}, {**res.get(c, {}), "ic_mean": res.get("ic_mean")},
+                     data=[paths.prices_parquet()], source="acc_run.py rank")
     for c in ("ls", "lx"):
         r = res.get(c, {})
         print(f"h={h} RANK {c}: rebal={r.get('n')} mean={_fmt(r.get('mean'), nd=3)} t={r.get('t_stat') and round(r['t_stat'], 2)} "
@@ -919,9 +957,12 @@ def stage_final_ev(h: int, args) -> None:
     sides = ("up",) if sname == "long" else SIDES
     out = hdir(h, name)
     df = load(h)
-    dev, ho = dev_rows(df), holdout_rows(df)
+    dev = dev_rows(df)
     oof = pd.read_parquet(out / "oof.parquet")
-    if args.dry:  # rehearsal: last 6 dev months act as the holdout; the real one is untouched
+    if not args.dry:
+        with holdout_guard.unseal(f"final_ev h={h} {name} {rule} (pre-registered one-shot test)"):
+            ho = holdout_rows(df)
+    else:  # rehearsal: last 6 dev months act as the holdout; the real one is untouched
         cut = HOLD_START - pd.DateOffset(months=6)
         ho = dev[dev["date"] >= cut].reset_index(drop=True)
         dev = dev[dev["end"] < cut].reset_index(drop=True)
@@ -987,6 +1028,8 @@ def stage_refit_ev(h: int, args) -> None:
     if not fin:
         raise SystemExit("run final_ev first")
     cfg = EXPS[name]
+    if not (hdir(h) / "holdout_done.json").exists():
+        holdout_guard.check("holdout labels for refit_ev (final_ev not recorded)")
     df = load(h)
     tr = strided(df[df["fwd"].notna()].reset_index(drop=True), h)
     params = v1_params(h) if cfg.get("params") == "v1" else {}
@@ -1023,6 +1066,8 @@ def stage_refit(h: int, args) -> None:
     fin = read_json(out / "final.json")
     if not fin:
         raise SystemExit("run `final` first: production models come from the evaluated config only")
+    if not (hdir(h) / "holdout_done.json").exists():
+        holdout_guard.check("holdout labels for refit (holdout not recorded)")
     df = load(h)
     allrows = df[df["fwd"].notna()].reset_index(drop=True)
     dev = dev_rows(df)
