@@ -46,4 +46,17 @@ Open issues:
 - Wired into `scripts/daily_forward.cmd` (weekdays 16:30 IST task `\Sensei\ForwardDaily`): score + precompute daily, monitor Fridays. First live calls on the next weekday run after ingest.
 - Open: reward:risk of the frozen h5 setup is about 0.5 (1σ target vs. 1×ATR√5 stop); news.parquet still missing although `news_rss.py build` runs daily (not investigated); drift alerts need Telegram (Phase 5).
 
-## Next: Phase 4 (learning from other platforms)
+## Phase 4: learning from other platforms (done 2026-11-28, waiting for "continue")
+
+- Access decisions in `brain/SOURCES.md`, enforced by `config/external_sources.json`.
+  Enabled: NSE bulk/block deal CSVs. Skipped: Google News RSS (robots.txt disallows /rss/), Google Trends (terms),
+  Reddit (needs a registered API app), NSE website APIs (bot protection). Publisher RSS (ET, Moneycontrol,
+  Business Standard, Mint): robots.txt allows the feeds, terms not readable by the agent -> disabled until the owner reviews.
+- `src/external/` (store, collect, parse: regex + optional Groq via GROQ_API_KEY into a Pydantic schema, benchmark).
+  `scripts/collect_external.py daily|benchmark`, in `scripts/daily_forward.cmd` (daily; benchmark Fridays).
+- DuckDB `SENSEI_HOME/data/external.duckdb`; first run 2026-11-28: 126 deal rows (27 Nov), 0 in the 58-stock universe.
+- Point in time: collected_at on every row; a headline is a call only if collected within 2 days of publication.
+- Existing `scripts/news_rss.py` uses Google News RSS, which robots.txt disallows: owner to decide.
+- Not built (by the rules above): corporate announcements, insider trades, Trends, Reddit.
+
+## Next: Phase 5 (daily automation and delivery)

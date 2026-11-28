@@ -1,0 +1,22 @@
+{
+  "nse_deals": {
+    "enabled": true,
+    "files": {
+      "bulk": "https://nsearchives.nseindia.com/content/equities/bulk.csv",
+      "block": "https://nsearchives.nseindia.com/content/equities/block.csv"
+    },
+    "tos_checked": "robots.txt: none served; terms page not readable from the agent (2026-11-28); owner to confirm"
+  },
+  "rss": {
+    "economictimes_stocks": {"url": "https://economictimes.indiatimes.com/markets/stocks/rssfeeds/2146842.cms", "enabled": false, "tos_checked": ""},
+    "moneycontrol_buzzing": {"url": "https://www.moneycontrol.com/rss/buzzingstocks.xml", "enabled": false, "tos_checked": ""},
+    "business_standard_markets": {"url": "https://www.business-standard.com/rss/markets-106.rss", "enabled": false, "tos_checked": ""},
+    "livemint_markets": {"url": "https://www.livemint.com/rss/markets", "enabled": false, "tos_checked": ""}
+  },
+  "skipped": {
+    "google_news_rss": "robots.txt disallows /rss/ for all agents",
+    "google_trends": "Google terms bar automated access outside published APIs",
+    "reddit": "needs a registered Data API app (owner)",
+    "nse_api_announcements_pit": "behind bot protection (cookies); not bypassed"
+  }
+}
