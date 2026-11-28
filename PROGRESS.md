@@ -36,5 +36,14 @@ Open issues:
 - Note: at h=1 the calibrated ECE (about 0.015) is worse than the raw score's (about 0.004); the frozen method stays; noted for Phase 3 (label rule uses the calibrated numbers that pass the bar).
 - Conformal prediction (optional in the brief) not done.
 
-## Next: Phase 3 (signals and product data)
-Label rule must be pre-registered first. Use only (h, label) models marked calibrated in `results/forecast/h*/cv.json`.
+## Phase 3: signals and product data (done 2026-11-28, waiting for "continue")
+
+- Label rule `src/forecast/signals.py`; pre-registration `brain/PREREG/2026-11-28-label-rule.md` committed 70de6f4 before use, approved + frozen aeac2fc.
+- CV test (`forecast_live.py evaluate` -> `results/forecast/labels_cv.json`): PASS. Monotonic mean excess, Strong Bullish minus Strong Bearish spread 0.410% per 5 sessions, CI (0.216%, 0.593%), before costs. Strong Bearish mean 5-day return is still positive: "bearish" = likely to lag, not to fall.
+- Production models: 36 calibrated (h, label) models + h5 ranking, dev rows only, `SENSEI_HOME/models/forecast/`, fingerprint 8c8c7a1b9b129f99 (sha256-checked on load).
+- Evening calls: `forecast_live.py precompute` -> DuckDB `SENSEI_HOME/data/forecast_calls.duckdb` (calls, scores) + `results/forecast/live/calls_latest.json`. Refuses partial or > 4-day-old bars; refuses a second run per day. Dry run on 2026-11-20 bars: 58 calls OK.
+- Auto-scoring `forecast_live.py score`; weekly drift check `forecast_live.py monitor` (ECE > 0.05 or PSI > 0.25).
+- Wired into `scripts/daily_forward.cmd` (weekdays 16:30 IST task `\Sensei\ForwardDaily`): score + precompute daily, monitor Fridays. First live calls on the next weekday run after ingest.
+- Open: reward:risk of the frozen h5 setup is about 0.5 (1σ target vs. 1×ATR√5 stop); news.parquet still missing although `news_rss.py build` runs daily (not investigated); drift alerts need Telegram (Phase 5).
+
+## Next: Phase 4 (learning from other platforms)

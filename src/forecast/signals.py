@@ -65,6 +65,25 @@ PHRASES = {
     "sector_rel_21": ("outperforming its sector this month", "underperforming its sector this month"),
     "sector_rel_vol": ("more volatile than its sector", "less volatile than its sector"),
     "breadth_50": ("most Nifty stocks above their 50-day average", "few Nifty stocks above their 50-day average"),
+    "dist_52w_low": ("far above its 52-week low", "close to its 52-week low"),
+    "ret_10": ("gains over the last two weeks", "losses over the last two weeks"),
+    "ret_126": ("a strong half-year", "a weak half-year"),
+    "rel_252": ("beating the Nifty over a year", "lagging the Nifty over a year"),
+    "rank_ret_63": ("a top 3-month performer among the 58", "a bottom 3-month performer among the 58"),
+    "rank_ret_252": ("a top 1-year performer among the 58", "a bottom 1-year performer among the 58"),
+    "vol_63": ("high 3-month volatility", "low 3-month volatility"),
+    "dist_ema50": ("above its 50-day average", "below its 50-day average"),
+    "macd_hist_pct": ("positive MACD momentum", "negative MACD momentum"),
+    "ret_1": ("up yesterday", "down yesterday"),
+    "gap": ("opened higher yesterday", "opened lower yesterday"),
+    "range_pct": ("a wide range yesterday", "a narrow range yesterday"),
+    "close_loc": ("closed near the day's high", "closed near the day's low"),
+    "z_20": ("stretched above its 20-day mean", "stretched below its 20-day mean"),
+    "z_50": ("stretched above its 50-day mean", "stretched below its 50-day mean"),
+    "adv_share": ("most stocks rose yesterday", "most stocks fell yesterday"),
+    "vol_ratio": ("short-term volatility above long-term", "short-term volatility below long-term"),
+    "support_strength": ("strong support nearby", "weak support"),
+    "resistance_strength": ("strong resistance overhead", "weak resistance"),
     "dist_support": ("far above support", "close to support"),
     "dist_resistance": ("close to resistance", "far from resistance"),
 }
@@ -78,7 +97,7 @@ def reasons(contrib: pd.Series, values: pd.Series, medians: pd.Series, n: int = 
         if f == "sector":
             continue
         hi = bool(values.get(f, np.nan) >= medians.get(f, np.nan))
-        ph = PHRASES.get(f, (f"high {f}", f"low {f}"))[0 if hi else 1]
+        ph = PHRASES.get(f, (f"a high {f} reading (price-pattern feature)", f"a low {f} reading (price-pattern feature)"))[0 if hi else 1]
         out.append(f"{ph} ({'supports' if contrib[f] > 0 else 'weighs on'} the up case)")
         if len(out) == n:
             break

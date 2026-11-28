@@ -213,6 +213,8 @@ def cmd_precompute(a) -> int:
     df = pd.DataFrame(rows)
     if a.dry:  # code check: nothing saved to the live DB or the live JSON
         print(f"dry: {len(df)} calls for {asof.date()}; labels {df['label'].value_counts().to_dict()}")
+        top = max(cards, key=lambda c: c["S"])
+        print(json.dumps({**top, "ladder": [x for x in top["ladder"] if x["h"] == 5]}, indent=1, default=str))
         return 0
     con = calls.connect()
     n = calls.save_calls(con, df)

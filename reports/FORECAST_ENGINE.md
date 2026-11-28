@@ -1,6 +1,6 @@
 # Sensei forecast engine (Phase 2, CV only)
 
-Generated 2026-11-28 18:30 by `scripts/forecast_report.py` from `SENSEI_HOME/results/forecast`. Rules: `brain/PREREG/2026-11-28-forecast-engine.md` (approved, frozen). Development rows only; the holdout was not used.
+Generated 2026-11-28 19:48 by `scripts/forecast_report.py` from `SENSEI_HOME/results/forecast`. Rules: `brain/PREREG/2026-11-28-forecast-engine.md` (approved, frozen). Development rows only; the holdout was not used.
 
 > Educational research, not investment advice. Distributing stock recommendations in India may require SEBI Research Analyst registration.
 
@@ -192,4 +192,22 @@ Absolute return per rebalance vs. baselines (same dates, before costs for the ba
 Old vs. retrained scores: pooled correlation 0.872, mean daily rank correlation 0.826, top-5 overlap 64.6%. The two simulators agree and the calendar fix moves little; retraining on slightly different data changes about a third of the daily picks and most of the edge. The old swing result was not robust to model re-fit noise.
 
 **Pre-registered pick:** none eligible: no holdout use, levers stay research only.
+
+## 3. Label rule (h = 5, CV)
+
+Rule and pass bar: `brain/PREREG/2026-11-28-label-rule.md` (approved, frozen). Labels are relative to the 58 stocks on each day, with an absolute gate (bullish needs P(up) > P(down)). Excess = 5-session return over the same-day universe, before costs.
+
+| label | rows | share | mean 5-day return | mean excess | up 1σ touched | down 1σ touched | target first | stop first |
+|---|---|---|---|---|---|---|---|---|
+| Strong Bullish | 21313 | 9.3% | 0.616% | 0.207% | 45.0% | 34.8% | 44.5% | 10.5% |
+| Bullish | 46835 | 20.5% | 0.519% | 0.103% | 40.1% | 31.8% | 39.5% | 10.9% |
+| Neutral | 121265 | 53.1% | 0.309% | -0.040% | 33.2% | 29.3% | 32.8% | 11.1% |
+| Bearish | 25903 | 11.4% | 0.132% | -0.075% | 29.8% | 29.5% | 29.4% | 12.9% |
+| Strong Bearish | 12873 | 5.6% | 0.074% | -0.194% | 23.8% | 24.8% | 23.7% | 11.2% |
+
+Mean excess rises in step from Strong Bearish to Strong Bullish: yes. Daily Strong Bullish − Strong Bearish spread 0.410% per 5 sessions, 95% CI (0.216%, 0.593%) over 3064 days. Result: **PASS**.
+
+Reading: the labels sort stocks in the right order, but the spread is before costs and the trading levers in section 2 (which trade the same ranking) did not survive costs and the pre-registered bars. The labels are a calibrated research view, not a tested trading strategy.
+
+Strong Bearish stocks had a mean 5-session return of 0.074% (still positive): a bearish label means likely to lag the other 57, not likely to fall. The product copy must say this.
 

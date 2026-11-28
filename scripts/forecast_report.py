@@ -111,6 +111,30 @@ def main() -> int:
                   "to model re-fit noise."]
         pick = lv.get("pick")
         L += ["", f"**Pre-registered pick:** {pick['trial'] + ' (holdout needs the owner’s approval)' if pick else 'none eligible: no holdout use, levers stay research only.'}", ""]
+    f = RES / "labels_cv.json"
+    if f.exists():
+        lc = json.loads(f.read_text())
+        L += ["## 3. Label rule (h = 5, CV)", "",
+              "Rule and pass bar: `brain/PREREG/2026-11-28-label-rule.md` (approved, frozen). Labels are relative to "
+              "the 58 stocks on each day, with an absolute gate (bullish needs P(up) > P(down)). Excess = 5-session "
+              "return over the same-day universe, before costs.", "",
+              "| label | rows | share | mean 5-day return | mean excess | up 1σ touched | down 1σ touched | target first | stop first |",
+              "|---|---|---|---|---|---|---|---|---|"]
+        for b in reversed(lc["by_label"]):
+            L.append(f"| {b['label']} | {b['n']} | {pct(b['share'], 1)} | {pct(b['mean_fwd'], 3)} | {pct(b['mean_excess'], 3)} | "
+                     f"{pct(b['hit_up_1'], 1)} | {pct(b['hit_dn_1'], 1)} | {pct(b['target_first'], 1)} | {pct(b['stop_first'], 1)} |")
+        L += ["", f"Mean excess rises in step from Strong Bearish to Strong Bullish: {'yes' if lc['monotonic_excess'] else 'no'}. "
+              f"Daily Strong Bullish − Strong Bearish spread {pct(lc['spread_mean'], 3)} per 5 sessions, 95% CI "
+              f"({pct(lc['spread_ci'][0], 3)}, {pct(lc['spread_ci'][1], 3)}) over {lc['spread_days']} days. "
+              f"Result: **{'PASS' if lc['pass'] else 'FAIL'}**.", "",
+              "Reading: the labels sort stocks in the right order, but the spread is before costs and the "
+              "trading levers in section 2 (which trade the same ranking) did not survive costs and the "
+              "pre-registered bars. The labels are a calibrated research view, not a tested trading strategy."]
+        sb = next(b for b in lc["by_label"] if b["label"] == "Strong Bearish")
+        L += ["", f"Strong Bearish stocks had a mean 5-session return of {pct(sb['mean_fwd'], 3)} "
+              f"({'still positive' if sb['mean_fwd'] > 0 else 'negative'}): a bearish label means "
+              f"{'likely to lag the other 57, not likely to fall' if sb['mean_fwd'] > 0 else 'likely to fall'}. "
+              "The product copy must say this.", ""]
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text("\n".join(L) + "\n", encoding="utf-8")
     print("wrote", REPORT)

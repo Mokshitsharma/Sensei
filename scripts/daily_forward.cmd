@@ -5,6 +5,7 @@ rem   2. scripts\targets_forward.py log  log today's published targets (refuses 
 rem   3. scripts\targets_forward.py score
 rem   3b. accuracy v2: NSE files + news refresh (earnings on Fridays), then
 rem       scripts\acc_forward.py log / score (models from acc_run.py refit)
+rem   3c. scripts\forecast_live.py score / precompute (Fridays: monitor)
 rem   4. Fridays: scripts\targets_weekly.py
 rem   5. scripts\precompute_signals.py horizon-model signals 1W..5Y (results\live\signals.json)
 rem   6. scripts\export_web.py          app JSON (deploy\data v2 + v3) + verifier prices (deploy\prices)
@@ -74,6 +75,11 @@ echo ==== %DATE% %TIME% acc_forward log + score >> "%LOG%"
 echo ==== %DATE% %TIME% rank_forward: 6-month top-5 picks, once a month >> "%LOG%"
 "%PY%" scripts\rank_forward.py log >> "%LOG%" 2>&1
 "%PY%" scripts\rank_forward.py score >> "%LOG%" 2>&1
+echo ==== %DATE% %TIME% forecast engine: score matured calls, then today's calls (refuses stale or partial bars) >> "%LOG%"
+"%PY%" scripts\forecast_live.py score >> "%LOG%" 2>&1
+"%PY%" scripts\forecast_live.py precompute >> "%LOG%" 2>&1
+if errorlevel 1 echo ==== forecast precompute did not publish today >> "%LOG%"
+if /i "%DOW%"=="Friday" "%PY%" scripts\forecast_live.py monitor >> "%LOG%" 2>&1
 if /i "%DOW%"=="Friday" (
   echo ==== %DATE% %TIME% targets_weekly >> "%LOG%"
   "%PY%" scripts\targets_weekly.py >> "%LOG%" 2>&1
