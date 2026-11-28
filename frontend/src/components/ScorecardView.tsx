@@ -6,7 +6,7 @@ import { Card } from "./ui/Card";
 import { Badge } from "./ui/Badge";
 import { StatTile } from "./ui/StatTile";
 import {
-  NA, SEBI_DISCLAIMER, getForecast, pct, spct,
+  LABEL_LEGEND, NA, SEBI_DISCLAIMER, getForecast, pct, spct,
   type Benchmark, type Paper, type Scorecard, type Status,
 } from "@/lib/forecast";
 
@@ -78,6 +78,15 @@ export function ScorecardView() {
           {st.published === false && "(no new session to publish)"}
         </p>
       )}
+      <Card title="How to read labels">
+        <p className="text-sm">{LABEL_LEGEND}</p>
+        <ul className="mt-2 list-disc pl-5 text-sm text-muted space-y-0.5">
+          <li>Strength 1-5 says how far the stock sits from the middle of today&apos;s ranking, not how big the move will be.</li>
+          <li>Probabilities are calibrated on cross-validation: for the 1-week models, predicted and observed hit rates differ by at most 3 percentage points on average (ECE ≤ 0.03; reports/FORECAST_ENGINE.md). The live check is the calibration chart below.</li>
+          <li>Reward:risk compares the 1σ target with the ATR stop. Its median is below 1, so a typical stop is further away than the target; read it together with the probability.</li>
+        </ul>
+      </Card>
+
       <Card title="Live hit rates by label (1-week calls, net of 0.30% round trip)">
         {loading ? <p className="text-sm text-muted">Loading…</p> : !sc?.scored ? (
           <p className="text-sm text-muted">No call has been scored yet. A call is scored automatically 5 sessions after it is made.</p>

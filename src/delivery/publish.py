@@ -130,8 +130,12 @@ def stock_text(card: dict) -> str:
     if tr:
         lines.append(f"Track record (CV, this stock and label): {int(tr['n'])} calls, worked {tr['worked']:.0%}, "
                      f"mean excess {tr['mean_excess']:+.2%}")
-    if "Bearish" in card["label"]:
-        lines.append("Bearish = likely to lag the other 57 stocks, not necessarily to fall.")
+    from src.forecast.signals import label_note, rr_note
+
+    lines.append(card.get("label_note") or label_note(card["label"]))
+    note = card.get("rr_note") or rr_note(card.get("reward_risk"))
+    if note:
+        lines.append(note)
     lines.append(DISCLAIMER)
     return "\n".join(lines)
 
@@ -141,8 +145,11 @@ def top_text(cards: list[dict], n: int = 5) -> str:
     bull = [c for c in s if "Bullish" in c["label"]][:n]
     bear = [c for c in reversed(s) if "Bearish" in c["label"]][:n]
     f = lambda c: f"{_name(c['ticker'])} {c['label']} {c['strength']}/5, P(up 1σ) {c['p_up']:.0%}"  # noqa: E731
-    return ("Top bullish:\n" + "\n".join(f"  {f(c)}" for c in bull) + "\nTop bearish (likely to lag):\n"
-            + "\n".join(f"  {f(c)}" for c in bear))
+    from src.forecast.signals import LEGEND
+
+    return ("Top bullish (likely to beat the others):\n" + "\n".join(f"  {f(c)}" for c in bull)
+            + "\nTop bearish (likely to lag the others, not necessarily fall):\n"
+            + "\n".join(f"  {f(c)}" for c in bear) + "\n" + LEGEND)
 
 
 def brief_text(latest: dict, prev: dict | None, watchlist: list[str], score: dict) -> str:

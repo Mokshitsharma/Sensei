@@ -99,3 +99,14 @@ Change 2026-11-28 (owner): Telegram not wanted now. Code kept; brief + poll cron
 - Full suite: 227 passed, 3 failed (`test_unlock.py`, also failing at 27b852d: date-dependent).
 
 ## All phases done. Pending owner actions: see `reports/SUMMARY.md`.
+
+## Next session (go-live brief), task group A: done 2026-11-28, waiting for "continue"
+
+- Relative-label wording in one place (`src/forecast/signals.py` LEGEND / label_note / rr_note, mirrored in
+  `frontend/src/lib/forecast.ts`): forecast card (legend + tooltip + per-label note), /scorecard "How to read labels",
+  calls JSON (`labels_legend`, `label_note`, `rr_note`), bot texts, weekly report, API root, README.
+- Reward:risk shown as is; below 1 -> neutral note "the stop is further from today's price than the target".
+- Disclaimer (educational + SEBI RA): shared footer (every AppShell page), landing page, stock card, scorecard,
+  API root `GET /` (new), weekly report, reports. Redirect-only pages have no content.
+- `tests/test_unlock.py`: frozen clock (1 h before the committed data's next-session expiry). Suite 227 passed / 3 failed -> 230 passed.
+- README top: what Sensei is now + links to AUDIT / FORECAST_ENGINE / SUMMARY + Limitations anchor.

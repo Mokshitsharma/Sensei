@@ -140,6 +140,19 @@ app.include_router(unlock_routes.router, prefix="/api")
 DISCLAIMER = "Sensei AI is for education and research only. It is not investment advice."
 
 
+DISCLAIMER = ("Educational research, not investment advice. Distributing stock recommendations in India may "
+              "require SEBI Research Analyst registration.")
+
+
+@app.get("/")
+def root():
+    """API root: what this is, the disclaimer, and where to look."""
+    return {"name": "Sensei API", "disclaimer": DISCLAIMER,
+            "labels": "Labels are relative: Bearish = likely to lag the other stocks in Sensei's 58-stock universe, "
+                      "not necessarily to fall; Bullish = likely to beat them.",
+            "health": "/api/live", "docs": "/docs"}
+
+
 @app.get("/api/health")
 def health():
     return {"status": "ok", "disclaimer": DISCLAIMER}

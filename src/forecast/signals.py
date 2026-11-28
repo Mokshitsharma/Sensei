@@ -14,6 +14,24 @@ import numpy as np
 import pandas as pd
 
 LABELS = ["Strong Bearish", "Bearish", "Neutral", "Bullish", "Strong Bullish"]
+
+# User-facing wording (also mirrored in frontend/src/lib/forecast.ts). Labels are relative, not absolute.
+LEGEND = ("Labels are relative to the other stocks in Sensei's 58-stock universe on the same day: Bullish = likely "
+          "to beat them over the next week; Bearish = likely to lag them, not necessarily to fall; Neutral = no clear "
+          "edge either way.")
+RR_NOTE = "Reward:risk is below 1: the stop is further from today's price than the target."
+
+
+def label_note(label: str) -> str:
+    if "Bearish" in label:
+        return "Likely to lag the other 57 stocks over the next week, not necessarily to fall."
+    if "Bullish" in label:
+        return "Likely to beat the other 57 stocks over the next week; it can still fall if the whole market falls."
+    return "No clear edge against the other 57 stocks this week."
+
+
+def rr_note(rr: float | None) -> str | None:
+    return RR_NOTE if rr is not None and rr < 1 else None
 ORDER = {lab: i for i, lab in enumerate(LABELS)}
 
 

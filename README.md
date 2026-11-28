@@ -10,7 +10,15 @@ pinned: false
 
 # 🧠 Sensei AI — Intelligent Stock Analysis Platform
 
-> **Educational stock analysis platform exploring multi-model AI for Nifty 50 stocks.**
+> **Sensei is a calibrated price-target probability and stock-ranking engine for 58 NSE stocks with a live, automatically scored track record. Not a profitable trading strategy yet; see [Limitations](#sensei-v3-limitations).**
+>
+> Evidence: [audit](reports/AUDIT.md) (independent re-computation, leak tests, deflated Sharpe) · [forecast engine](reports/FORECAST_ENGINE.md) (calibration, labels, trading tests) · [summary](reports/SUMMARY.md).
+>
+> Labels are relative: **Bearish = likely to lag the other stocks in the 58-stock universe, not necessarily to fall**; Bullish = likely to beat them.
+>
+> Educational research, not investment advice. Distributing stock recommendations in India may require SEBI Research Analyst registration.
+
+The sections below "Sensei v3" describe the earlier multi-model platform (v1/v2), kept for reference.
 
 ![Python](https://img.shields.io/badge/Python-3.13-blue?style=flat-square&logo=python)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.32-red?style=flat-square&logo=streamlit)
@@ -75,11 +83,11 @@ flowchart LR
 
 **Calibration** (`reports/FORECAST_ENGINE.md`): 36 of 45 (horizon, level) models meet the pre-registered bar (ECE ≤ 0.03 and Brier skill > 0); the failures are downside levels and the 6-month horizon, which the product shows as "research".
 
-**Labels** (`reports/FORECAST_ENGINE.md`, section 3): mean 5-session excess return rises in step from Strong Bearish to Strong Bullish; the Strong Bullish − Strong Bearish spread is 0.410% per week (95% CI 0.216% to 0.593%), before costs.
+**Labels** (`reports/FORECAST_ENGINE.md`, section 3): labels are relative to the other stocks on the same day (Bearish = likely to lag them, not necessarily to fall). Mean 5-session excess return rises in step from Strong Bearish to Strong Bullish; the Strong Bullish − Strong Bearish spread is 0.410% per week (95% CI 0.216% to 0.593%), before costs.
 
 **Trading levers** (section 2): none of the 8 pre-registered levers (rebalance 5/10 days, hold bands, volatility sizing, stop/take-profit, sector cap, 6-month filter) passed; the best Deflated Sharpe was 0.228 over 29 trials. A retrain on the corrected calendar cut the old swing edge from 0.187% to 0.068% per rebalance: it was not robust.
 
-**Limitations.** The labels sort stocks but are not a tested trading strategy after costs; "bearish" means likely to lag, not to fall; reward:risk of the frozen 1-week setup has a median of 0.70 (range 0.44-1.14 on the 2026-11-20 bars, `scripts/forecast_diag.py`); news and NSE positioning features are off (news file missing); analyst feeds stay off until their terms are reviewed; the live record starts from the first cloud run; the holdout is still unused.
+<a id="sensei-v3-limitations"></a>**Limitations.** The labels sort stocks but are not a tested trading strategy after costs; labels are relative ("Bearish" = likely to lag the other stocks, not necessarily to fall); reward:risk of the frozen 1-week setup has a median of 0.70 (range 0.44-1.14 on the 2026-11-20 bars, `scripts/forecast_diag.py`); news and NSE positioning features are off (news file missing); analyst feeds stay off until their terms are reviewed; the live record starts from the first cloud run; the holdout is still unused.
 
 ---
 

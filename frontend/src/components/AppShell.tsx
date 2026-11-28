@@ -20,8 +20,9 @@ export function AppShell({
         role="note"
         className="border-t px-4 py-3 text-center text-xs opacity-70"
       >
-        Educational and research use only. Not investment advice. Model
-        signals have not beaten buy-and-hold out of sample.
+        Educational research, not investment advice. Distributing stock
+        recommendations in India may require SEBI Research Analyst registration.
+        Model signals have not beaten buy-and-hold out of sample.
       </footer>
     </div>
   );

@@ -9,6 +9,16 @@ export const SEBI_DISCLAIMER =
   "Educational research, not investment advice. Distributing stock recommendations in India may require SEBI Research Analyst registration.";
 export const NA = "—";
 
+// Same wording as src/forecast/signals.py (LEGEND, label_note, RR_NOTE). Labels are relative, not absolute.
+export const LABEL_LEGEND =
+  "Labels are relative to the other stocks in Sensei's 58-stock universe on the same day: Bullish = likely to beat them over the next week; Bearish = likely to lag them, not necessarily to fall; Neutral = no clear edge either way.";
+export const RR_NOTE = "Reward:risk is below 1: the stop is further from today's price than the target.";
+export function labelNote(l: string): string {
+  if (l.includes("Bearish")) return "Likely to lag the other 57 stocks over the next week, not necessarily to fall.";
+  if (l.includes("Bullish")) return "Likely to beat the other 57 stocks over the next week; it can still fall if the whole market falls.";
+  return "No clear edge against the other 57 stocks this week.";
+}
+
 export type Label = "Strong Bullish" | "Bullish" | "Neutral" | "Bearish" | "Strong Bearish";
 
 export interface LadderRow { h: number; side: "up" | "dn"; k: number; price: number; p: number | null }
@@ -28,6 +38,8 @@ export interface ForecastCardData {
   p_dn: number;
   p_tb: number;
   reward_risk: number | null;
+  label_note?: string;
+  rr_note?: string | null;
   model_id: string;
   ladder: LadderRow[];
   reasons: string[];

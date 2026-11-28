@@ -85,6 +85,8 @@ export default async function LandingPage() {
             <p className="mt-14 max-w-md text-xs leading-relaxed text-muted">
               Free to browse, no account needed. Sensei doesn&apos;t place trades
               or connect to a broker, and nothing here is investment advice.
+              Educational research only; distributing stock recommendations in India may
+              require SEBI Research Analyst registration.
             </p>
           </div>
 

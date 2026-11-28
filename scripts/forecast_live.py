@@ -219,6 +219,7 @@ def cmd_precompute(a) -> int:
                      "reasons": calls.to_json(why), "track": calls.to_json(track), "model_id": meta["fingerprint"],
                      "logged_at": now.tz_localize(None)})
         cards.append({**{k: v for k, v in rows[-1].items() if k not in ("ladder", "reasons", "track")},
+                      "label_note": signals.label_note(r["label"]), "rr_note": signals.rr_note(rows[-1]["reward_risk"]),
                       "ladder": ladder, "reasons": why, "track_record_cv": track})
     df = pd.DataFrame(rows)
     if a.dry:  # code check: nothing saved to the live DB or the live JSON
@@ -233,6 +234,7 @@ def cmd_precompute(a) -> int:
         return 3  # this session was already published
     out = {"asof": str(asof.date()), "model_id": meta["fingerprint"], "disclaimer": DISCLAIMER,
            "note": "P values come from calibrated models only; ladder rows with p = null are research only.",
+           "labels_legend": signals.LEGEND,
            "stocks": cards}
     (LIVE / f"calls_{asof.date()}.json").write_text(json.dumps(out, indent=1, default=str))
     (LIVE / "calls_latest.json").write_text(json.dumps(out, indent=1, default=str))

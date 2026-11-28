@@ -15,10 +15,14 @@ from api.main import app
 # A stock with a published next-session target in the committed data (changes daily).
 TICKER = next((r["ticker"] for r in A.market()["stocks"] if r["has_intraday"]), "SBILIFE.NS")
 SLUG = A.slug_for(TICKER)
+# Frozen clock: one hour before the committed data's next-session expiry (the earliest one), so the tests do not
+# depend on the day they run. test_unlock_expires_with_the_prediction moves it past the expiry itself.
+FROZEN_NOW = dt.datetime.fromisoformat(A.locked(TICKER)["intraday"]["expires_at"]) - dt.timedelta(hours=1)
 
 
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
+    monkeypatch.setattr(U, "now", lambda: FROZEN_NOW)
     monkeypatch.setenv("SENSEI_UNLOCK_DB", str(tmp_path / "unlock.db"))
     monkeypatch.delenv("DATABASE_URL", raising=False)
     U.reset_engine()

@@ -163,7 +163,10 @@ def weekly_markdown() -> str:
     mon = publish.read_site("monitor") or {}
     bm = publish.read_site("benchmark") or {}
     pp = (publish.read_site("paper") or {}).get("stats", {})
+    from src.forecast.signals import LEGEND
+
     L = [f"# Sensei weekly report ({pd.Timestamp.now(tz='Asia/Kolkata').date()})", "", f"> {publish.DISCLAIMER}", "",
+         f"How to read labels: {LEGEND}", "",
          "## Live scorecard (5-session calls, net of 0.30% round trip)", ""]
     if sc.get("scored"):
         L += ["| label | calls | target first | stop first | mean net |", "|---|---|---|---|---|"]

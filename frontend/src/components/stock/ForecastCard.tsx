@@ -5,7 +5,7 @@ import { Card } from "../ui/Card";
 import { Badge } from "../ui/Badge";
 import { StatTile } from "../ui/StatTile";
 import {
-  HORIZON_NAME, NA, SEBI_DISCLAIMER, getForecast, inr, labelTone, pct, spct,
+  HORIZON_NAME, LABEL_LEGEND, NA, RR_NOTE, SEBI_DISCLAIMER, getForecast, inr, labelNote, labelTone, pct, spct,
   type CallsLatest, type ForecastCardData,
 } from "@/lib/forecast";
 
@@ -78,16 +78,20 @@ export function ForecastCard({ ticker }: { ticker: string }) {
       ) : (
         <div className="space-y-5">
           <div className="flex flex-wrap items-center gap-3">
-            <Badge tone={labelTone(c.label)}>{c.label}</Badge>
+            <span title={LABEL_LEGEND} className="cursor-help"><Badge tone={labelTone(c.label)}>{c.label}</Badge></span>
             <Strength n={c.strength} />
-            <span className="text-xs text-muted">Relative to the other 57 stocks today (5-session view)</span>
+            <span className="text-sm">{c.label_note ?? labelNote(c.label)}</span>
           </div>
+          <p className="text-xs text-muted -mt-3">{LABEL_LEGEND}</p>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <StatTile label={`Target in 1 week (${pct(c.p_up)} chance)`} value={inr(c.target)} color="green" />
             <StatTile label={`Down level (${pct(c.p_dn)} chance)`} value={inr(c.down_level)} color="red" />
             <StatTile label="Stop-loss (1 × ATR × √5)" value={inr(c.stop)} />
             <StatTile label="Target before stop · reward:risk" value={`${pct(c.p_tb)} · ${c.reward_risk == null ? NA : c.reward_risk.toFixed(2)}`} />
           </div>
+          {c.reward_risk != null && c.reward_risk < 1 && (
+            <p className="text-xs text-muted -mt-2">{c.rr_note ?? RR_NOTE}</p>
+          )}
           <div>
             <div className="text-xs font-medium text-muted mb-2">Target ladder: chance the price touches each level within the period</div>
             <Ladder c={c} />
@@ -103,9 +107,6 @@ export function ForecastCard({ ticker }: { ticker: string }) {
               {spct(c.track_record_cv.mean_excess)} vs. the 58-stock average.
             </p>
           ) : null}
-          {c.label.includes("Bearish") && (
-            <p className="text-xs text-muted">Bearish means likely to lag the other stocks over the week, not necessarily to fall.</p>
-          )}
           <p className="text-xs text-muted">Model {c.model_id}. Probabilities shown only for models that passed the calibration bar; others are marked “research”.</p>
         </div>
       )}
