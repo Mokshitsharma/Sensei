@@ -1,6 +1,6 @@
 # Pre-registration: Phase 2 forecast engine (written 2026-11-28, before any model result)
 
-Status: DRAFT, waiting for the owner's approval. Frozen on approval; never changed after a result is seen.
+Status: APPROVED by the owner 2026-11-28 (in the Claude Code session; Telegram approval is not built yet). FROZEN.
 Only development rows are used (label resolves before 2026-05-11). The holdout (2026-05-11 to 2026-11-09) stays sealed; its single use needs a separate approval.
 
 Disclosure: before writing this file, the label base rates on development rows at h = 5 were printed once to check the label code (up 1σ touched 34.8%, down 1σ 30.1%, target-before-stop 34.5%, stop first 11.3%, time-out 54.2%). No model was trained and no model output was seen.
@@ -9,7 +9,7 @@ Disclosure: before writing this file, the label base rates on development rows a
 Calendar = ^NSEI dates plus the 18 NSE sessions it lacks (`src/data/nse_extra_sessions.json`, from NSE bhavcopy, `audit/calendar_check.py`). New frames: `src/forecast/frame.py` (`fc1`). Features: v1 target-panel CANDIDATES + Alpha158-style ALPHA (79 + sector). The NSE/earnings/news EXT features are not used: `news.parquet` does not exist, so EXT would be partly empty.
 
 ## 1. Target ladder (touch probabilities)
-- Horizons h (trading sessions): 1, 5, 21, 63, 126. (The brief says "4D (1 week of trading)"; a trading week is 5 sessions. Owner to confirm 5 or 4 at approval.)
+- Horizons h (trading sessions): 1, 5, 21, 63, 126. (The brief said "4D (1 week of trading)"; the owner chose 5 sessions at approval.)
 - Levels from the close of t: up `close·exp(+k·σ·√h)`, down `close·exp(−k·σ·√h)`, k ∈ {1.0, 1.5, 2.0}; σ = 21-day std of daily log returns. Path = t+1 .. t+h (highs for up, lows for down).
 - One LightGBM binary classifier per (h, side, k): learning_rate 0.03, num_leaves 15, min_child_samples 500, feature_fraction 0.7, bagging 0.7 every round, lambda_l2 5, 300 rounds, seed 42. Per fold, features = top 40 by gain of a 150-round model on the fold's fit rows, plus sector. No tuning.
 - Training rows strided as acc_run (h=1:1, 5:2, 21:5, 63:10, 126:20).
