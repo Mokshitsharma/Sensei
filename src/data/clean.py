@@ -2,7 +2,12 @@
 unadjusted corporate-action cliffs.
 
 - Calendar: the dates on which the NIFTY 50 index (^NSEI) printed. Stock rows
-  on other dates (special sessions, bad rows) are dropped. Bars before the
+  on other dates (special sessions, bad rows) are dropped. `extra_sessions`
+  adds NSE sessions that yfinance's ^NSEI series lacks (confirmed from NSE
+  bhavcopy files by audit/calendar_check.py, listed in
+  src/data/nse_extra_sessions.json); without them a label that spans one of
+  those days covers h+1 sessions. Old pipelines keep the index-only calendar;
+  the forecast engine (src/forecast) passes the extra sessions. Bars before the
   index's first date are dropped too; Yahoo's pre-2007 NSE data has known
   glitches (e.g. a bad 2005-07-28 bar on most tickers).
 - Gaps: each ticker is reindexed onto the calendar from its first to its last
@@ -33,11 +38,25 @@ class Adjustment:
     ratio: float
 
 
-def trading_calendar(prices: pd.DataFrame, index_ticker: str = "^NSEI") -> pd.DatetimeIndex:
+def nse_extra_sessions() -> list[pd.Timestamp]:
+    """NSE sessions missing from yfinance's ^NSEI (src/data/nse_extra_sessions.json)."""
+    import json
+    from pathlib import Path
+
+    f = Path(__file__).with_name("nse_extra_sessions.json")
+    return [pd.Timestamp(d) for d in json.loads(f.read_text())["sessions"]] if f.exists() else []
+
+
+def trading_calendar(prices: pd.DataFrame, index_ticker: str = "^NSEI",
+                     extra_sessions: list | None = None) -> pd.DatetimeIndex:
     dates = prices.loc[prices["ticker"] == index_ticker, "date"]
     if dates.empty:
         raise ValueError(f"no {index_ticker} rows: cannot build the trading calendar")
-    return pd.DatetimeIndex(sorted(pd.to_datetime(dates).unique()))
+    d = pd.to_datetime(dates).unique()
+    if extra_sessions:
+        lo = d.min()
+        d = np.union1d(d, [x for x in pd.to_datetime(extra_sessions) if x >= lo])
+    return pd.DatetimeIndex(sorted(d))
 
 
 def _fill_gaps(g: pd.DataFrame, cal: pd.DatetimeIndex) -> pd.DataFrame:
@@ -74,9 +93,11 @@ def clean_prices(
     index_ticker: str = "^NSEI",
     max_drop: float = 0.30,
     rebound_days: int = 5,
+    extra_sessions: list | None = None,
 ) -> tuple[pd.DataFrame, list[Adjustment]]:
-    """Return (clean long-format bars, list of corporate-action adjustments)."""
-    cal = trading_calendar(prices, index_ticker)
+    """Return (clean long-format bars, list of corporate-action adjustments).
+    The index itself is gap-filled (previous close, filled=True) on an extra session."""
+    cal = trading_calendar(prices, index_ticker, extra_sessions)
     df = prices[prices["date"].isin(cal)]
     frames, adjustments = [], []
     for t, g in df.groupby("ticker", sort=True):

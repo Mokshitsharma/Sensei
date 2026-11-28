@@ -64,6 +64,16 @@ def main() -> int:
            "t_clean": float(x[~hit].mean() / x[~hit].std(ddof=1) * np.sqrt((~hit).sum())),
            "share_positive_clean": float((x[~hit] > 0).mean()),
            "pass": len(miss) == 0}
+    # sessions to add to the modelling calendar: an NSE session on which most stocks have a yfinance bar
+    n_live = stocks.groupby("date")["ticker"].nunique()
+    typical = n_live.rolling(20, min_periods=1).median()
+    extra = [c["date"] for c in confirmed if c["nse_session"]
+             and c["stocks_with_bar"] >= 0.5 * typical.get(pd.Timestamp(c["date"]), 1)]
+    out["extra_sessions_for_calendar"] = extra
+    ROOT = HERE.parent
+    (ROOT / "src" / "data" / "nse_extra_sessions.json").write_text(json.dumps(
+        {"source": "audit/calendar_check.py (NSE bhavcopy exists, >= half the stocks have a yfinance bar)",
+         "sessions": extra}, indent=1))
     (HERE / "out").mkdir(exist_ok=True)
     (HERE / "out" / "calendar.json").write_text(json.dumps(out, indent=1))
     print(f"{len(miss)} NSE sessions missing from ^NSEI (of {len(cand)} candidates); h5 dev rows spanning one: "
