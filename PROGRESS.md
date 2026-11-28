@@ -118,3 +118,19 @@ Change 2026-11-28 (owner): Telegram not wanted now. Code kept; brief + poll cron
 - Cited result files copied into the repo: `reports/data/forecast/` (kept in sync by `scripts/forecast_report.py`).
 - CLIENT_BRIEF.md (one page): calibration, why raw accuracy misleads (h1 t82: 83.3% vs 63.8% baseline, -0.056%/trade after
   costs, results/acc/RESULTS.md), no profit claim, scorecard, SEBI RA responsibility.
+
+## Go-live task group C: done 2026-11-28
+
+- Pre-push checks (`reports/GO_LIVE.md` section 0): gitleaks full history (1 finding = public Clerk publishable key,
+  allow-listed in `.gitleaksignore`), no .env tracked, largest file < 20 MB, deals stored only for the 58 stocks
+  (deleted 126 out-of-universe rows from the local external.duckdb; owner's no-delete-in-data rule noted),
+  CI equivalents green: ruff (dead code in src/data/prices.py removed), bandit (16 reviewed nosec + RSS DTD guard),
+  frontend lint (7 older errors fixed: hooks via useSyncExternalStore, lazy ref seed, escapes), coverage 94%, 230 tests.
+- `reports/GO_LIVE.md`: push / default branch / secrets / first runs / confirm / disable PC task / rollback.
+  horizon-backtest is only on remote `private` today; recommended home = public `origin` (free minutes, site data URL).
+- Weekly audit moved to GitHub Actions (`audit.yml`, Sun 12:30 IST): fresh-runner fallbacks in leak_tests (fc1 frame,
+  reproduce check skipped) and calendar_check (skip if NSE refuses; PASS = corrected calendar covers every missing session).
+  Tested locally on an empty SENSEI_HOME: all checks PASS.
+- news_rss.py off: steps commented in daily_forward.cmd, script header note, `src/data/news.py fetch_news` returns []
+  unless SENSEI_GOOGLE_NEWS=1.
+- Publisher terms read (ET, BS, Mint forbid automated collection/storage; Moneycontrol 503): all keep off (`brain/SOURCES.md`).

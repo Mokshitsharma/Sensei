@@ -1,17 +1,23 @@
-# Sensei audit (reports/AUDIT.md). Push: fast subset. Sunday: + independent NSE bhavcopy re-computation.
-# The full leak tests need the local data (SENSEI_HOME, ~1 GB of frames) and run weekly on the
-# development PC instead (audit/weekly_audit.cmd, Task Scheduler \Sensei\AuditWeekly).
+# Sensei audit (reports/AUDIT.md). Nothing here depends on the development PC.
+#   push to horizon-backtest: audit unit tests + deflated Sharpe from the committed trial series (fast)
+#   Sunday 12:30 IST (07:00 UTC; after the 09:00 weekly report): the full weekly audit on a fresh runner:
+#     fresh prices (yfinance) -> calendar check (NSE bhavcopy) -> leak tests (shuffled labels, extra lag, canary,
+#     timestamps; the "reproduce saved OOF" check runs only on the PC and is reported as skipped) ->
+#     independent bhavcopy re-computation of 5 random rebalances -> DSR -> reports/AUDIT.md.
+#   Results: workflow artifact "audit" and audit/ on the `sensei-data` branch. NSE refusing the runner is a
+#   warning (those two checks are skipped), not a failure.
+# The PC script audit/weekly_audit.cmd still works for a local run but is no longer scheduled.
 name: audit
 
 on:
   push:
     branches: [horizon-backtest]
   schedule:
-    - cron: "30 3 * * 0"   # Sunday 03:30 UTC = 09:00 IST
+    - cron: "0 7 * * 0"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   fast:
@@ -23,7 +29,8 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - run: pip install -r requirements.txt -r requirements-dev.txt -r requirements-audit.txt
+          cache-dependency-path: requirements-evening.txt
+      - run: pip install -r requirements-evening.txt -r requirements-audit.txt pytest
       - name: Audit unit tests (DSR, holdout seal, trial counter)
         run: python -m pytest tests/test_audit_tools.py -q
       - name: Deflated Sharpe from the committed trial series
@@ -35,24 +42,58 @@ jobs:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     needs: fast
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
+    concurrency:
+      group: sensei-state
+      cancel-in-progress: false
+    env:
+      SENSEI_HOME: ${{ github.workspace }}/.sensei
+      MLFLOW_DISABLE_AGENT_HINT: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: pip
-      - run: pip install pandas numpy requests pyarrow -r requirements-audit.txt
-      - name: Independent re-computation from NSE bhavcopy (5 random rebalances)
+          cache-dependency-path: requirements-evening.txt
+      - run: pip install -r requirements-evening.txt -r requirements-audit.txt
+      - name: Fresh prices
+        run: python scripts/ingest.py --full-refresh --start 2005-01-01 --db "$SENSEI_HOME/data/market.duckdb" --parquet "$SENSEI_HOME/data/prices.parquet"
+      - name: Calendar check (NSE bhavcopy)
         run: |
-          set +e
-          python audit/recompute.py --n 5 --ledger audit/fixtures/h5_rank_ext_V2.csv --out audit/out/recompute_ci.json
-          rc=$?
-          if [ $rc -eq 3 ]; then echo "::warning::NSE archive refused the runner; re-computation skipped (runs weekly on the PC)"; exit 0; fi
-          exit $rc
+          set +e; python audit/calendar_check.py; rc=$?
+          if [ $rc -eq 3 ]; then echo "::warning::NSE refused the runner; calendar check skipped"; exit 0; fi; exit $rc
+      - name: Leak tests
+        run: python audit/leak_tests.py
+      - name: Independent re-computation (5 random rebalances)
+        run: |
+          set +e; python audit/recompute.py --n 5 --ledger audit/fixtures/h5_rank_ext_V2.csv; rc=$?
+          if [ $rc -eq 3 ]; then echo "::warning::NSE refused the runner; re-computation skipped"; exit 0; fi; exit $rc
+      - name: Deflated Sharpe
+        if: always()
+        run: python audit/dsr_report.py --from-fixture
+      - name: Build reports/AUDIT.md
+        if: always()
+        run: python audit/build_report.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: recompute
-          path: audit/out/recompute_ci.json
-          if-no-files-found: ignore
+          name: audit
+          path: |
+            reports/AUDIT.md
+            audit/out/
+          if-no-files-found: warn
+      - name: Save to the state branch
+        if: always()
+        run: |
+          git fetch --depth 1 origin sensei-data:sensei-data 2>/dev/null && git worktree add state sensei-data || {
+            git worktree add --detach state && cd state && git checkout --orphan sensei-data && git rm -rfq . || true; cd ..; }
+          mkdir -p state/audit && cp -r audit/out/. state/audit/ && cp reports/AUDIT.md state/audit/AUDIT.md
+          cd state
+          git config user.name "sensei-bot"
+          git config user.email "sensei-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -qm "audit: weekly $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git push origin HEAD:sensei-data && exit 0; git pull --rebase origin sensei-data || true; sleep 5; done
+          exit 1

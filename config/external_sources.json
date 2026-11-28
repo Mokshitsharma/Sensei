@@ -8,13 +8,29 @@
     "tos_checked": "robots.txt: none served; terms page not readable from the agent (2026-11-28); owner to confirm"
   },
   "rss": {
-    "economictimes_stocks": {"url": "https://economictimes.indiatimes.com/markets/stocks/rssfeeds/2146842.cms", "enabled": false, "tos_checked": ""},
-    "moneycontrol_buzzing": {"url": "https://www.moneycontrol.com/rss/buzzingstocks.xml", "enabled": false, "tos_checked": ""},
-    "business_standard_markets": {"url": "https://www.business-standard.com/rss/markets-106.rss", "enabled": false, "tos_checked": ""},
-    "livemint_markets": {"url": "https://www.livemint.com/rss/markets", "enabled": false, "tos_checked": ""}
+    "economictimes_stocks": {
+      "url": "https://economictimes.indiatimes.com/markets/stocks/rssfeeds/2146842.cms",
+      "enabled": false,
+      "tos_checked": "2026-11-28: terms read, personal non-commercial only; no systematic storing -> keep off"
+    },
+    "moneycontrol_buzzing": {
+      "url": "https://www.moneycontrol.com/rss/buzzingstocks.xml",
+      "enabled": false,
+      "tos_checked": "2026-11-28: terms page HTTP 503 to scripts, not read -> keep off"
+    },
+    "business_standard_markets": {
+      "url": "https://www.business-standard.com/rss/markets-106.rss",
+      "enabled": false,
+      "tos_checked": "2026-11-28: terms forbid automated collection / data mining -> keep off"
+    },
+    "livemint_markets": {
+      "url": "https://www.livemint.com/rss/markets",
+      "enabled": false,
+      "tos_checked": "2026-11-28: terms forbid automated scraping/bulk downloading -> keep off"
+    }
   },
   "skipped": {
-    "google_news_rss": "robots.txt disallows /rss/ for all agents",
+    "google_news_rss": "robots.txt disallows /rss/ for all agents; also off in news_rss.py and src/data/news.py",
     "google_trends": "Google terms bar automated access outside published APIs",
     "reddit": "needs a registered Data API app (owner)",
     "nse_api_announcements_pit": "behind bot protection (cookies); not bypassed"

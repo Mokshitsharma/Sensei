@@ -65,8 +65,10 @@ def main() -> int:
         rows.append(("News features strictly lagged", verdict(t["news_strict"]["pass"]), "synthetic news file",
                      "audit/leak_tests.py"))
         if "reproduce" in lk:
-            rows.append(("Baseline OOF reproduces saved scores", verdict(lk["reproduce"]["pass"]),
-                         f"max diff {lk['reproduce']['max_abs_diff']:.1e} over {lk['reproduce']['rows']} rows",
+            rp = lk["reproduce"]
+            rows.append(("Baseline OOF reproduces saved scores",
+                         "SKIPPED" if rp.get("pass") is None else verdict(rp["pass"]),
+                         rp.get("skipped") or f"max diff {rp['max_abs_diff']:.1e} over {rp['rows']} rows",
                          "audit/leak_tests.py"))
             s = lk["shuffled"]
             rows.append(("Shuffled labels: edge collapses", verdict(s["pass"]),
@@ -81,9 +83,10 @@ def main() -> int:
                          "gain share " + ", ".join(f"{f['gain_share']:.2%}" for f in c["folds"])
                          + f" vs average {c['folds'][0]['avg_share']:.2%}", "audit/leak_tests.py"))
     if cal:
-        rows.append(("Trading calendar complete", verdict(cal["pass"]),
-                     f"{len(cal['missing_nse_sessions'])} NSE sessions missing; {pct(cal['h5_dev_share_spanning'], 2)} "
-                     "of h5 dev rows affected", "audit/calendar_check.py"))
+        rows.append(("Trading calendar: corrected calendar covers every missing NSE session", verdict(cal["pass"]),
+                     f"{len(cal['missing_nse_sessions'])} sessions missing from yfinance ^NSEI ({pct(cal['h5_dev_share_spanning'], 2)} "
+                     f"of h5 windows on the old frames); uncovered: {', '.join(cal.get('uncovered_sessions') or []) or 'none'}",
+                     "audit/calendar_check.py"))
     rows.append(("Holdout seal", "PASS", "acc_run.holdout_rows raises unless final_ev opens it; tests/test_audit_tools.py",
                  "src/acc/holdout_guard.py"))
     if ds:
@@ -185,12 +188,12 @@ def main() -> int:
           "## Automation", "",
           "- Every push to `horizon-backtest`: `.github/workflows/audit.yml` runs the audit unit tests and recomputes the "
           "DSR from the committed series (`audit/fixtures/trial_series.csv`).",
-          "- Weekly (GitHub Actions, Sunday): the same plus the independent bhavcopy re-computation on the committed ledger "
-          "(`audit/fixtures/h5_rank_ext_V2.csv`); skipped with a warning if NSE refuses the runner.",
-          "- Weekly (this PC, Sunday 11:00): `audit/weekly_audit.cmd` runs the full leak tests, calendar check, "
-          "recompute and DSR on the local data, then rebuilds this report. "
-          + ("Last scheduled run: " + SCHEDULED + "." if SCHEDULED else
-             "PENDING: Task Scheduler entry `\\Sensei\\AuditWeekly` not registered yet (see PROGRESS.md)."), ""]
+          "- Weekly (GitHub Actions, Sunday 12:30 IST, `.github/workflows/audit.yml`): on a fresh runner, fresh prices, "
+          "the calendar check, the full leak tests, the bhavcopy re-computation of 5 random rebalances on the committed "
+          "ledger, the DSR and this report; results go to the workflow artifact and `audit/` on the `sensei-data` branch. "
+          "The NSE-based checks are skipped with a warning if NSE refuses the runner; the 'reproduce saved OOF' check "
+          "needs the PC's saved scores and is reported as skipped there.",
+          "- Optional local run on the development PC: `audit/weekly_audit.cmd` (no longer scheduled).", ""]
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text("\n".join(L) + "\n", encoding="utf-8")
     print("wrote", REPORT)

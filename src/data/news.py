@@ -144,6 +144,13 @@ def fetch_news(
     ticker: str = "",
     max_items: int = 10,
 ) -> List[Dict]:
+    # OFF by default (2026-11-28): Google News RSS is disallowed for all user agents by its robots.txt
+    # (brain/SOURCES.md). Returns no headlines, so the sentiment block shows "no news" instead.
+    # SENSEI_GOOGLE_NEWS=1 turns the old behaviour back on; only do so if Google's terms allow it.
+    import os
+
+    if os.environ.get("SENSEI_GOOGLE_NEWS") != "1":
+        return []
     results = []
     queries = [f"{company} stock India"]
     if ticker:

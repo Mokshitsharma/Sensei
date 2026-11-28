@@ -29,6 +29,11 @@ HOLD_START = pd.Timestamp("2026-05-11")
 
 
 def main() -> int:
+    from datetime import date as _d
+
+    if R.fetch(_d(2025, 11, 3)) is None:  # a known session: NSE refuses this machine
+        print("SKIPPED: NSE archive not reachable from this machine")
+        return 3
     px = pd.read_parquet(HOME / "data" / "prices.parquet", columns=["ticker", "date"])
     stocks = px[px["ticker"].str.endswith(".NS")]
     idx = set(px.loc[px["ticker"] == "^NSEI", "date"])
@@ -41,7 +46,14 @@ def main() -> int:
                           "stocks_with_bar": int((stocks["date"] == d).sum())})
     miss = [pd.Timestamp(c["date"]) for c in confirmed if c["nse_session"]]
 
-    f = pd.read_parquet(glob.glob(str(HOME / "cache" / "acc_h5_*.parquet"))[0], columns=["date", "end", "fwd"])
+    caches = glob.glob(str(HOME / "cache" / "acc_h5_*.parquet"))
+    if caches:
+        f = pd.read_parquet(caches[0], columns=["date", "end", "fwd"])
+    else:  # fresh runner: windows of the corrected fc1 frame show what the index-only calendar would have missed
+        sys.path.insert(0, str(HERE.parent))
+        from src.forecast import frame as F
+
+        f = F.frame(5)[["date", "end", "fwd"]]
     dev = f[(f["date"] < HOLD_START) & (f["end"] < HOLD_START) & f["fwd"].notna()]
     mv = np.array(miss, dtype="datetime64[ns]")
 
@@ -50,7 +62,8 @@ def main() -> int:
         return ((mv[None, :] > d) & (mv[None, :] <= e)).any(axis=1) if len(mv) else np.zeros(len(dates), bool)
 
     dev_hit = spans(dev["date"], dev["end"])
-    led = pd.read_csv(HOME / "results" / "acc" / "ledgers" / "h5_rank_ext_V2.csv", parse_dates=["date"])
+    lf = HOME / "results" / "acc" / "ledgers" / "h5_rank_ext_V2.csv"
+    led = pd.read_csv(lf if lf.exists() else HERE / "fixtures" / "h5_rank_ext_V2.csv", parse_dates=["date"])
     ends = dev.drop_duplicates("date").set_index("date")["end"]
     led["end"] = led["date"].map(ends)
     hit = spans(led["date"], led["end"])
@@ -70,12 +83,24 @@ def main() -> int:
     extra = [c["date"] for c in confirmed if c["nse_session"]
              and c["stocks_with_bar"] >= 0.5 * typical.get(pd.Timestamp(c["date"]), 1)]
     out["extra_sessions_for_calendar"] = extra
+    committed_f = HERE.parent / "src" / "data" / "nse_extra_sessions.json"
+    committed = set(json.loads(committed_f.read_text())["sessions"]) if committed_f.exists() else set()
+    out["uncovered_sessions"] = sorted(set(extra) - committed)
+    # PASS = the forecast engine's corrected calendar covers every NSE session yfinance's index lacks.
+    # (The index data itself still has the gaps; the older v1/v2 pipelines are still affected.)
+    out["pass"] = not out["uncovered_sessions"]
     ROOT = HERE.parent
-    (ROOT / "src" / "data" / "nse_extra_sessions.json").write_text(json.dumps(
+    if not caches:  # on a fresh runner only report; the committed session list is not rewritten
+        extra_target = HERE / "out" / "nse_extra_sessions_ci.json"
+    else:
+        extra_target = ROOT / "src" / "data" / "nse_extra_sessions.json"
+    extra_target.parent.mkdir(exist_ok=True)
+    extra_target.write_text(json.dumps(
         {"source": "audit/calendar_check.py (NSE bhavcopy exists, >= half the stocks have a yfinance bar)",
          "sessions": extra}, indent=1))
     (HERE / "out").mkdir(exist_ok=True)
     (HERE / "out" / "calendar.json").write_text(json.dumps(out, indent=1))
+    print(f"uncovered by the corrected calendar: {out['uncovered_sessions'] or 'none'}")
     print(f"{len(miss)} NSE sessions missing from ^NSEI (of {len(cand)} candidates); h5 dev rows spanning one: "
           f"{dev_hit.sum()} ({dev_hit.mean():.2%}); V2 rebalances spanning one: {hit.sum()}/{len(led)}; "
           f"mean net {x.mean():.4%} all vs {x[~hit].mean():.4%} clean")

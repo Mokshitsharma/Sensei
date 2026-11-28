@@ -1,6 +1,6 @@
 # Sensei audit
 
-Generated 2026-11-28 18:02 by `audit/build_report.py` from `audit/out/*.json`. Every number below comes from those files.
+Generated 2026-11-28 23:25 by `audit/build_report.py` from `audit/out/*.json`. Every number below comes from those files.
 
 > Educational research, not investment advice. Distributing stock recommendations in India may require SEBI Research Analyst registration.
 
@@ -17,7 +17,7 @@ Generated 2026-11-28 18:02 by `audit/build_report.py` from `audit/out/*.json`. E
 | Shuffled labels: edge collapses | PASS | IC 0.0041 CI (-0.0033, 0.0114); top-5 gross -0.018% | `audit/leak_tests.py` |
 | Features lagged one extra day | REPORT: shrinks | IC x0.83, top-5 gross x0.84 | `audit/leak_tests.py` |
 | Random canary feature ~0 importance | PASS | gain share 0.45%, 0.27%, 0.03% vs average 1.23% | `audit/leak_tests.py` |
-| Trading calendar complete | FAIL | 19 NSE sessions missing; 2.10% of h5 dev rows affected | `audit/calendar_check.py` |
+| Trading calendar: corrected calendar covers every missing NSE session | PASS | 19 sessions missing from yfinance ^NSEI (2.10% of h5 windows on the old frames); uncovered: none | `audit/calendar_check.py` |
 | Holdout seal | PASS | acc_run.holdout_rows raises unless final_ev opens it; tests/test_audit_tools.py | `src/acc/holdout_guard.py` |
 | Deflated Sharpe applied | REPORT | long_rank: best DSR 0.781 over 12 trials; swing_rank: best DSR 0.923 over 21 trials | `audit/dsr_report.py` |
 
@@ -131,6 +131,6 @@ Reading: best long_rank trial `h126|rank|ext|lx` has DSR 0.781 on 34 rebalances 
 ## Automation
 
 - Every push to `horizon-backtest`: `.github/workflows/audit.yml` runs the audit unit tests and recomputes the DSR from the committed series (`audit/fixtures/trial_series.csv`).
-- Weekly (GitHub Actions, Sunday): the same plus the independent bhavcopy re-computation on the committed ledger (`audit/fixtures/h5_rank_ext_V2.csv`); skipped with a warning if NSE refuses the runner.
-- Weekly (this PC, Sunday 11:00): `audit/weekly_audit.cmd` runs the full leak tests, calendar check, recompute and DSR on the local data, then rebuilds this report. PENDING: Task Scheduler entry `\Sensei\AuditWeekly` not registered yet (see PROGRESS.md).
+- Weekly (GitHub Actions, Sunday 12:30 IST, `.github/workflows/audit.yml`): on a fresh runner, fresh prices, the calendar check, the full leak tests, the bhavcopy re-computation of 5 random rebalances on the committed ledger, the DSR and this report; results go to the workflow artifact and `audit/` on the `sensei-data` branch. The NSE-based checks are skipped with a warning if NSE refuses the runner; the 'reproduce saved OOF' check needs the PC's saved scores and is reported as skipped there.
+- Optional local run on the development PC: `audit/weekly_audit.cmd` (no longer scheduled).
 

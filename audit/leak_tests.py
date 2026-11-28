@@ -85,7 +85,15 @@ def ci_has_zero(ci) -> bool:
 # ------------------------------------------------------------------ data
 
 def load_dev() -> pd.DataFrame:
+    """The acc frame cache on the development PC; on a fresh machine (GitHub Actions) the fc1 frame,
+    built from freshly ingested prices (same features, corrected calendar)."""
     caches = sorted((paths.home() / "cache").glob(f"acc_h{H}_*.parquet"))
+    if not caches:
+        from src.forecast import frame as F
+
+        df = F.frame(H)
+        df["source_frame"] = "fc1"
+        return df
     if len(caches) != 1:
         raise SystemExit(f"expected one frame cache for h={H}, found {len(caches)}")
     import pyarrow.parquet as pq
@@ -228,12 +236,17 @@ def run_model_tests(df: pd.DataFrame) -> dict:
     res = {}
     t0 = time.time()
     oof, _ = A.rank_cv(dev, folds, H, pool)
-    saved = pd.read_parquet(A.hdir(H, "rank") / "oof.parquet")
-    m = saved.merge(oof, on="rid", suffixes=("_saved", "_new"))
-    res["reproduce"] = {"rows": int(len(m)), "saved_rows": int(len(saved)),
-                        "max_abs_diff": float((m["score_saved"] - m["score_new"]).abs().max()),
-                        "corr": float(m["score_saved"].corr(m["score_new"]))}
-    res["reproduce"]["pass"] = bool(len(m) == len(saved) and res["reproduce"]["max_abs_diff"] < 1e-9)
+    saved_f = A.hdir(H, "rank") / "oof.parquet"
+    if "source_frame" in df.columns or not saved_f.exists():
+        res["reproduce"] = {"skipped": "no saved OOF scores on this machine (fresh runner); runs on the development PC",
+                            "pass": None}
+    else:
+        saved = pd.read_parquet(saved_f)
+        m = saved.merge(oof, on="rid", suffixes=("_saved", "_new"))
+        res["reproduce"] = {"rows": int(len(m)), "saved_rows": int(len(saved)),
+                            "max_abs_diff": float((m["score_saved"] - m["score_new"]).abs().max()),
+                            "corr": float(m["score_saved"].corr(m["score_new"]))}
+        res["reproduce"]["pass"] = bool(len(m) == len(saved) and res["reproduce"]["max_abs_diff"] < 1e-9)
     res["baseline"] = edge(dev, oof)
     print("baseline", res["baseline"], f"{time.time() - t0:.0f}s", flush=True)
 
@@ -297,9 +310,10 @@ def main() -> int:
         out.update(run_model_tests(df))
     checks = {k: v["pass"] for k, v in out["timestamps"].items() if isinstance(v, dict) and "pass" in v}
     for k in ("reproduce", "shuffled", "canary"):
-        if k in out:
+        if k in out and out[k]["pass"] is not None:
             checks[k] = out[k]["pass"]
     out["checks"] = checks
+    out["frame"] = "fc1 (fresh runner)" if "source_frame" in df.columns else "acc cache (development PC)"
     out["pass"] = all(checks.values())
     OUT.mkdir(parents=True, exist_ok=True)
     f = OUT / ("leak_tests_quick.json" if a.quick else "leak_tests.json")

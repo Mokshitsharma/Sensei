@@ -1,4 +1,8 @@
-"""Historical headlines per stock from Google News RSS (month windows, 2016 on),
+"""NOT IN THE ACTIVE PIPELINE (2026-11-28): Google News RSS (`news.google.com/rss/...`) is disallowed for all
+user agents by its robots.txt, so this script is not scheduled anywhere and its output is not a default
+input (brain/SOURCES.md). Kept for reference only; do not run it against Google News.
+
+Historical headlines per stock from Google News RSS (month windows, 2016 on),
 scored with FinBERT -> SENSEI_HOME/data/news.parquet (ticker, date, tone, articles).
 
     python scripts/news_rss.py fetch     # resumable; one request per ~2 s

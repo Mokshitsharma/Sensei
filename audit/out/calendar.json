@@ -159,7 +159,7 @@
  "t_all": 3.474257311054658,
  "t_clean": 3.3544353836639003,
  "share_positive_clean": 0.5390995260663507,
- "pass": false,
+ "pass": true,
  "extra_sessions_for_calendar": [
   "2011-05-31",
   "2011-07-14",
@@ -179,5 +179,6 @@
   "2019-01-01",
   "2019-10-27",
   "2020-11-14"
- ]
+ ],
+ "uncovered_sessions": []
 }

@@ -3,7 +3,7 @@ rem Daily price-target forward test (Windows Task Scheduler, weekdays 16:30 IST)
 rem   1. scripts\ingest.py               refresh prices (refuses today's bar before 15:45 IST)
 rem   2. scripts\targets_forward.py log  log today's published targets (refuses before 16:00 IST)
 rem   3. scripts\targets_forward.py score
-rem   3b. accuracy v2: NSE files + news refresh (earnings on Fridays), then
+rem   3b. accuracy v2: NSE files (news refresh off: robots.txt) (earnings on Fridays), then
 rem       scripts\acc_forward.py log / score (models from acc_run.py refit)
 rem   (forecast engine calls run in the cloud: .github\workflows\sensei.yml)
 rem   4. Fridays: scripts\targets_weekly.py
@@ -63,11 +63,11 @@ echo ==== %DATE% %TIME% targets_forward score >> "%LOG%"
 echo ==== %DATE% %TIME% accuracy-v2 inputs: NSE delivery / participants / F^&O, news >> "%LOG%"
 for %%k in (mto part fo) do "%PY%" scripts\nse_fetch.py %%k >> "%LOG%" 2>&1
 "%PY%" scripts\nse_fetch.py build >> "%LOG%" 2>&1
-"%PY%" scripts\news_rss.py recent >> "%LOG%" 2>&1
-rem Newest 4000 headlines a day (about 5 min); the old backlog drains over later days.
-set "NEWS_SCORE_MAX=4000"
-"%PY%" scripts\news_rss.py score >> "%LOG%" 2>&1
-"%PY%" scripts\news_rss.py build >> "%LOG%" 2>&1
+rem news_rss.py is OFF (2026-11-28): Google News RSS is disallowed by its robots.txt (brain\SOURCES.md).
+rem "%PY%" scripts\news_rss.py recent >> "%LOG%" 2>&1
+rem set "NEWS_SCORE_MAX=4000"
+rem "%PY%" scripts\news_rss.py score >> "%LOG%" 2>&1
+rem "%PY%" scripts\news_rss.py build >> "%LOG%" 2>&1
 if /i "%DOW%"=="Friday" "%PY%" scripts\earnings_fetch.py >> "%LOG%" 2>&1
 echo ==== %DATE% %TIME% acc_forward log + score >> "%LOG%"
 "%PY%" scripts\acc_forward.py log >> "%LOG%" 2>&1

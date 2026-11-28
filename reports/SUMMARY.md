@@ -8,9 +8,10 @@
 |---|---|---|
 | test functions in `tests/` | 183 | 207 |
 | collected (with parametrisation) | – | 230 |
-| full suite result | – | 227 passed, 3 failed (`test_unlock.py`: the same 3 fail at 27b852d; date-dependent fixtures, not this work) |
+| full suite result | – | 230 passed (the 3 date-dependent `test_unlock.py` failures fixed with a frozen clock, 2026-11-28) |
 | new test files | – | test_audit_tools, test_forecast_labels, test_forecast_calls, test_external, test_delivery |
-| frontend | – | `tsc --noEmit` and eslint clean on the new files; not visually checked in a browser (needs the API and the first `sensei-data` run) |
+| frontend | – | `tsc --noEmit` and full `npm run lint` clean (7 older lint errors fixed); not visually checked in a browser (needs the API and the first `sensei-data` run) |
+| CI equivalents | – | ruff, bandit `-ll`, coverage gate (94%), gitleaks full history: clean (`reports/GO_LIVE.md` section 0) |
 
 ## What runs automatically
 
@@ -21,18 +22,17 @@
 | Weekly report (`site/weekly.md`, e-mail if SMTP secrets) | GitHub Actions `sensei.yml` | Sun 09:00 | built |
 | Morning brief, Telegram commands, one-tap approvals | GitHub Actions `sensei.yml` | 08:45 / every 15 min | **off** (owner's choice); code kept, cron lines commented |
 | Audit fast subset (unit tests, DSR from fixtures) | GitHub Actions `audit.yml` | every push to horizon-backtest | built |
-| Bhavcopy re-computation | GitHub Actions `audit.yml` | Sun 09:00 | built (skips if NSE refuses the runner) |
-| Full leak tests, calendar check, recompute, DSR, AUDIT.md | PC `audit/weekly_audit.cmd` | Sun 11:00 | **pending**: owner registers the task (schtasks command in PROGRESS.md) |
+| Full weekly audit: fresh prices, calendar check, leak tests, bhavcopy recompute, DSR, AUDIT.md | GitHub Actions `audit.yml` | Sun 12:30 | built; NSE-based checks skip if NSE refuses the runner; no PC needed |
 | HF Space keep-awake | GitHub Actions `demo-wake.yml` | daily | existed before |
-| Old PC jobs (targets, acc, rank_forward, export_web) | PC `\Sensei\ForwardDaily` | 16:30 Mon-Fri | unchanged; currently failing (task killed, "interactive only") |
+| Old PC jobs (targets, acc, rank_forward, export_web) | PC `\Sensei\ForwardDaily` | 16:30 Mon-Fri | failing (killed, "interactive only"); news_rss steps commented out; disable command in `reports/GO_LIVE.md` section 7 |
 
-## Still pending
+## Still pending (owner; commands in `reports/GO_LIVE.md`)
 
-1. Push; set the default branch to `horizon-backtest` (or merge to `main`) so schedules run.
-2. Register the weekly PC audit task.
-3. Review the terms of the 4 publisher feeds and enable the ones that allow it (`config/external_sources.json`).
-4. Decide on the existing `scripts/news_rss.py` (Google News RSS is disallowed by its robots.txt); `news.parquet` is missing.
-5. Fix or retire the PC task `\Sensei\ForwardDaily` (killed with 0xC000013A; runs only while logged in).
-6. Optional: SMTP secrets for the weekly e-mail, `GROQ_API_KEY`, Telegram later.
-7. Holdout: unused; nothing passed the pre-registered CV bars.
+1. Push `horizon-backtest` to `origin` (public) and `private`; set it as the default branch of `Mokshitsharma/Sensei`.
+2. Trigger the first evening and audit runs; confirm `site/status.json`.
+3. Disable the PC task `\Sensei\ForwardDaily` once the cloud runs are green (stops the old v1/v2 data updates too).
+4. Optional secrets: SMTP (weekly e-mail), `GROQ_API_KEY`, `SENSEI_SPACE_URL`; Telegram later.
+5. Publisher feeds: all four stay off (terms read: ET, Business Standard, Mint forbid it; Moneycontrol unreadable): `brain/SOURCES.md`.
+6. Moneycontrol terms: read in a browser if you want that feed considered.
+7. Holdout: unused; nothing passed the pre-registered CV bars. Low-turnover round drafted (`brain/PREREG/2026-11-28-low-turnover.md`), waiting for approval.
 8. Conformal prediction (optional in the brief) not built.
