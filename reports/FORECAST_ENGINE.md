@@ -1,6 +1,6 @@
 # Sensei forecast engine (Phase 2, CV only)
 
-Generated 2026-11-28 19:48 by `scripts/forecast_report.py` from `SENSEI_HOME/results/forecast`. Rules: `brain/PREREG/2026-11-28-forecast-engine.md` (approved, frozen). Development rows only; the holdout was not used.
+Generated 2026-11-28 22:55 by `scripts/forecast_report.py` from `SENSEI_HOME/results/forecast`. Rules: `brain/PREREG/2026-11-28-forecast-engine.md` (approved, frozen). Development rows only; the holdout was not used.
 
 > Educational research, not investment advice. Distributing stock recommendations in India may require SEBI Research Analyst registration.
 

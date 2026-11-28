@@ -137,6 +137,17 @@ def main() -> int:
               "The product copy must say this.", ""]
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text("\n".join(L) + "\n", encoding="utf-8")
+    # commit-able copies of the small result files the documents cite (reports/data/forecast/)
+    import shutil
+
+    data = ROOT / "reports" / "data" / "forecast"
+    data.mkdir(parents=True, exist_ok=True)
+    for h in HORIZONS:
+        if (RES / f"h{h}" / "cv.json").exists():
+            shutil.copy2(RES / f"h{h}" / "cv.json", data / f"h{h}_cv.json")
+    for name in ("labels_cv.json", "levers.json", "score_stability.json"):
+        if (RES / name).exists():
+            shutil.copy2(RES / name, data / name)
     print("wrote", REPORT)
     return 0
 

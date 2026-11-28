@@ -110,3 +110,11 @@ Change 2026-11-28 (owner): Telegram not wanted now. Code kept; brief + poll cron
   API root `GET /` (new), weekly report, reports. Redirect-only pages have no content.
 - `tests/test_unlock.py`: frozen clock (1 h before the committed data's next-session expiry). Suite 227 passed / 3 failed -> 230 passed.
 - README top: what Sensei is now + links to AUDIT / FORECAST_ENGINE / SUMMARY + Limitations anchor.
+
+## Go-live task group B: done 2026-11-28, waiting for "continue"
+
+- RESUME_BULLETS.md / FINAL_YEAR_PROJECT.md audited: no profit or holdout claims; every number names its file; fixed the wrong
+  "79 features plus Alpha158" claim (79 includes them), "fix" scoped to the new engine, overlap 64.6% instead of "about a third".
+- Cited result files copied into the repo: `reports/data/forecast/` (kept in sync by `scripts/forecast_report.py`).
+- CLIENT_BRIEF.md (one page): calibration, why raw accuracy misleads (h1 t82: 83.3% vs 63.8% baseline, -0.056%/trade after
+  costs, results/acc/RESULTS.md), no profit claim, scorecard, SEBI RA responsibility.
