@@ -33,6 +33,11 @@ from src.utils import paths  # noqa: E402
 PY = sys.executable
 
 
+def step_ok(r) -> bool:
+    """A step succeeded if it returned None, True or the exit code 0. (`r in (0, True)` would accept 1, because 1 == True.)"""
+    return r is None or r is True or (type(r) is int and r == 0)
+
+
 def run(cmd: list[str], tries: int = 3, ok_codes=(0,)) -> int:
     rc = 1
     for i in range(tries):
@@ -55,7 +60,7 @@ def main() -> int:
         t0 = time.time()
         try:
             r = fn()
-            ok = r in (None, 0, True)
+            ok = step_ok(r)
             status["steps"][name] = {"ok": ok, "rc": r if isinstance(r, int) else None, "s": round(time.time() - t0)}
         except Exception:  # noqa: BLE001
             ok = False

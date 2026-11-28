@@ -46,6 +46,12 @@ DISCLAIMER = ("Educational research, not investment advice. Distributing stock r
               "require SEBI Research Analyst registration.")
 
 
+def model_sha(path: Path) -> str:
+    """sha256 of a model text file with line endings normalised to LF, so the same model hashes the same
+    on Windows (LightGBM writes CRLF) and on Linux (git checks the files out with LF)."""
+    return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def calibrated() -> dict[int, list[str]]:
     if not (RES / "h5" / "cv.json").exists() and (MODELS / "calibrated.json").exists():
         return {int(k): v for k, v in json.loads((MODELS / "calibrated.json").read_text()).items()}
@@ -126,7 +132,7 @@ def cmd_train(_a) -> int:
             b.save_model(str(mf))
             (MODELS / f"h{h}_{y}.cal.json").write_text(json.dumps(calib.to_dict(cb)))
             meta["models"][f"h{h}|{y}"] = {"features": sel, "calibrator": cb.kind,
-                                            "sha256": hashlib.sha256(mf.read_bytes()).hexdigest(),
+                                            "sha256": model_sha(mf),
                                             "train_until": str(dev["date"].max().date())}
             print(f"trained h={h} {y} ({cb.kind})", flush=True)
         if h == 5:
@@ -139,7 +145,7 @@ def cmd_train(_a) -> int:
     sel = list(dict.fromkeys(list(g.index[:A.N_SEL]) + ["sector"]))
     b = lgb.train(A.RANK_PARAMS, lgb.Dataset(tr[sel], tr["ex"], categorical_feature=["sector"]), num_boost_round=300)
     b.save_model(str(MODELS / "h5_rank.txt"))
-    meta["models"]["h5|rank"] = {"features": sel, "sha256": hashlib.sha256((MODELS / "h5_rank.txt").read_bytes()).hexdigest()}
+    meta["models"]["h5|rank"] = {"features": sel, "sha256": model_sha(MODELS / "h5_rank.txt")}
     meta["fingerprint"] = hashlib.sha256(json.dumps({k: v["sha256"] for k, v in sorted(meta["models"].items())}).encode()).hexdigest()[:16]
     (MODELS / "meta.json").write_text(json.dumps(meta, indent=1))
     print("fingerprint", meta["fingerprint"])
@@ -154,7 +160,7 @@ def load_models() -> tuple[dict, dict]:
     for key, m in meta["models"].items():
         h, y = key.split("|")
         mf = MODELS / f"{h}_{y}.txt"
-        if hashlib.sha256(mf.read_bytes()).hexdigest() != m["sha256"]:
+        if model_sha(mf) != m["sha256"]:
             raise SystemExit(f"{mf.name} does not match its recorded sha256; refusing to load")
         cal = MODELS / f"{h}_{y}.cal.json"
         ms[key] = (lgb.Booster(model_file=str(mf)), m["features"],
@@ -258,6 +264,10 @@ def cmd_bundle(_a) -> int:
             shutil.copy2(js, BUNDLE / js.name)
         elif pk.exists():  # models trained before the JSON format: convert (own file, written by `train`)
             (BUNDLE / js.name).write_text(json.dumps(calib.to_dict(pickle.loads(pk.read_bytes()))))  # nosec B301  # noqa: S301
+    for key in meta["models"]:  # hashes in the line-ending-independent form (the fingerprint is unchanged)
+        h, y = key.split("|")
+        meta["models"][key]["sha256"] = model_sha(BUNDLE / f"{h}_{y}.txt")
+    meta["sha256_rule"] = "sha256 of the model text with CRLF normalised to LF"
     (BUNDLE / "meta.json").write_text(json.dumps(meta, indent=1))
     (BUNDLE / "calibrated.json").write_text(json.dumps({str(h): v for h, v in calibrated().items()}, indent=1))
     pd.read_parquet(RES / "track_record.parquet").to_csv(BUNDLE / "track_record.csv", index=False)

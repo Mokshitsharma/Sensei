@@ -61,3 +61,19 @@ def test_paper_portfolio_follows_strong_bullish():
     res = run(calls, bars, pd.Series(px, index=days))
     assert res["trades"] and res["trades"][0]["outcome"] == "target"
     assert res["stats"]["return"] > 0 and res["equity"][0]["equity"] < START  # first day pays the buy cost
+
+
+def test_step_ok_rejects_exit_code_1():
+    import scripts.evening as E
+
+    assert E.step_ok(None) and E.step_ok(0) and E.step_ok(True)
+    assert not E.step_ok(1) and not E.step_ok(3) and not E.step_ok(False)
+
+
+def test_model_sha_ignores_line_endings(tmp_path):
+    import scripts.forecast_live as L
+
+    a, b = tmp_path / "a.txt", tmp_path / "b.txt"
+    a.write_bytes(b"tree\r\nleaf=1\r\n")
+    b.write_bytes(b"tree\nleaf=1\n")
+    assert L.model_sha(a) == L.model_sha(b)

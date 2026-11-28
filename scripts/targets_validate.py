@@ -58,6 +58,8 @@ def first_partial_bar() -> pd.Timestamp | None:
     file written that day before 15:45 IST), else None. Such a bar and any
     label window reaching it are excluded from this report."""
     pq = paths.prices_parquet()
+    if not pq.exists():  # no prices file (e.g. a CI runner): no bar can be partial
+        return None
     written = pd.Timestamp(pq.stat().st_mtime, unit="s", tz="UTC").tz_convert("Asia/Kolkata")
     last = pd.read_parquet(pq, columns=["date"])["date"].max()
     if pd.Timestamp(last).normalize() == written.tz_localize(None).normalize() and             (written.hour, written.minute) < (15, 45):
