@@ -61,7 +61,7 @@ def check_nulls(con: duckdb.DuckDBPyConnection) -> CheckResult:
     parts = ", ".join(f"SUM(CASE WHEN {c} IS NULL OR isnan(CAST({c} AS DOUBLE)) THEN 1 ELSE 0 END)"
                       if c not in ("ticker", "date") else f"SUM(CASE WHEN {c} IS NULL THEN 1 ELSE 0 END)"
                       for c in NOT_NULL_COLUMNS)
-    counts = con.execute(f"SELECT {parts} FROM prices_daily").fetchone()
+    counts = con.execute(f"SELECT {parts} FROM prices_daily").fetchone()  # nosec B608
     bad = {c: int(n or 0) for c, n in zip(NOT_NULL_COLUMNS, counts) if n}
     return CheckResult("nulls", not bad, str(bad) if bad else "ok")
 

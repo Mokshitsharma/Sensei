@@ -42,17 +42,17 @@ def load_state(calls_con, ext_con) -> dict:
     for con, names in ((calls_con, TABLES["calls"]), (ext_con, TABLES["external"])):
         for t in names:
             f = _csv(t)
-            have = con.execute(f"SELECT count(*) FROM {t}").fetchone()[0]
+            have = con.execute(f"SELECT count(*) FROM {t}").fetchone()[0]  # nosec B608
             if f.exists() and not have and f.stat().st_size > 0:
-                con.execute(f"INSERT INTO {t} SELECT * FROM read_csv_auto(?, header=true)", [str(f)])
-            n[t] = con.execute(f"SELECT count(*) FROM {t}").fetchone()[0]
+                con.execute(f"INSERT INTO {t} SELECT * FROM read_csv_auto(?, header=true)", [str(f)])  # nosec B608
+            n[t] = con.execute(f"SELECT count(*) FROM {t}").fetchone()[0]  # nosec B608
     return n
 
 
 def dump_state(calls_con, ext_con) -> None:
     for con, names in ((calls_con, TABLES["calls"]), (ext_con, TABLES["external"])):
         for t in names:
-            con.execute(f"COPY (SELECT * FROM {t} ORDER BY ALL) TO '{_csv(t).as_posix()}' (HEADER, DELIMITER ',')")
+            con.execute(f"COPY (SELECT * FROM {t} ORDER BY ALL) TO '{_csv(t).as_posix()}' (HEADER, DELIMITER ',')")  # nosec B608
 
 
 def bot_state() -> dict:

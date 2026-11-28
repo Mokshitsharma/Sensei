@@ -35,8 +35,7 @@ export function FeaturedStockTicker({
     [initial]
   );
 
-  const cache = useRef<Map<string, Quote>>(new Map());
-  if (initial?.quote) cache.current.set(initial.ticker, initial.quote);
+  const cache = useRef<Map<string, Quote>>(new Map(initial?.quote ? [[initial.ticker, initial.quote]] : []));
 
   const [index, setIndex] = useState(0);
   const [quote, setQuote] = useState<Quote | null>(initial?.quote ?? null);

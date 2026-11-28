@@ -112,7 +112,7 @@ export function AccuracyBreakdownView() {
   if (data === "error") {
     return (
       <div className="rounded-xl border border-border bg-surface p-6 text-sm text-muted text-center">
-        Couldn't load the accuracy breakdown right now.
+        Couldn&apos;t load the accuracy breakdown right now.
       </div>
     );
   }

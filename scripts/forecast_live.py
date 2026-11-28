@@ -257,7 +257,7 @@ def cmd_bundle(_a) -> int:
         if js.exists():
             shutil.copy2(js, BUNDLE / js.name)
         elif pk.exists():  # models trained before the JSON format: convert (own file, written by `train`)
-            (BUNDLE / js.name).write_text(json.dumps(calib.to_dict(pickle.loads(pk.read_bytes()))))  # noqa: S301
+            (BUNDLE / js.name).write_text(json.dumps(calib.to_dict(pickle.loads(pk.read_bytes()))))  # nosec B301  # noqa: S301
     (BUNDLE / "meta.json").write_text(json.dumps(meta, indent=1))
     (BUNDLE / "calibrated.json").write_text(json.dumps({str(h): v for h, v in calibrated().items()}, indent=1))
     pd.read_parquet(RES / "track_record.parquet").to_csv(BUNDLE / "track_record.csv", index=False)

@@ -140,7 +140,7 @@ def get_accuracy(horizon: Optional[str] = None, limit: int = 100) -> dict:
 
     with db.cursor() as cur:
         cur.execute(
-            f"SELECT COUNT(*), SUM(correct), "
+            f"SELECT COUNT(*), SUM(correct), "  # nosec B608
             f"SUM(CASE WHEN actual_move_pct > 0 THEN 1 ELSE 0 END) "
             f"FROM prediction_log {where}",
             params,
@@ -150,15 +150,11 @@ def get_accuracy(horizon: Optional[str] = None, limit: int = 100) -> dict:
         correct = correct or 0
         up_count = up_count or 0
 
-        cur.execute(
-            f"""SELECT ticker, company, horizon, predicted_at, target_date,
-                       price_at_prediction, predicted_price, direction,
-                       actual_price, actual_move_pct, correct
-                FROM prediction_log {where}
-                ORDER BY evaluated_at DESC, target_date DESC
-                LIMIT ?""",
-            params + (limit,),
-        )
+        cols = ("ticker, company, horizon, predicted_at, target_date, price_at_prediction, predicted_price, "
+                "direction, actual_price, actual_move_pct, correct")
+        # `where` is built from constant strings above; horizon and limit are bound parameters
+        sql = f"SELECT {cols} FROM prediction_log {where} ORDER BY evaluated_at DESC, target_date DESC LIMIT ?"  # nosec B608
+        cur.execute(sql, params + (limit,))
         rows = [dict(r) for r in cur.fetchall()]
 
     with db.cursor() as cur:

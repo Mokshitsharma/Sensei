@@ -1,0 +1,2 @@
+# Clerk publishable key (pk_test_...): public by design, shipped to the browser; not a secret
+e9e80c025520560fc0f587015552c5277ba7c9d7:api/auth.py:generic-api-key:26

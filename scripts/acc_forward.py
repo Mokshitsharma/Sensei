@@ -45,7 +45,7 @@ def load(h: int):
     blob = blob_p.read_bytes()
     if hashlib.sha256(blob).hexdigest() != cfg["models_sha256"]:  # never unpickle a file that changed
         raise SystemExit(f"h={h}: models.pkl does not match the recorded sha256; refusing to load")
-    return cfg, pickle.loads(blob)  # noqa: S301 - integrity checked above
+    return cfg, pickle.loads(blob)  # nosec B301  # noqa: S301 - integrity checked above
 
 
 def cmd_log() -> int:

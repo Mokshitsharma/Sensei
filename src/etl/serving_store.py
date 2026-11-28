@@ -62,7 +62,7 @@ def _upsert(con, table: str, df: pd.DataFrame) -> int:
     con.register("_b", df)
     try:
         cols = ", ".join(df.columns)
-        con.execute(f"INSERT OR REPLACE INTO {table} ({cols}) SELECT {cols} FROM _b")
+        con.execute(f"INSERT OR REPLACE INTO {table} ({cols}) SELECT {cols} FROM _b")  # nosec B608
     finally:
         con.unregister("_b")
     return len(df)

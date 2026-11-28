@@ -1,15 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { getRecentlyVisited, type RecentEntry } from "@/lib/recentlyVisited";
 
-export function RecentlyVisitedRow() {
-  const [entries, setEntries] = useState<RecentEntry[] | null>(null);
+function subscribe(cb: () => void) {
+  window.addEventListener("storage", cb);
+  return () => window.removeEventListener("storage", cb);
+}
 
-  useEffect(() => {
-    setEntries(getRecentlyVisited());
-  }, []);
+export function RecentlyVisitedRow() {
+  const raw = useSyncExternalStore(subscribe, () => localStorage.getItem("sensei-recent"), () => undefined);
+  const entries: RecentEntry[] | null = useMemo(() => (raw === undefined ? null : getRecentlyVisited()), [raw]);
 
   if (entries === null || entries.length === 0) return null;
 

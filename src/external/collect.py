@@ -18,6 +18,15 @@ ROOT = Path(__file__).resolve().parents[2]
 UA = {"User-Agent": "Mozilla/5.0 (Sensei research collector; one request per feed per day)"}
 
 
+def _universe_symbols() -> set[str]:
+    from src.data.nifty50 import backtest_universe
+
+    return {t.replace(".NS", "") for t in backtest_universe()}
+
+
+UNIVERSE_SYMBOLS = _universe_symbols()
+
+
 def config() -> dict:
     return json.loads((ROOT / "config" / "external_sources.json").read_text())
 
@@ -50,6 +59,8 @@ def nse_deals(con) -> int:
             store.log(con, f"nse_{kind}", "error", 0, str(e))
             continue
         df.columns = [c.strip() for c in df.columns]
+        # keep only Sensei's 58 stocks: the state branch is public and the client column can name individuals
+        df = df[df["Symbol"].str.strip().isin(UNIVERSE_SYMBOLS)]
         out = pd.DataFrame({"kind": kind, "deal_date": pd.to_datetime(df["Date"], format="%d-%b-%Y").dt.date,
                             "symbol": df["Symbol"].str.strip(), "security": df["Security Name"].str.strip(),
                             "client": df["Client Name"].str.strip(), "side": df["Buy/Sell"].str.strip(),
@@ -63,7 +74,10 @@ def nse_deals(con) -> int:
 
 
 def parse_rss(xml_text: str) -> list[dict]:
-    root = ET.fromstring(xml_text)
+    head = xml_text[:4096].upper()
+    if "<!DOCTYPE" in head or "<!ENTITY" in head:  # no DTD -> no entity-expansion attack
+        raise ValueError("feed declares a DTD; refused")
+    root = ET.fromstring(xml_text)  # nosec B314
     items = []
     for it in root.iter("item"):
         title = (it.findtext("title") or "").strip()

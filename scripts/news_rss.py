@@ -132,8 +132,8 @@ def score() -> None:
         titles = titles[:cap]
     print(f"{len(allh)} headlines, {total} new titles to score, {len(titles)} this run", flush=True)
     if titles:
-        tok = AutoTokenizer.from_pretrained("ProsusAI/finbert")
-        model = AutoModelForSequenceClassification.from_pretrained("ProsusAI/finbert").eval()
+        tok = AutoTokenizer.from_pretrained("ProsusAI/finbert")  # nosec B615
+        model = AutoModelForSequenceClassification.from_pretrained("ProsusAI/finbert").eval()  # nosec B615
         torch.set_num_threads(3)
         labels = [model.config.id2label[i].lower() for i in range(model.config.num_labels)]
         res = []

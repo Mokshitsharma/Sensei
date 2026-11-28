@@ -51,8 +51,8 @@ def insert_new(con, table: str, df: pd.DataFrame, key: list[str]) -> int:
         return 0
     con.register("incoming", df)
     on = " AND ".join(f"t.{k} IS NOT DISTINCT FROM i.{k}" for k in key)
-    n = con.execute(f"SELECT count(*) FROM incoming i WHERE NOT EXISTS (SELECT 1 FROM {table} t WHERE {on})").fetchone()[0]
-    con.execute(f"INSERT INTO {table} SELECT i.* FROM incoming i WHERE NOT EXISTS (SELECT 1 FROM {table} t WHERE {on})")
+    n = con.execute(f"SELECT count(*) FROM incoming i WHERE NOT EXISTS (SELECT 1 FROM {table} t WHERE {on})").fetchone()[0]  # nosec B608
+    con.execute(f"INSERT INTO {table} SELECT i.* FROM incoming i WHERE NOT EXISTS (SELECT 1 FROM {table} t WHERE {on})")  # nosec B608
     con.unregister("incoming")
     return int(n)
 

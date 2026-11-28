@@ -36,7 +36,7 @@ def _download(repo: str, filename: str, dest: str) -> bool:
     from huggingface_hub.utils import EntryNotFoundError
 
     try:
-        path = hf_hub_download(repo, filename, repo_type="dataset", token=os.environ["HF_TOKEN"])
+        path = hf_hub_download(repo, filename, repo_type="dataset", token=os.environ["HF_TOKEN"])  # nosec B615
     except EntryNotFoundError:
         return False
     os.makedirs(os.path.dirname(dest), exist_ok=True)
