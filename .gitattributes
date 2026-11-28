@@ -1,0 +1,2 @@
+# Model bundle: byte-exact (sha256 recorded in meta.json); never convert line endings
+models/forecast/** -text
