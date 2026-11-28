@@ -5,3 +5,8 @@ httpx==0.28.1
 ruff==0.6.9
 bandit==1.7.10
 pip-audit==2.7.3
+# Imported by the test suite but not listed in requirements.txt (versions = the tested local venv)
+lightgbm==4.7.0
+SQLAlchemy==2.1.8
+pyarrow==25.0.1
+optuna==4.1.0
