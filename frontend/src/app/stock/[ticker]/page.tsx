@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 import { AppShell } from "@/components/AppShell";
 import { RecentlyVisitedTracker } from "@/components/RecentlyVisitedTracker";
 import { StockView } from "@/components/stock/StockView";
+import { ForecastCard } from "@/components/stock/ForecastCard";
 import { inr, serverGet, spct, type Accuracy, type Bar, type Market, type StockData } from "@/lib/app";
 
 // Public data only (prices, chart, levels, trend). Rebuilt in the background at
@@ -62,8 +63,10 @@ export default async function StockDetailPage(props: Props) {
           <span className="text-xs text-muted">as of close, {stock.data_date}</span>
         </div>
         <StockView stock={stock} bars={chart.bars.slice(-260)} accuracy={accuracy} />
+        <ForecastCard ticker={ticker} />
         <p className="mt-8 text-xs text-muted">
           Research tool. Not investment advice. Past performance doesn&apos;t guarantee future results.
+          Distributing stock recommendations in India may require SEBI Research Analyst registration.
         </p>
       </div>
     </AppShell>

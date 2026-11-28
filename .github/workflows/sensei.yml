@@ -3,24 +3,27 @@
 # workflow with GITHUB_TOKEN. Nothing here pushes code.
 #
 # Schedules (IST = UTC + 5:30). GitHub runs schedules only from the repository's default branch.
-#   evening  16:45 IST Mon-Fri  fetch -> features -> predict -> save calls -> score -> paper -> export; alerts
-#   brief    08:45 IST Mon-Fri  Telegram morning brief
-#   poll     every 15 min       Telegram commands and approval buttons
-#   weekly   09:00 IST Sunday   weekly report (Telegram + optional e-mail)
-# Secrets: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID; optional GROQ_API_KEY, SMTP_HOST, SMTP_PORT, SMTP_USER,
-# SMTP_PASS, REPORT_EMAIL.
+#   evening  16:45 IST Mon-Fri  fetch -> features -> predict -> save calls -> score -> paper -> export
+#   weekly   09:00 IST Sunday   weekly report -> site/weekly.md (+ e-mail if the SMTP secrets are set)
+# TELEGRAM IS OFF (owner's choice, 2026-11-28). The code stays: to turn it on, add the secrets
+# TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID and uncomment the two cron lines marked "telegram" below.
+#   brief    08:45 IST Mon-Fri  Telegram morning brief                 (telegram)
+#   poll     every 15 min       Telegram commands and approval buttons  (telegram)
+# Without the token every Telegram send is a no-op that only prints. Failed runs are reported by
+# GitHub's own failed-workflow e-mail.
+# Optional secrets: GROQ_API_KEY, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, REPORT_EMAIL.
 name: sensei
 
 on:
   schedule:
     - cron: "15 11 * * 1-5"
-    - cron: "15 3 * * 1-5"
-    - cron: "*/15 * * * *"
+    # - cron: "15 3 * * 1-5"     # telegram: morning brief
+    # - cron: "*/15 * * * *"      # telegram: commands and approval buttons
     - cron: "30 3 * * 0"
   workflow_dispatch:
     inputs:
       job:
-        description: "evening | brief | poll | weekly"
+        description: "evening | weekly (brief | poll need Telegram)"
         required: true
         default: poll
 

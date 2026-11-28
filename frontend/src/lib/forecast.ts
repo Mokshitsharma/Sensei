@@ -1,0 +1,81 @@
+// Forecast engine data (Phase 6). JSON written every evening by scripts/evening.py to the `sensei-data`
+// branch (site/*.json) and read straight from GitHub (raw.githubusercontent.com allows CORS).
+// Override with NEXT_PUBLIC_FORECAST_DATA_URL. Formatters return "—" for a missing value, never 0.
+
+export const FORECAST_BASE =
+  process.env.NEXT_PUBLIC_FORECAST_DATA_URL ?? "https://raw.githubusercontent.com/Mokshitsharma/Sensei/sensei-data/site";
+
+export const SEBI_DISCLAIMER =
+  "Educational research, not investment advice. Distributing stock recommendations in India may require SEBI Research Analyst registration.";
+export const NA = "—";
+
+export type Label = "Strong Bullish" | "Bullish" | "Neutral" | "Bearish" | "Strong Bearish";
+
+export interface LadderRow { h: number; side: "up" | "dn"; k: number; price: number; p: number | null }
+
+export interface ForecastCardData {
+  signal_date: string;
+  ticker: string;
+  h: number;
+  label: Label;
+  strength: number;
+  S: number;
+  close: number;
+  target: number;
+  stop: number;
+  down_level: number;
+  p_up: number;
+  p_dn: number;
+  p_tb: number;
+  reward_risk: number | null;
+  model_id: string;
+  ladder: LadderRow[];
+  reasons: string[];
+  track_record_cv: { n?: number; mean_excess?: number; worked?: number; target_first?: number };
+}
+
+export interface CallsLatest { asof: string; model_id: string; disclaimer: string; note: string; stocks: ForecastCardData[] }
+
+export interface Scorecard {
+  scored: number;
+  by_label: { label: string; n: number; target_first: number; stop_first: number; mean_net: number; hit_up: number }[];
+  by_stock: { ticker: string; n: number; target_first: number; mean_net: number }[];
+  calibration_p_up: { bin: string; n: number; mean_p: number; hit_rate: number }[];
+}
+
+export interface Paper {
+  equity: { date: string; equity: number; nifty: number | null }[];
+  trades: { ticker: string; entry_date: string; exit_date: string; outcome: string; net: number }[];
+  stats: { start?: string; days?: number; return?: number | null; nifty_return?: number | null; max_drawdown?: number | null; trades?: number; win_rate?: number | null };
+  open: { ticker: string; entry_date: string; entry: number; target: number; stop: number }[];
+}
+
+export interface Benchmark {
+  window_days: number;
+  from: string;
+  to: string;
+  rows: { group: string; calls: number; matured_5: number; mean_excess_5: number | null; hit_5: number | null; matured_21: number; mean_excess_21: number | null }[];
+}
+
+export interface Status { started: string; finished?: string; ok: boolean; published?: boolean; steps: Record<string, { ok: boolean }> }
+
+export async function getForecast<T>(name: string): Promise<T | null> {
+  try {
+    const r = await fetch(`${FORECAST_BASE}/${name}.json`, { cache: "no-store" });
+    if (!r.ok) return null;
+    return (await r.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+export const inr = (x?: number | null) =>
+  x == null || !Number.isFinite(x) ? NA : `₹${x.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export const pct = (x?: number | null, d = 0) => (x == null || !Number.isFinite(x) ? NA : `${(x * 100).toFixed(d)}%`);
+export const spct = (x?: number | null, d = 2) =>
+  x == null || !Number.isFinite(x) ? NA : `${x >= 0 ? "+" : ""}${(x * 100).toFixed(d)}%`;
+export const HORIZON_NAME: Record<number, string> = { 1: "1 day", 5: "1 week", 21: "1 month", 63: "3 months", 126: "6 months" };
+
+export function labelTone(l: Label): "green" | "red" | "amber" | "default" {
+  return l.includes("Bullish") ? "green" : l.includes("Bearish") ? "red" : "default";
+}

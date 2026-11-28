@@ -42,6 +42,19 @@ def main() -> int:
                                                 & set(g.nlargest(5, "score_new")["ticker"])) / 5)
     out["scores"] = {"rows": int(len(m)), "pooled_corr": float(m["score_old"].corr(m["score_new"])),
                      "daily_rank_corr": float(daily.mean()), "top5_overlap": float(top.mean())}
+    # reward:risk of the frozen 1-week setup on the newest bars: (1σ√5 target) / (1.0·ATR14·√5 stop)
+    import numpy as np
+
+    from src.forecast.labels import atr14
+
+    p = F.panel()
+    last = p["date"].max()
+    h = p[p["date"] > last - pd.Timedelta(days=40)].sort_values(["ticker", "date"])
+    h["atr"] = h.groupby("ticker", group_keys=False).apply(atr14)
+    t = h[h["date"] == last]
+    rr = (np.exp(t["sigma"] * np.sqrt(5)) - 1) / (t["atr"] * np.sqrt(5) / t["close"])
+    out["reward_risk_h5"] = {"date": str(last.date()), "median": float(rr.median()), "min": float(rr.min()),
+                             "max": float(rr.max()), "stocks": int(rr.notna().sum())}
     (paths.results_dir("forecast") / "score_stability.json").write_text(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1))
     return 0

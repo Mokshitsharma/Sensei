@@ -44,7 +44,7 @@ Open issues:
 - Evening calls: `forecast_live.py precompute` -> DuckDB `SENSEI_HOME/data/forecast_calls.duckdb` (calls, scores) + `results/forecast/live/calls_latest.json`. Refuses partial or > 4-day-old bars; refuses a second run per day. Dry run on 2026-11-20 bars: 58 calls OK.
 - Auto-scoring `forecast_live.py score`; weekly drift check `forecast_live.py monitor` (ECE > 0.05 or PSI > 0.25).
 - Wired into `scripts/daily_forward.cmd` (weekdays 16:30 IST task `\Sensei\ForwardDaily`): score + precompute daily, monitor Fridays. First live calls on the next weekday run after ingest.
-- Open: reward:risk of the frozen h5 setup is about 0.5 (1σ target vs. 1×ATR√5 stop); news.parquet still missing although `news_rss.py build` runs daily (not investigated); drift alerts need Telegram (Phase 5).
+- Open: reward:risk of the frozen h5 setup: median 0.70, range 0.44-1.14 (1σ target vs. 1×ATR√5 stop; forecast_diag.py); news.parquet still missing although `news_rss.py build` runs daily (not investigated); drift alerts need Telegram (Phase 5).
 
 ## Phase 4: learning from other platforms (done 2026-11-28, waiting for "continue")
 
@@ -83,4 +83,19 @@ Owner actions (not doable by the agent):
 3. Optional secrets: GROQ_API_KEY, SMTP_HOST/PORT/USER/PASS, REPORT_EMAIL.
 4. The repo is public: calls, scores and the watchlist on `sensei-data` are public too.
 
-## Next: Phase 6 (UI and deploy)
+Change 2026-11-28 (owner): Telegram not wanted now. Code kept; brief + poll cron lines commented out in
+`.github/workflows/sensei.yml`; sends are no-ops without TELEGRAM_BOT_TOKEN. Weekly report still written to site/weekly.md.
+
+## Phase 6: UI and deploy (done 2026-11-28)
+
+- `frontend/src/lib/forecast.ts` (reads site JSON from the `sensei-data` branch; NEXT_PUBLIC_FORECAST_DATA_URL overrides),
+  `components/stock/ForecastCard.tsx` on every stock page (label, strength, ladder 1D-6M with probabilities, downside, stop,
+  P(target before stop), reward:risk, reasons, CV track record, SEBI disclaimer), `/scorecard` page (`ScorecardView.tsx`:
+  hit rates by label/stock, calibration dots, paper vs Nifty, Sensei vs analysts, run status), nav link. tsc + eslint clean;
+  not checked in a browser.
+- `deploy/HF_DEPLOY.md` section 4; README v3 section with Mermaid architecture, method, audit, calibration, limitations.
+- Final deliverables: `reports/AUDIT.md`, `reports/FORECAST_ENGINE.md`, `reports/weekly/2026-11-28-first.md`,
+  `RESUME_BULLETS.md`, `FINAL_YEAR_PROJECT.md`, `reports/SUMMARY.md` (tests before/after, schedules, pending list).
+- Full suite: 227 passed, 3 failed (`test_unlock.py`, also failing at 27b852d: date-dependent).
+
+## All phases done. Pending owner actions: see `reports/SUMMARY.md`.

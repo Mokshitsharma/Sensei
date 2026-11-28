@@ -41,6 +41,48 @@ The output includes confidence score, SHAP-based feature attribution, intraday/s
 
 ---
 
+## 🎯 Sensei v3: calibrated forecast engine (2026-11)
+
+For 58 large NSE stocks, every evening after the close Sensei publishes a label (Strong Bullish … Strong Bearish, strength 1-5), a target ladder with probabilities over 1 day to 6 months, downside levels, an ATR stop, P(target before stop), reward:risk, plain-English SHAP reasons and the stock's own track record. Every call is saved and scored automatically when its week ends. Every number below comes from a saved script output; the report files are linked.
+
+> Educational research, not investment advice. Distributing stock recommendations in India may require SEBI Research Analyst registration.
+
+```mermaid
+flowchart LR
+  subgraph PC["Development PC (training, audit)"]
+    A[yfinance prices<br/>NSE bhavcopy] --> B[fc1 frames<br/>corrected calendar]
+    B --> C[Purged, embargoed CV<br/>LightGBM + in-fold isotonic]
+    C --> D[Pre-registered tests<br/>brain/PREREG]
+    D --> E[Model bundle<br/>models/forecast]
+    A --> F[Audit: bhavcopy recompute,<br/>leak tests, DSR]
+  end
+  subgraph GH["GitHub Actions (daily, free)"]
+    G[Evening 16:45 IST:<br/>fetch, features, predict] --> H[Save calls, score matured,<br/>paper portfolio, collectors]
+    H --> I[(sensei-data branch<br/>CSV + site JSON)]
+    J[Sunday: weekly report]
+  end
+  E --> G
+  I --> K[Next.js on Vercel:<br/>stock forecast card, Scorecard]
+  I --> J
+```
+
+**Method.** Labels: price touches close·exp(±k·σ·√h), k = 1, 1.5, 2, within h = 1, 5, 21, 63, 126 sessions; triple barrier with a stop at close − 1.0·ATR14·√h. Validation: 3 purged, embargoed time folds on development rows only (labels resolving before 2026-05-11); the holdout (2026-05-11 to 2026-11-09) is sealed in code (`src/acc/holdout_guard.py`) and has not been used. Every experiment rule was committed to `brain/PREREG/` before it ran. Costs: 0.15% per side (STT, stamp duty, exchange, SEBI, GST, DP charge, slippage), 0.30% stress.
+
+**Audit** (`reports/AUDIT.md`):
+- Independent re-computation from NSE bhavcopy files (no Sensei code): 7 of 8 random rebalances within 0.05 pp; the 8th exposed a real defect: 19 NSE sessions missing from yfinance's Nifty series, affecting 2.10% of 5-day training windows. Fixed for the forecast engine.
+- Leak tests: shuffled labels collapse the edge (IC 0.0041, 95% CI −0.0033 to 0.0114); one extra day of lag shrinks IC to 0.83×; a random canary feature gets 0.03-0.45% of the gain (average feature 1.23%); a future-price perturbation moves none of 79 features.
+- Deflated Sharpe on every ranking trial (21 swing trials before Phase 2): best swing DSR 0.923, best 6-month DSR 0.781.
+
+**Calibration** (`reports/FORECAST_ENGINE.md`): 36 of 45 (horizon, level) models meet the pre-registered bar (ECE ≤ 0.03 and Brier skill > 0); the failures are downside levels and the 6-month horizon, which the product shows as "research".
+
+**Labels** (`reports/FORECAST_ENGINE.md`, section 3): mean 5-session excess return rises in step from Strong Bearish to Strong Bullish; the Strong Bullish − Strong Bearish spread is 0.410% per week (95% CI 0.216% to 0.593%), before costs.
+
+**Trading levers** (section 2): none of the 8 pre-registered levers (rebalance 5/10 days, hold bands, volatility sizing, stop/take-profit, sector cap, 6-month filter) passed; the best Deflated Sharpe was 0.228 over 29 trials. A retrain on the corrected calendar cut the old swing edge from 0.187% to 0.068% per rebalance: it was not robust.
+
+**Limitations.** The labels sort stocks but are not a tested trading strategy after costs; "bearish" means likely to lag, not to fall; reward:risk of the frozen 1-week setup has a median of 0.70 (range 0.44-1.14 on the 2026-11-20 bars, `scripts/forecast_diag.py`); news and NSE positioning features are off (news file missing); analyst feeds stay off until their terms are reviewed; the live record starts from the first cloud run; the holdout is still unused.
+
+---
+
 ## 📊 Metrics
 
 | Model | Type | Output |

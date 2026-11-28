@@ -1,5 +1,8 @@
 """Sensei Telegram bot (a separate bot from Naman). Reads only the state dir (SENSEI_STATE), never prices.
 
+OPTIONAL, currently OFF (owner's choice 2026-11-28): without TELEGRAM_BOT_TOKEN nothing is sent; `weekly`
+still writes site/weekly.md and e-mails it when the SMTP secrets exist. Turn on: see .github/workflows/sensei.yml.
+
     python scripts/bot.py brief                 # 08:45 IST morning brief
     python scripts/bot.py weekly                # Sunday report (Telegram + optional e-mail) -> site/weekly.md
     python scripts/bot.py poll                  # answer commands and button taps since the last poll

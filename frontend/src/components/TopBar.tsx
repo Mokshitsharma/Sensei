@@ -7,6 +7,7 @@ const NAV_ITEMS = [
   { label: "Explore", href: "/explore", enabled: true },
   { label: "Unlock predictions", href: "/unlock", enabled: true },
   { label: "Track Record", href: "/track-record", enabled: true },
+  { label: "Scorecard", href: "/scorecard", enabled: true },
   { label: "Verifier", href: "/verifier", enabled: true },
   { label: "Portfolio", href: "/portfolio", enabled: true },
 ];
