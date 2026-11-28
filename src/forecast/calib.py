@@ -27,6 +27,36 @@ class Calibrator:
         return self.model.predict_proba(z.reshape(-1, 1))[:, 1]
 
 
+def to_dict(c: Calibrator) -> dict:
+    """Plain-JSON form (no pickle): isotonic knots or Platt coefficients."""
+    if c.kind == "isotonic":
+        return {"kind": "isotonic", "x": c.model.X_thresholds_.tolist(), "y": c.model.y_thresholds_.tolist()}
+    return {"kind": "platt", "coef": float(c.model.coef_[0][0]), "intercept": float(c.model.intercept_[0])}
+
+
+class _Knots:
+    def __init__(self, x, y):
+        self.x, self.y = np.asarray(x, float), np.asarray(y, float)
+
+    def predict(self, s):
+        return np.interp(np.asarray(s, float), self.x, self.y)  # = sklearn isotonic with out_of_bounds="clip"
+
+
+class _Platt:
+    def __init__(self, a, b):
+        self.a, self.b = a, b
+
+    def predict_proba(self, z):
+        p = 1 / (1 + np.exp(-(self.a * np.asarray(z, float).ravel() + self.b)))
+        return np.column_stack([1 - p, p])
+
+
+def from_dict(d: dict) -> Calibrator:
+    if d["kind"] == "isotonic":
+        return Calibrator("isotonic", _Knots(d["x"], d["y"]))
+    return Calibrator("platt", _Platt(d["coef"], d["intercept"]))
+
+
 def fit(s, y) -> Calibrator:
     from sklearn.isotonic import IsotonicRegression
     from sklearn.linear_model import LogisticRegression

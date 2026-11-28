@@ -59,4 +59,28 @@ Open issues:
 - Existing `scripts/news_rss.py` uses Google News RSS, which robots.txt disallows: owner to decide.
 - Not built (by the rules above): corporate announcements, insider trades, Trends, Reddit.
 
-## Next: Phase 5 (daily automation and delivery)
+## Phase 5: daily automation and delivery (built 2026-11-28, waiting for "continue")
+
+- Why cloud: the PC task `\Sensei\ForwardDaily` is "Interactive only" and its last run ended with 0xC000013A
+  (killed); no daily log after 2026-11-23, prices stop at 2026-11-20. The forecast engine now runs in GitHub Actions;
+  the PC task keeps only its old steps (forecast/external steps removed again so there is one writer).
+- `.github/workflows/sensei.yml`: evening 16:45 IST Mon-Fri, brief 08:45 IST Mon-Fri, poll every 15 min, weekly Sun 09:00 IST.
+  State on branch `sensei-data` (CSV + JSON), committed by the workflow with GITHUB_TOKEN. Concurrency group serialises runs.
+- `scripts/evening.py` (ingest full refresh -> load state -> score -> precompute -> paper -> external -> Fri monitor/benchmark
+  -> export -> save state -> Telegram alerts / failure alert). Steps retried; precompute exit 3 = nothing new (holiday/stale).
+- `scripts/bot.py` (brief, weekly + optional SMTP e-mail, poll: /stock /watch /top /scorecard, one-tap pre-registration
+  approval with sha256 -> bot/approvals.json; `audit/approvals_check.py`).
+- `src/forecast/paper.py` (5 slots, Strong Bullish, same exit rules as scoring, 0.15%/side), `src/delivery/{telegram,publish}.py`.
+- Model bundle committed: `models/forecast/` (37 models, JSON calibrators, no pickle, fingerprint 8c8c7a1b9b129f99, 20 MB).
+  `forecast_live.py bundle` rebuilds it after `train`.
+- `requirements-evening.txt` (lean pins). Local end-to-end test with scratch home/state passed (refused stale 20 Nov prices).
+- First weekly report: `reports/weekly/2026-11-28-first.md` (no live data yet).
+- Alerts run at 16:45 IST, not 15:45: the end-of-day bar is final only after 16:00 IST.
+
+Owner actions (not doable by the agent):
+1. New bot via @BotFather; secrets: `gh secret set TELEGRAM_BOT_TOKEN`, `gh secret set TELEGRAM_CHAT_ID`.
+2. Schedules run only from the default branch (`main`): change the default to `horizon-backtest` or merge.
+3. Optional secrets: GROQ_API_KEY, SMTP_HOST/PORT/USER/PASS, REPORT_EMAIL.
+4. The repo is public: calls, scores and the watchlist on `sensei-data` are public too.
+
+## Next: Phase 6 (UI and deploy)

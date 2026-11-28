@@ -17,7 +17,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import pickle
+import shutil
 import sys
 from pathlib import Path
 
@@ -35,13 +37,18 @@ from src.utils import paths  # noqa: E402
 
 RES = paths.results_dir("forecast")
 LIVE = paths.results_dir("forecast", "live")
-MODELS = paths.models_dir("forecast")
+TRAIN_DIR = paths.models_dir("forecast")  # where `train` writes (local PC)
+BUNDLE = ROOT / "models" / "forecast"      # committed, self-contained copy (`bundle`), used by the cloud run
+MODELS = Path(os.environ["SENSEI_MODELS"]) if os.environ.get("SENSEI_MODELS") else (
+    BUNDLE if (BUNDLE / "meta.json").exists() else TRAIN_DIR)
 MAX_STALE_DAYS = 4
 DISCLAIMER = ("Educational research, not investment advice. Distributing stock recommendations in India may "
               "require SEBI Research Analyst registration.")
 
 
 def calibrated() -> dict[int, list[str]]:
+    if not (RES / "h5" / "cv.json").exists() and (MODELS / "calibrated.json").exists():
+        return {int(k): v for k, v in json.loads((MODELS / "calibrated.json").read_text()).items()}
     out = {}
     for h in R.HORIZONS:
         cv = json.loads((RES / f"h{h}" / "cv.json").read_text())
@@ -100,6 +107,7 @@ def cmd_train(_a) -> int:
 
     import scripts.acc_run as A
 
+    MODELS = TRAIN_DIR
     MODELS.mkdir(parents=True, exist_ok=True)
     feats = R.pool()
     meta = {"trained_at": str(pd.Timestamp.now(tz="UTC")), "models": {}}
@@ -116,7 +124,7 @@ def cmd_train(_a) -> int:
             cb = calib.fit(b.predict(c[sel]), c[y].to_numpy())
             mf = MODELS / f"h{h}_{y}.txt"
             b.save_model(str(mf))
-            (MODELS / f"h{h}_{y}.cal.pkl").write_bytes(pickle.dumps(cb))
+            (MODELS / f"h{h}_{y}.cal.json").write_text(json.dumps(calib.to_dict(cb)))
             meta["models"][f"h{h}|{y}"] = {"features": sel, "calibrator": cb.kind,
                                             "sha256": hashlib.sha256(mf.read_bytes()).hexdigest(),
                                             "train_until": str(dev["date"].max().date())}
@@ -148,9 +156,9 @@ def load_models() -> tuple[dict, dict]:
         mf = MODELS / f"{h}_{y}.txt"
         if hashlib.sha256(mf.read_bytes()).hexdigest() != m["sha256"]:
             raise SystemExit(f"{mf.name} does not match its recorded sha256; refusing to load")
-        cal = MODELS / f"{h}_{y}.cal.pkl"
+        cal = MODELS / f"{h}_{y}.cal.json"
         ms[key] = (lgb.Booster(model_file=str(mf)), m["features"],
-                   pickle.loads(cal.read_bytes()) if cal.exists() else None)  # noqa: S301 (own file, sha-checked model)
+                   calib.from_dict(json.loads(cal.read_text())) if cal.exists() else None)
     return ms, meta
 
 
@@ -164,10 +172,10 @@ def cmd_precompute(a) -> int:
     asof = p["date"].max()
     if not (a.force or a.dry) and not bar_is_final(asof, now):
         print(f"latest bar {asof.date()} may be partial; not publishing")
-        return 1
+        return 3  # 3 = nothing new to publish (not an error)
     if not a.dry and (now.tz_localize(None) - asof).days > MAX_STALE_DAYS:
         print(f"newest prices are from {asof.date()}, more than {MAX_STALE_DAYS} days old; not publishing")
-        return 1
+        return 3
     hist = p[p["date"] > asof - pd.Timedelta(days=40)].sort_values(["ticker", "date"])
     atr = hist.groupby("ticker", group_keys=False).apply(atr14)
     today = p[p["date"] == asof].reset_index(drop=True)
@@ -182,8 +190,10 @@ def cmd_precompute(a) -> int:
     lab = signals.apply_rule(today)
     b_up, sel_up, _ = ms["h5|up_1.0"]
     contrib = pd.DataFrame(b_up.predict(today[sel_up], pred_contrib=True), columns=sel_up + ["bias"])
-    meds = pd.read_parquet(MODELS / "feature_medians.parquet")["median"]
-    trk = pd.read_parquet(RES / "track_record.parquet")
+    meds = pd.read_csv(MODELS / "feature_medians.csv", index_col=0)["median"] if (MODELS / "feature_medians.csv").exists() \
+        else pd.read_parquet(MODELS / "feature_medians.parquet")["median"]
+    trk = pd.read_csv(MODELS / "track_record.csv") if (MODELS / "track_record.csv").exists() \
+        else pd.read_parquet(RES / "track_record.parquet")
     rows, cards = [], []
     for i, r in lab.iterrows():
         c, sig, sq5 = float(r["close"]), float(r["sigma"]), np.sqrt(5)
@@ -219,12 +229,41 @@ def cmd_precompute(a) -> int:
     con = calls.connect()
     n = calls.save_calls(con, df)
     con.close()
+    if n == 0:
+        return 3  # this session was already published
     out = {"asof": str(asof.date()), "model_id": meta["fingerprint"], "disclaimer": DISCLAIMER,
            "note": "P values come from calibrated models only; ladder rows with p = null are research only.",
            "stocks": cards}
     (LIVE / f"calls_{asof.date()}.json").write_text(json.dumps(out, indent=1, default=str))
     (LIVE / "calls_latest.json").write_text(json.dumps(out, indent=1, default=str))
     print(f"{asof.date()}: {n} calls saved, model {meta['fingerprint']}")
+    return 0
+
+
+def cmd_bundle(_a) -> int:
+    """Copy the trained models into models/forecast/ (committed) with everything a fresh machine needs:
+    JSON calibrators (no pickle), meta with sha256, calibrated list, track record, medians, CV reference
+    probabilities for the drift monitor. No price data and no holdout rows are included."""
+    if BUNDLE.exists():
+        shutil.rmtree(BUNDLE)
+    BUNDLE.mkdir(parents=True)
+    meta = json.loads((TRAIN_DIR / "meta.json").read_text())
+    for key in meta["models"]:
+        h, y = key.split("|")
+        shutil.copy2(TRAIN_DIR / f"{h}_{y}.txt", BUNDLE / f"{h}_{y}.txt")
+        pk, js = TRAIN_DIR / f"{h}_{y}.cal.pkl", TRAIN_DIR / f"{h}_{y}.cal.json"
+        if js.exists():
+            shutil.copy2(js, BUNDLE / js.name)
+        elif pk.exists():  # models trained before the JSON format: convert (own file, written by `train`)
+            (BUNDLE / js.name).write_text(json.dumps(calib.to_dict(pickle.loads(pk.read_bytes()))))  # noqa: S301
+    (BUNDLE / "meta.json").write_text(json.dumps(meta, indent=1))
+    (BUNDLE / "calibrated.json").write_text(json.dumps({str(h): v for h, v in calibrated().items()}, indent=1))
+    pd.read_parquet(RES / "track_record.parquet").to_csv(BUNDLE / "track_record.csv", index=False)
+    pd.read_parquet(TRAIN_DIR / "feature_medians.parquet").to_csv(BUNDLE / "feature_medians.csv")
+    ref = pd.read_parquet(RES / "h5" / "oof.parquet", columns=["p_up_1.0", "p_dn_1.0", "p_tb_1.0"])
+    ref.sample(min(20000, len(ref)), random_state=0).round(5).to_csv(BUNDLE / "cv_reference_probs.csv", index=False)
+    size = sum(f.stat().st_size for f in BUNDLE.iterdir()) / 1e6
+    print(f"bundle: {len(meta['models'])} models, fingerprint {meta['fingerprint']}, {size:.1f} MB in {BUNDLE}")
     return 0
 
 
@@ -240,7 +279,9 @@ def cmd_score(_a) -> int:
 
 
 def cmd_monitor(_a) -> int:
-    oof = pd.read_parquet(RES / "h5" / "oof.parquet", columns=["p_up_1.0", "p_dn_1.0", "p_tb_1.0"])
+    f = RES / "h5" / "oof.parquet"
+    oof = pd.read_parquet(f, columns=["p_up_1.0", "p_dn_1.0", "p_tb_1.0"]) if f.exists() \
+        else pd.read_csv(MODELS / "cv_reference_probs.csv")
     ref = {"p_up": oof["p_up_1.0"].to_numpy(), "p_dn": oof["p_dn_1.0"].to_numpy(), "p_tb": oof["p_tb_1.0"].to_numpy()}
     con = calls.connect()
     res = calls.monitor(con, ref)
@@ -254,12 +295,12 @@ def cmd_monitor(_a) -> int:
 def main() -> int:
     paths.setup_env()
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["evaluate", "train", "precompute", "score", "monitor"])
+    ap.add_argument("cmd", choices=["evaluate", "train", "precompute", "score", "monitor", "bundle"])
     ap.add_argument("--force", action="store_true", help="precompute even if the bar may be partial (testing only)")
     ap.add_argument("--dry", action="store_true", help="precompute without saving (ignores staleness; testing only)")
     a = ap.parse_args()
     return {"evaluate": cmd_evaluate, "train": cmd_train, "precompute": cmd_precompute, "score": cmd_score,
-            "monitor": cmd_monitor}[a.cmd](a)
+            "monitor": cmd_monitor, "bundle": cmd_bundle}[a.cmd](a)
 
 
 if __name__ == "__main__":
