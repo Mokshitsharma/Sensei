@@ -25,5 +25,16 @@ Open issues:
 6. Cost model: Sensei uses a flat 0.15%/side; the audit's itemised model gives 0.1491%/side. Itemised costs go into Phase 2 code.
 7. Frame caches are from 12-27 Nov prices; `acc_run.frame()` keys on the prices file, so the next `acc_run` call rebuilds them (Nov 20 prices). `rank_sim.py`/audit glob the single existing cache.
 
-## Next: Phase 2 (forecast engine)
-Start with the calendar fix, then target ladder / triple-barrier / calibration; pre-register every lever in `brain/PREREG/` first.
+## Phase 2: forecast engine (done 2026-11-28, waiting for "continue")
+
+- Calendar fix: `clean_prices(extra_sessions=...)` + `src/data/nse_extra_sessions.json` (18 NSE sessions). Used by the new engine only; old pipelines unchanged.
+- `src/forecast/` (frame `fc1`, labels: ladder k=1/1.5/2 sigma*sqrt(h), triple barrier with 1.0*ATR14*sqrt(h) stop; in-fold isotonic/Platt; levers sim).
+- `scripts/forecast_run.py` (frames / cv / rank / levers / smoke), `scripts/forecast_diag.py`, `scripts/forecast_report.py` -> `reports/FORECAST_ENGINE.md`.
+- Pre-registration `brain/PREREG/2026-11-28-forecast-engine.md`: committed 64645ff before any model ran, approved + frozen 6f7e2ce (h=5 chosen for the 1-week horizon).
+- Results: 36 of 45 (h, label) models calibrated (ECE <= 0.03, BSS > 0); failures are mostly down-side and h126. No lever trial eligible (best DSR 0.228, L8); holdout not used. swing_rank now 29 trials.
+- Finding: the old h5 rank V2 edge (0.187%, t 2.61) drops to 0.068% (t 0.92) after a retrain on the fixed frame; simulators agree, calendar fix alone moves it to 0.177%; old vs new scores daily rank corr 0.83, top-5 overlap 65%.
+- Note: at h=1 the calibrated ECE (about 0.015) is worse than the raw score's (about 0.004); the frozen method stays; noted for Phase 3 (label rule uses the calibrated numbers that pass the bar).
+- Conformal prediction (optional in the brief) not done.
+
+## Next: Phase 3 (signals and product data)
+Label rule must be pre-registered first. Use only (h, label) models marked calibrated in `results/forecast/h*/cv.json`.
