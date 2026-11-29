@@ -5,7 +5,7 @@ Neither needs a card.
 
 ## 1. Push the code the Space builds from
 
-The Space clones `Mokshitsharma/sensei-private`, branch `horizon-backtest`, at build time.
+The Space clones the public `Mokshitsharma/Sensei`, branch `horizon-backtest`, at build time (no token needed).
 
 ```
 cd E:\Projects\04-ML-and-XAI\Sensei
@@ -19,7 +19,7 @@ git push private horizon-backtest
 
 | Name | Kind | Value |
 |---|---|---|
-| `GITHUB_TOKEN` | secret | GitHub fine-grained token, read-only "Contents" on `sensei-private` only |
+| `GITHUB_TOKEN` | secret | optional: only raises GitHub's API rate limit for the data sync (the Space now builds from the public `Mokshitsharma/Sensei`) |
 | `CLERK_JWKS_URL` | secret | Clerk dashboard -> API keys -> JWKS URL |
 | `CLERK_PUBLISHABLE_KEY` | variable | same key as the frontend |
 | `ALLOWED_ORIGINS` | variable | your Vercel URL, e.g. `https://sensei-xyz.vercel.app` (no trailing slash) |

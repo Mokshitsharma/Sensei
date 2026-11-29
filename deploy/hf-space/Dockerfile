@@ -1,15 +1,13 @@
 # Hugging Face Space for Sensei: clones the GitHub repo and builds its Dockerfile's
 # steps. Keeps model binaries out of the Space repo (HF rejects non-LFS binaries).
-# Source: the private repo's app branch. The read-only token is the Space secret
-# GITHUB_TOKEN, mounted for this one step; this stage is not part of the final
-# image and .git is removed, so the token is not kept in any image layer.
+# Source: the PUBLIC repo Mokshitsharma/Sensei, branch horizon-backtest, so no GitHub
+# token is needed. (To build from a private repo instead, see git history of this file:
+# it mounted a read-only GITHUB_TOKEN build secret.)
 FROM python:3.11-slim AS source
-ARG SENSEI_REPO=Mokshitsharma/sensei-private
+ARG SENSEI_REPO=Mokshitsharma/Sensei
 ARG SENSEI_BRANCH=horizon-backtest
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates
-RUN --mount=type=secret,id=GITHUB_TOKEN,mode=0444,required=true \
-    git clone --depth 1 --branch "$SENSEI_BRANCH" \
-      "https://x-access-token:$(cat /run/secrets/GITHUB_TOKEN)@github.com/$SENSEI_REPO.git" /src \
+RUN git clone --depth 1 --branch "$SENSEI_BRANCH" "https://github.com/$SENSEI_REPO.git" /src \
     && rm -rf /src/.git
 
 FROM python:3.11-slim AS builder
@@ -40,7 +38,7 @@ ENV KMP_DUPLICATE_LIB_OK=TRUE \
     PYTHONDONTWRITEBYTECODE=1 \
     PORT=7860 \
     SENSEI_ENABLE_PREWARM=1 \
-    SENSEI_DATA_REPO=Mokshitsharma/sensei-private \
+    SENSEI_DATA_REPO=Mokshitsharma/Sensei \
     SENSEI_DATA_BRANCH=horizon-backtest
 
 USER sensei
