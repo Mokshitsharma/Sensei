@@ -5,7 +5,7 @@ from src.security.validation import MAX_TRADE_QTY, is_valid_ticker
 from fastapi import APIRouter, Depends, Header, HTTPException
 
 from api import compute, db
-from api.auth import get_current_user_id
+from api.auth import auth_enabled, get_current_user_id
 
 router = APIRouter(prefix="/portfolio")
 
@@ -82,6 +82,8 @@ def place_trade(body: dict, user_id: str = Depends(get_current_user_id),
                 idempotency_key: str | None = Header(default=None)):
     """Optional `Idempotency-Key` header: a retried request with the same key
     (per user) returns the original trade instead of executing twice."""
+    if not auth_enabled():  # no accounts: one shared portfolio would be writable by every visitor
+        raise HTTPException(status_code=403, detail="Paper trading needs sign-in, which is off on this deployment.")
     if idempotency_key is not None:
         if not (0 < len(idempotency_key) <= 64 and idempotency_key.replace("-", "").isalnum()):
             raise HTTPException(status_code=400, detail="Idempotency-Key must be 1-64 alphanumeric characters")

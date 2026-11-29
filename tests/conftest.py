@@ -69,3 +69,10 @@ def con():
     c = store.connect(":memory:")
     yield c
     c.close()
+
+
+@pytest.fixture(autouse=True)
+def sign_in_on(monkeypatch):
+    """Existing API tests cover the Clerk (sign-in on) paths; tests of the default (sign-in off) set
+    SENSEI_AUTH themselves (tests/test_auth_off.py)."""
+    monkeypatch.setenv("SENSEI_AUTH", "clerk")

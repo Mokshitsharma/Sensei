@@ -24,9 +24,10 @@ services:
         value: Mokshitsharma/Sensei
       - key: SENSEI_DATA_BRANCH
         value: horizon-backtest
-      - key: CLERK_JWKS_URL
-        sync: false   # https://<your-clerk-domain>/.well-known/jwks.json
-      - key: CLERK_PUBLISHABLE_KEY
-        sync: false   # pk_test_... (same as the frontend)
+      # Vercel's build pre-renders 58 stock pages from one address (~120 requests); 60/min per IP would 429
+      - key: SENSEI_RATE_LIMIT_MULTIPLIER
+        value: "5"
+      # Sign-in is off (api/auth.py). To turn Clerk back on, add SENSEI_AUTH=clerk, CLERK_JWKS_URL and
+      # CLERK_PUBLISHABLE_KEY here, and NEXT_PUBLIC_AUTH=clerk plus the Clerk keys on Vercel.
       - key: ALLOWED_ORIGINS
         sync: false   # your Vercel URL, e.g. https://sensei-xxxx.vercel.app (no trailing slash)

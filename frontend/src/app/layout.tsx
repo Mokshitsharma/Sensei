@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, IBM_Plex_Sans } from "next/font/google";
-import { ClerkProvider } from "@clerk/nextjs";
+import { AuthProvider } from "@/lib/auth";
 import "./globals.css";
 
 const plex = IBM_Plex_Sans({
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <ClerkProvider
+    <AuthProvider
       // Load Clerk's UI bundle only when a sign-in modal or user menu is shown,
       // not on every page view (about 260 KB and ~1 s of mobile CPU).
       prefetchUI={false}
@@ -55,6 +55,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </body>
       </html>
-    </ClerkProvider>
+    </AuthProvider>
   );
 }

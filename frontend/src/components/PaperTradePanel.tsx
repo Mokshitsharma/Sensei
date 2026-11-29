@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useAuth, SignInButton } from "@clerk/nextjs";
+import { AUTH_ENABLED, useAuth, SignInButton } from "@/lib/auth";
 import { api } from "@/lib/api";
 
 export function PaperTradePanel({
@@ -36,6 +36,8 @@ export function PaperTradePanel({
       });
     }
   }
+
+  if (!AUTH_ENABLED) return null; // no accounts -> no personal paper portfolio
 
   if (!isSignedIn) {
     return (

@@ -9,7 +9,8 @@ const NAV_ITEMS = [
   { label: "Track Record", href: "/track-record", enabled: true },
   { label: "Scorecard", href: "/scorecard", enabled: true },
   { label: "Verifier", href: "/verifier", enabled: true },
-  { label: "Portfolio", href: "/portfolio", enabled: true },
+  // paper trading needs sign-in, so the link exists only when NEXT_PUBLIC_AUTH=clerk
+  ...(process.env.NEXT_PUBLIC_AUTH === "clerk" ? [{ label: "Portfolio", href: "/portfolio", enabled: true }] : []),
 ];
 
 export function TopBar({ stocks }: { stocks: StockListItem[] }) {

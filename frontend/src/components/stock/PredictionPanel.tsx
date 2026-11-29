@@ -7,7 +7,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { SignInButton, useAuth } from "@clerk/nextjs";
+import { SignInButton, useAuth } from "@/lib/auth";
 import clsx from "clsx";
 import {
   authed, day, DISCLAIMER, edgeVerdict, inr, NA, pct, pp, spct, until,

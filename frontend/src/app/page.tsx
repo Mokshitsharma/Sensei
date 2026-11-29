@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { SignInButton } from "@clerk/nextjs";
-import { auth } from "@clerk/nextjs/server";
+import { SignInButton } from "@/lib/auth";
+import { auth } from "@/lib/auth-server";
 import { api } from "@/lib/api";
 import { TickerStrip } from "@/components/TickerStrip";
 import { BackgroundChart } from "@/components/BackgroundChart";

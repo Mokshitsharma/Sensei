@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { SignInButton } from "@clerk/nextjs";
-import { auth } from "@clerk/nextjs/server";
+import { SignInButton } from "@/lib/auth";
+import { AUTH_ENABLED, auth } from "@/lib/auth-server";
 import { api } from "@/lib/api";
 import { AppShell } from "@/components/AppShell";
 import { Change } from "@/components/ui/Badge";
@@ -9,6 +9,22 @@ import { StatTile, StatGrid } from "@/components/ui/StatTile";
 export default async function PortfolioPage() {
   const { userId, getToken } = await auth();
   const [indices, stocks] = await Promise.all([api.indices(), api.stocks()]);
+
+  if (!AUTH_ENABLED) {
+    // without accounts every visitor would share one paper portfolio, so it is off with sign-in
+    return (
+      <AppShell indices={indices} stocks={stocks}>
+        <div className="mx-auto max-w-md px-6 py-24 text-center">
+          <h1 className="text-lg font-semibold mb-2">Paper trading is off</h1>
+          <p className="text-sm text-muted">
+            Paper trading needs personal accounts, and sign-in is turned off on this deployment.
+            The Scorecard shows Sensei&apos;s own paper portfolio, scored automatically every evening.
+          </p>
+          <Link href="/scorecard" className="mt-6 inline-block text-sm font-medium underline">Open the Scorecard</Link>
+        </div>
+      </AppShell>
+    );
+  }
 
   if (!userId) {
     return (

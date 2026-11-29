@@ -1,5 +1,7 @@
 # Deploy Sensei for free (no card)
 
+> 2026-11-29: Hugging Face no longer offers free Docker Spaces to free accounts, so the API now runs on **Render** (free): see `render.yaml` (full `api.main` with `requirements-site.txt`, about 160 MB). Sign-in is **off** by default (`SENSEI_AUTH` / `NEXT_PUBLIC_AUTH` unset): no Clerk keys are needed. The HF steps below are kept for reference.
+
 Backend: Hugging Face Space (Docker, CPU basic, free). Frontend: Vercel Hobby (free).
 Neither needs a card.
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { SignInButton, useAuth } from "@clerk/nextjs";
+import { SignInButton, useAuth } from "@/lib/auth";
 import clsx from "clsx";
 import { authed, day, until, HORIZONS, type HorizonKey, type Market, type MyUnlocks, type StockRow } from "@/lib/app";
 import { useAppData } from "@/lib/useAppData";

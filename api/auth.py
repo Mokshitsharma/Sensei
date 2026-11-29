@@ -41,7 +41,18 @@ def _jwks_client() -> PyJWKClient:
     return PyJWKClient(_JWKS_URL, timeout=5, lifespan=3600)
 
 
+ANONYMOUS = "anonymous"
+
+
+def auth_enabled() -> bool:
+    """Sign-in is OFF unless SENSEI_AUTH=clerk (owner's choice, 2026-11-29). Off: every caller is the same
+    anonymous user, predictions are open to all and paper-trade writes are refused (api/routes/*)."""
+    return os.environ.get("SENSEI_AUTH", "off").strip().lower() == "clerk"
+
+
 def get_current_user_id(authorization: str | None = Header(default=None)) -> str:
+    if not auth_enabled():
+        return ANONYMOUS
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Missing bearer token")
     token = authorization.removeprefix("Bearer ").strip()
