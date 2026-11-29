@@ -1,0 +1,10 @@
+# Same palette as the web app (frontend/src/app/globals.css, dark theme)
+[theme]
+base = "dark"
+primaryColor = "#f0b43c"
+backgroundColor = "#0f1f1a"
+secondaryBackgroundColor = "#16291f"
+textColor = "#e7ece5"
+
+[server]
+headless = true
