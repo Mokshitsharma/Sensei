@@ -1,0 +1,184 @@
+{
+ "check": "calendar",
+ "candidates": [
+  {
+   "date": "2008-11-27",
+   "nse_session": false,
+   "stocks_with_bar": 49
+  },
+  {
+   "date": "2009-04-30",
+   "nse_session": false,
+   "stocks_with_bar": 49
+  },
+  {
+   "date": "2009-10-13",
+   "nse_session": false,
+   "stocks_with_bar": 49
+  },
+  {
+   "date": "2010-02-06",
+   "nse_session": true,
+   "stocks_with_bar": 1
+  },
+  {
+   "date": "2011-05-31",
+   "nse_session": true,
+   "stocks_with_bar": 50
+  },
+  {
+   "date": "2011-07-14",
+   "nse_session": true,
+   "stocks_with_bar": 50
+  },
+  {
+   "date": "2011-11-24",
+   "nse_session": true,
+   "stocks_with_bar": 50
+  },
+  {
+   "date": "2011-12-26",
+   "nse_session": true,
+   "stocks_with_bar": 50
+  },
+  {
+   "date": "2012-01-02",
+   "nse_session": true,
+   "stocks_with_bar": 50
+  },
+  {
+   "date": "2012-05-21",
+   "nse_session": true,
+   "stocks_with_bar": 50
+  },
+  {
+   "date": "2012-08-28",
+   "nse_session": true,
+   "stocks_with_bar": 50
+  },
+  {
+   "date": "2013-01-01",
+   "nse_session": true,
+   "stocks_with_bar": 50
+  },
+  {
+   "date": "2014-01-01",
+   "nse_session": true,
+   "stocks_with_bar": 50
+  },
+  {
+   "date": "2014-02-17",
+   "nse_session": true,
+   "stocks_with_bar": 50
+  },
+  {
+   "date": "2014-04-24",
+   "nse_session": false,
+   "stocks_with_bar": 50
+  },
+  {
+   "date": "2014-10-15",
+   "nse_session": false,
+   "stocks_with_bar": 50
+  },
+  {
+   "date": "2015-01-01",
+   "nse_session": true,
+   "stocks_with_bar": 50
+  },
+  {
+   "date": "2015-04-15",
+   "nse_session": true,
+   "stocks_with_bar": 50
+  },
+  {
+   "date": "2016-01-01",
+   "nse_session": true,
+   "stocks_with_bar": 51
+  },
+  {
+   "date": "2016-08-12",
+   "nse_session": true,
+   "stocks_with_bar": 52
+  },
+  {
+   "date": "2018-01-01",
+   "nse_session": true,
+   "stocks_with_bar": 55
+  },
+  {
+   "date": "2019-01-01",
+   "nse_session": true,
+   "stocks_with_bar": 55
+  },
+  {
+   "date": "2019-10-27",
+   "nse_session": true,
+   "stocks_with_bar": 55
+  },
+  {
+   "date": "2020-11-14",
+   "nse_session": true,
+   "stocks_with_bar": 56
+  },
+  {
+   "date": "2026-01-15",
+   "nse_session": false,
+   "stocks_with_bar": 58
+  }
+ ],
+ "missing_nse_sessions": [
+  "2010-02-06",
+  "2011-05-31",
+  "2011-07-14",
+  "2011-11-24",
+  "2011-12-26",
+  "2012-01-02",
+  "2012-05-21",
+  "2012-08-28",
+  "2013-01-01",
+  "2014-01-01",
+  "2014-02-17",
+  "2015-01-01",
+  "2015-04-15",
+  "2016-01-01",
+  "2016-08-12",
+  "2018-01-01",
+  "2019-01-01",
+  "2019-10-27",
+  "2020-11-14"
+ ],
+ "h5_dev_rows": 228189,
+ "h5_dev_rows_spanning": 4820,
+ "h5_dev_share_spanning": 0.021122841153605125,
+ "ledger": "h5_rank_ext_V2",
+ "rebalances": 863,
+ "rebalances_spanning": 19,
+ "mean_net_all": 0.0024764850380556147,
+ "mean_net_clean": 0.0024073600812684866,
+ "t_all": 3.474257311054658,
+ "t_clean": 3.3544353836639003,
+ "share_positive_clean": 0.5390995260663507,
+ "pass": true,
+ "extra_sessions_for_calendar": [
+  "2011-05-31",
+  "2011-07-14",
+  "2011-11-24",
+  "2011-12-26",
+  "2012-01-02",
+  "2012-05-21",
+  "2012-08-28",
+  "2013-01-01",
+  "2014-01-01",
+  "2014-02-17",
+  "2015-01-01",
+  "2015-04-15",
+  "2016-01-01",
+  "2016-08-12",
+  "2018-01-01",
+  "2019-01-01",
+  "2019-10-27",
+  "2020-11-14"
+ ],
+ "uncovered_sessions": []
+}

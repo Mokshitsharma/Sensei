@@ -1,0 +1,146 @@
+{
+ "check": "independent_recompute",
+ "ledger": "h5_rank_ext_V2.csv",
+ "seed": 1,
+ "tolerance_pp": 0.05,
+ "cost_per_side_itemised": 0.001490876,
+ "rows": [
+  {
+   "date": "2010-01-22",
+   "exit_date": "2010-02-01",
+   "held": [
+    "BAJAJFINSV.NS",
+    "ADANIENT.NS",
+    "TRENT.NS",
+    "ADANIPORTS.NS",
+    "EICHERMOT.NS"
+   ],
+   "new": [],
+   "universe_n": 49,
+   "universe_missing": {},
+   "pick_ret": -0.02664386247803218,
+   "market": -0.02442700908248567,
+   "cost": 0.0,
+   "net_audit": -0.00221685339554651,
+   "net_ledger": -0.0022168016819304,
+   "diff_pp": -5.171361610982472e-06,
+   "cost_ledger": 0.0,
+   "div_term_picks": 0.0,
+   "sessions_missing_in_sensei_calendar": [],
+   "status": "PASS"
+  },
+  {
+   "date": "2011-07-11",
+   "exit_date": "2011-07-18",
+   "held": [
+    "EICHERMOT.NS",
+    "TITAN.NS",
+    "BRITANNIA.NS",
+    "DRREDDY.NS",
+    "BEL.NS"
+   ],
+   "new": [
+    "BEL.NS",
+    "DRREDDY.NS"
+   ],
+   "universe_n": 49,
+   "universe_missing": {},
+   "pick_ret": 0.01677905688904748,
+   "market": 0.0036338009715206707,
+   "cost": 0.0011927008,
+   "net_audit": 0.011952555117526808,
+   "net_ledger": 0.0201661103780913,
+   "diff_pp": -0.8213555260564491,
+   "cost_ledger": 0.0012,
+   "div_term_picks": 0.0,
+   "sessions_missing_in_sensei_calendar": [
+    "2011-07-14"
+   ],
+   "status": "FAIL",
+   "cause": "data defect: NSE session 2011-07-14 is missing from Sensei's ^NSEI calendar, so the backtest window is h+1 sessions"
+  },
+  {
+   "date": "2020-08-25",
+   "exit_date": "2020-09-01",
+   "held": [
+    "INDUSINDBK.NS",
+    "HDFCLIFE.NS",
+    "LTM.NS",
+    "TMPV.NS",
+    "SHRIRAMFIN.NS"
+   ],
+   "new": [
+    "SHRIRAMFIN.NS",
+    "TMPV.NS"
+   ],
+   "universe_n": 55,
+   "universe_missing": {},
+   "pick_ret": 0.05623573706703241,
+   "market": -7.508522589191148e-05,
+   "cost": 0.0011927008,
+   "net_audit": 0.05511812149292432,
+   "net_ledger": 0.0551103432483266,
+   "diff_pp": 0.0007778244597717032,
+   "cost_ledger": 0.0012,
+   "div_term_picks": 0.0,
+   "sessions_missing_in_sensei_calendar": [],
+   "status": "PASS"
+  },
+  {
+   "date": "2024-09-11",
+   "exit_date": "2024-09-18",
+   "held": [
+    "LTM.NS",
+    "HDFCBANK.NS",
+    "ONGC.NS",
+    "TRENT.NS",
+    "SBILIFE.NS"
+   ],
+   "new": [
+    "ONGC.NS",
+    "SBILIFE.NS",
+    "TRENT.NS"
+   ],
+   "universe_n": 58,
+   "universe_missing": {},
+   "pick_ret": 0.011454130678096305,
+   "market": 0.022005362874668956,
+   "cost": 0.0017890511999999997,
+   "net_audit": -0.01234028339657265,
+   "net_ledger": -0.0123512437197992,
+   "diff_pp": 0.0010960323226550522,
+   "cost_ledger": 0.0018,
+   "div_term_picks": 0.0,
+   "sessions_missing_in_sensei_calendar": [],
+   "status": "PASS"
+  },
+  {
+   "date": "2025-06-25",
+   "exit_date": "2025-07-02",
+   "held": [
+    "ICICIBANK.NS",
+    "SBILIFE.NS",
+    "INDUSINDBK.NS",
+    "HDFCBANK.NS",
+    "ETERNAL.NS"
+   ],
+   "new": [
+    "ETERNAL.NS"
+   ],
+   "universe_n": 58,
+   "universe_missing": {},
+   "pick_ret": 0.011434562824606427,
+   "market": 0.012278582825090055,
+   "cost": 0.0005963504,
+   "net_audit": -0.0014403704004836279,
+   "net_ledger": -0.0014440290978117,
+   "diff_pp": 0.0003658697328072155,
+   "cost_ledger": 0.0006,
+   "div_term_picks": 0.0021882056356416373,
+   "sessions_missing_in_sensei_calendar": [],
+   "status": "PASS"
+  }
+ ],
+ "pass": false,
+ "ran_at": "2026-11-28T17:45:56"
+}
