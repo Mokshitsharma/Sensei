@@ -64,7 +64,7 @@ jobs:
             *)               j="${{ github.event.inputs.job }}" ;;
           esac
           echo "job=$j" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check out the state branch (created empty on the first run)
         run: |
           git fetch --depth 1 origin sensei-data:sensei-data 2>/dev/null && git worktree add state sensei-data || {
