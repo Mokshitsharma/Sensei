@@ -1,10 +1,10 @@
 {
- "started": "2026-12-03 18:56:49.964065+05:30",
+ "started": "2026-12-05 01:14:29.406019+05:30",
  "steps": {
   "ingest": {
    "ok": true,
    "rc": 0,
-   "s": 83
+   "s": 82
   },
   "load_state": {
    "ok": true,
@@ -14,7 +14,7 @@
   "score": {
    "ok": true,
    "rc": 0,
-   "s": 2
+   "s": 3
   },
   "precompute": {
    "ok": true,
@@ -43,6 +43,6 @@
   }
  },
  "ok": true,
- "published": true,
- "finished": "2026-12-03 18:58:31.893604+05:30"
+ "published": false,
+ "finished": "2026-12-05 01:16:11.850840+05:30"
 }
