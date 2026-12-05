@@ -32,6 +32,6 @@ matplotlib==3.8.2
 # --- security minimums (pip-audit, 2026-11-06) ---
 certifi>=2026.10.18
 gitpython>=3.2.1
-setuptools>=65.5.1
+setuptools>=84.2.1
 tornado>=6.6
 urllib3>=2.8.0
