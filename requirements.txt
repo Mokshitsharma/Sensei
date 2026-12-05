@@ -6,7 +6,7 @@ yfinance==1.6.0
 joblib==1.3.2
 hmmlearn==0.3.2
 nsepython==0.0.972
-feedparser==6.0.11
+feedparser==6.0.14
 shap>=0.44.0
 requests>=2.33.0
 beautifulsoup4==4.12.3
