@@ -1,7 +1,7 @@
 # Full site API (api.main) on a 512 MB free host (Render). No torch/transformers: the site routes do not
 # load them (measured 164 MB RSS). = requirements-api.txt + what api.main imports on top of it.
 -r requirements-api.txt
-feedparser==6.0.11
+feedparser==6.0.14
 PyJWT[crypto]>=2.15.0
 SQLAlchemy==2.1.8
 python-multipart==0.0.33
