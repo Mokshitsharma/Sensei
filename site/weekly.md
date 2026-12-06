@@ -1,4 +1,4 @@
-# Sensei weekly report (2026-11-29)
+# Sensei weekly report (2026-12-06)
 
 > Educational research, not investment advice. Distributing stock recommendations in India may require SEBI Research Analyst registration.
 
@@ -18,4 +18,4 @@ No calls in the window yet (publisher feeds are disabled until their terms are r
 
 ## Paper portfolio
 
-No trades yet.
+Since 2026-11-30: +0.63% vs Nifty -1.92%; max drawdown -0.50%; 2 closed trades, 100% winners.
