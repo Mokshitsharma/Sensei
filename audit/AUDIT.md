@@ -1,6 +1,6 @@
 # Sensei audit
 
-Generated 2026-11-29 16:01 by `audit/build_report.py` from `audit/out/*.json`. Every number below comes from those files.
+Generated 2026-12-06 16:08 by `audit/build_report.py` from `audit/out/*.json`. Every number below comes from those files.
 
 > Educational research, not investment advice. Distributing stock recommendations in India may require SEBI Research Analyst registration.
 
@@ -8,15 +8,15 @@ Generated 2026-11-29 16:01 by `audit/build_report.py` from `audit/out/*.json`. E
 
 | check | result | numbers | script |
 |---|---|---|---|
-| Independent re-computation (bhavcopy), seed 20261129 | FAIL (data defect, see 3) | 4/5 rebalances within 0.05 pp | `audit/recompute.py` |
+| Independent re-computation (bhavcopy), seed 20261206 | PASS | 5/5 rebalances within 0.05 pp | `audit/recompute.py` |
 | Independent re-computation (bhavcopy), seed 1 | FAIL (data defect, see 3) | 4/5 rebalances within 0.05 pp | `audit/recompute.py` |
-| Label window starts after feature date | PASS | 236193 rows, max fwd error 2.7e-08 | `audit/leak_tests.py` |
+| Label window starts after feature date | PASS | 236483 rows, max fwd error 2.9e-08 | `audit/leak_tests.py` |
 | Future-price perturbation | PASS | 79 features, 2 cut-offs, 0 moved before cut-off | `audit/leak_tests.py` |
 | News features strictly lagged | PASS | synthetic news file | `audit/leak_tests.py` |
 | Baseline OOF reproduces saved scores | SKIPPED | no saved OOF scores on this machine (fresh runner); runs on the development PC | `audit/leak_tests.py` |
-| Shuffled labels: edge collapses | PASS | IC -0.0003 CI (-0.0074, 0.0067); top-5 gross -0.008% | `audit/leak_tests.py` |
-| Features lagged one extra day | REPORT: shrinks | IC x0.75, top-5 gross x0.61 | `audit/leak_tests.py` |
-| Random canary feature ~0 importance | PASS | gain share 0.17%, 0.29%, 0.31% vs average 1.23% | `audit/leak_tests.py` |
+| Shuffled labels: edge collapses | PASS | IC -0.0021 CI (-0.0093, 0.0050); top-5 gross 0.012% | `audit/leak_tests.py` |
+| Features lagged one extra day | REPORT: shrinks | IC x0.72, top-5 gross x1.02 | `audit/leak_tests.py` |
+| Random canary feature ~0 importance | PASS | gain share 0.14%, 0.17%, 0.28% vs average 1.23% | `audit/leak_tests.py` |
 | Trading calendar: corrected calendar covers every missing NSE session | PASS | 19 sessions missing from yfinance ^NSEI (2.11% of h5 windows on the old frames); uncovered: none | `audit/calendar_check.py` |
 | Holdout seal | PASS | acc_run.holdout_rows raises unless final_ev opens it; tests/test_audit_tools.py | `src/acc/holdout_guard.py` |
 | Deflated Sharpe applied | REPORT | long_rank: best DSR 0.781 over 12 trials; swing_rank: best DSR 0.923 over 21 trials | `audit/dsr_report.py` |
@@ -25,17 +25,15 @@ Generated 2026-11-29 16:01 by `audit/build_report.py` from `audit/out/*.json`. E
 
 `audit/recompute.py` imports no Sensei code. It takes the saved per-rebalance ledger of the best swing trial (h5 `rank_ext` V2, written by `scripts/rank_sim.py`), picks random rebalances, downloads the NSE cash-market bhavcopy for every session of each window, and recomputes the picks' returns (newly bought names from the next open), the equal-weight market average and itemised costs. Splits, bonus issues and dividends come from yfinance's corporate-action list (no yfinance prices).
 
-Seed 20261129, itemised cost per side 0.1491% (Sensei base 0.15%):
+Seed 20261206, itemised cost per side 0.1491% (Sensei base 0.15%):
 
 | signal day | exit | picks | ledger net | audit net | diff pp | result |
 |---|---|---|---|---|---|---|
-| 2009-03-20 | 2009-03-27 | ADANIENT, TITAN, LT, SBIN, HDFCBANK | 1.801% | 1.802% | +0.0007 | PASS |
-| 2012-01-05 | 2012-01-11 | ADANIENT, TATASTEEL, LT, HINDALCO, TRENT | 5.431% | 4.839% | -0.5923 | FAIL |
-| 2014-12-08 | 2014-12-15 | KOTAKBANK, NESTLEIND, M&M, HINDALCO, TRENT | 1.181% | 1.182% | +0.0011 | PASS |
-| 2017-08-24 | 2017-09-01 | SUNPHARMA, TRENT, ONGC, DRREDDY, ADANIENT | 2.470% | 2.470% | +0.0004 | PASS |
-| 2022-10-13 | 2022-10-20 | ETERNAL, BHARTIARTL, TITAN, TRENT, ADANIPORTS | -0.564% | -0.563% | +0.0004 | PASS |
-
-2012-01-05: data defect: NSE session 2012-01-07 is missing from Sensei's ^NSEI calendar, so the backtest window is h+1 sessions.
+| 2010-03-17 | 2010-03-25 | TRENT, BAJFINANCE, ASIANPAINT, BAJAJFINSV, ADANIENT | -2.713% | -2.713% | +0.0000 | PASS |
+| 2014-05-30 | 2014-06-06 | TRENT, ADANIENT, EICHERMOT, BPCL, COALINDIA | 2.880% | 2.883% | +0.0025 | PASS |
+| 2021-03-02 | 2021-03-09 | WIPRO, BAJAJ-AUTO, KOTAKBANK, LTM, SBILIFE | 2.020% | 2.021% | +0.0007 | PASS |
+| 2024-07-23 | 2024-07-30 | BSE, TITAN, LTM, TRENT, INFY | 0.399% | 0.422% | +0.0228 | PASS |
+| 2026-02-23 | 2026-03-02 | TRENT, TITAN, HCLTECH, NESTLEIND, INFY | -0.040% | -0.039% | +0.0007 | PASS |
 
 Seed 1, itemised cost per side 0.1491% (Sensei base 0.15%):
 
@@ -53,9 +51,9 @@ Seed 1, itemised cost per side 0.1491% (Sensei base 0.15%):
 
 | run | mean daily rank IC (95% CI) | top-5 gross excess per rebalance (95% CI) |
 |---|---|---|
-| baseline (in-run, equals saved OOF) | 0.0404 (0.0306, 0.0510) | 0.445% (0.0030, 0.0060) |
-| training labels shuffled within each date | -0.0003 (-0.0074, 0.0067) | -0.008% (-0.0013, 0.0012) |
-| every feature lagged one more day | 0.0304 (0.0209, 0.0405) | 0.272% (0.0014, 0.0041) |
+| baseline (in-run, equals saved OOF) | 0.0409 (0.0308, 0.0517) | 0.366% (0.0022, 0.0051) |
+| training labels shuffled within each date | -0.0021 (-0.0093, 0.0050) | 0.012% (-0.0011, 0.0013) |
+| every feature lagged one more day | 0.0293 (0.0200, 0.0392) | 0.373% (0.0024, 0.0051) |
 
 CIs: circular block bootstrap over dates (20-day blocks for IC, 4-rebalance blocks for returns).
 
@@ -63,11 +61,11 @@ Canary (N(0,1) feature added to the pool):
 
 | fold | gain share | rank | selected into top 40 |
 |---|---|---|---|
-| 0 | 0.175% | 77 of 81 | no |
-| 1 | 0.293% | 70 of 81 | no |
-| 2 | 0.312% | 67 of 81 | no |
+| 0 | 0.144% | 74 of 81 | no |
+| 1 | 0.172% | 75 of 81 | no |
+| 2 | 0.284% | 69 of 81 | no |
 
-Future-price perturbation: real bars of M&M, ADANIPORTS, HINDALCO, TRENT, TMPV, SUNPHARMA, MARUTI, ULTRACEMCO plus ^NSEI and macro series; every price after the cut-off (2019-10-17, 2023-12-07) multiplied by a random walk. 79 features checked; none changed on or before the cut-off; 72, 72 changed after it (the test has power).
+Future-price perturbation: real bars of M&M, ADANIPORTS, HINDALCO, TRENT, TMPV, SUNPHARMA, MARUTI, ULTRACEMCO plus ^NSEI and macro series; every price after the cut-off (2019-10-22, 2023-12-13) multiplied by a random walk. 79 features checked; none changed on or before the cut-off; 72, 72 changed after it (the test has power).
 
 Source publication rules (not measurable from stored data):
 

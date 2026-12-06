@@ -1,145 +1,145 @@
 {
  "check": "independent_recompute",
  "ledger": "h5_rank_ext_V2.csv",
- "seed": 20261129,
+ "seed": 20261206,
  "tolerance_pp": 0.05,
  "cost_per_side_itemised": 0.001490876,
  "rows": [
   {
-   "date": "2009-03-20",
-   "exit_date": "2009-03-27",
+   "date": "2010-03-17",
+   "exit_date": "2010-03-25",
    "held": [
-    "ADANIENT.NS",
-    "TITAN.NS",
-    "LT.NS",
-    "SBIN.NS",
-    "HDFCBANK.NS"
+    "TRENT.NS",
+    "BAJFINANCE.NS",
+    "ASIANPAINT.NS",
+    "BAJAJFINSV.NS",
+    "ADANIENT.NS"
    ],
-   "new": [
-    "HDFCBANK.NS",
-    "SBIN.NS"
-   ],
-   "universe_n": 48,
+   "new": [],
+   "universe_n": 49,
    "universe_missing": {},
-   "pick_ret": 0.11023594636923006,
-   "market": 0.09102197867191013,
-   "cost": 0.0011927008,
-   "net_audit": 0.018021266897319935,
-   "net_ledger": 0.0180138543701093,
-   "diff_pp": 0.0007412527210634567,
-   "cost_ledger": 0.0012,
+   "pick_ret": -0.026369811595555688,
+   "market": 0.000764002403999108,
+   "cost": 0.0,
+   "net_audit": -0.027133813999554796,
+   "net_ledger": -0.0271338657992508,
+   "diff_pp": 5.1799696004772855e-06,
+   "cost_ledger": 0.0,
    "div_term_picks": 0.0,
    "sessions_missing_in_sensei_calendar": [],
    "status": "PASS"
   },
   {
-   "date": "2012-01-05",
-   "exit_date": "2012-01-11",
+   "date": "2014-05-30",
+   "exit_date": "2014-06-06",
    "held": [
+    "TRENT.NS",
     "ADANIENT.NS",
-    "TATASTEEL.NS",
-    "LT.NS",
-    "HINDALCO.NS",
-    "TRENT.NS"
-   ],
-   "new": [],
-   "universe_n": 50,
-   "universe_missing": {},
-   "pick_ret": 0.08063735601919952,
-   "market": 0.032246968460675596,
-   "cost": 0.0,
-   "net_audit": 0.04839038755852393,
-   "net_ledger": 0.054313470082429,
-   "diff_pp": -0.5923082523905068,
-   "cost_ledger": 0.0,
-   "div_term_picks": 0.0,
-   "sessions_missing_in_sensei_calendar": [
-    "2012-01-07"
-   ],
-   "status": "FAIL",
-   "cause": "data defect: NSE session 2012-01-07 is missing from Sensei's ^NSEI calendar, so the backtest window is h+1 sessions"
-  },
-  {
-   "date": "2014-12-08",
-   "exit_date": "2014-12-15",
-   "held": [
-    "KOTAKBANK.NS",
-    "NESTLEIND.NS",
-    "M&M.NS",
-    "HINDALCO.NS",
-    "TRENT.NS"
+    "EICHERMOT.NS",
+    "BPCL.NS",
+    "COALINDIA.NS"
    ],
    "new": [
-    "HINDALCO.NS",
-    "M&M.NS",
-    "TRENT.NS"
+    "BPCL.NS",
+    "COALINDIA.NS",
+    "EICHERMOT.NS"
    ],
    "universe_n": 50,
    "universe_missing": {},
-   "pick_ret": -0.011900004804536663,
-   "market": -0.025513864954434147,
+   "pick_ret": 0.08532574770575134,
+   "market": 0.054708893174056576,
    "cost": 0.0017890511999999997,
-   "net_audit": 0.011824808949897484,
-   "net_ledger": 0.0118138206560533,
-   "diff_pp": 0.0010988293844185065,
+   "net_audit": 0.028827803331694764,
+   "net_ledger": 0.028802857782008,
+   "diff_pp": 0.0024945549686763296,
    "cost_ledger": 0.0018,
    "div_term_picks": 0.0,
    "sessions_missing_in_sensei_calendar": [],
    "status": "PASS"
   },
   {
-   "date": "2017-08-24",
-   "exit_date": "2017-09-01",
+   "date": "2021-03-02",
+   "exit_date": "2021-03-09",
    "held": [
-    "SUNPHARMA.NS",
-    "TRENT.NS",
-    "ONGC.NS",
-    "DRREDDY.NS",
-    "ADANIENT.NS"
+    "WIPRO.NS",
+    "BAJAJ-AUTO.NS",
+    "KOTAKBANK.NS",
+    "LTM.NS",
+    "SBILIFE.NS"
    ],
    "new": [
-    "ADANIENT.NS"
+    "LTM.NS",
+    "SBILIFE.NS"
    ],
-   "universe_n": 52,
+   "universe_n": 55,
    "universe_missing": {},
-   "pick_ret": 0.047751138101986765,
-   "market": 0.022451601713991035,
-   "cost": 0.0005963504,
-   "net_audit": 0.02470318598799573,
-   "net_ledger": 0.024699516611873,
-   "diff_pp": 0.00036693761227279964,
-   "cost_ledger": 0.0006,
+   "pick_ret": 0.02067573856116379,
+   "market": -0.0007272194732271695,
+   "cost": 0.0011927008,
+   "net_audit": 0.02021025723439096,
+   "net_ledger": 0.0202029312161769,
+   "diff_pp": 0.0007326018214060676,
+   "cost_ledger": 0.0012,
    "div_term_picks": 0.0,
    "sessions_missing_in_sensei_calendar": [],
    "status": "PASS"
   },
   {
-   "date": "2022-10-13",
-   "exit_date": "2022-10-20",
+   "date": "2024-07-23",
+   "exit_date": "2024-07-30",
    "held": [
-    "ETERNAL.NS",
-    "BHARTIARTL.NS",
+    "BSE.NS",
     "TITAN.NS",
+    "LTM.NS",
     "TRENT.NS",
-    "ADANIPORTS.NS"
+    "INFY.NS"
    ],
    "new": [
-    "ADANIPORTS.NS"
+    "INFY.NS",
+    "LTM.NS",
+    "TRENT.NS"
    ],
    "universe_n": 57,
    "universe_missing": {},
-   "pick_ret": 0.016150537655813674,
-   "market": 0.02118588747007256,
-   "cost": 0.0005963504,
-   "net_audit": -0.0056317002142588874,
-   "net_ledger": -0.0056353860593912,
-   "diff_pp": 0.000368584513231289,
-   "cost_ledger": 0.0006,
+   "pick_ret": 0.03195141046761527,
+   "market": 0.025940719024877653,
+   "cost": 0.0017890511999999997,
+   "net_audit": 0.0042216402427376195,
+   "net_ledger": 0.0039939395460536,
+   "diff_pp": 0.022770069668401945,
+   "cost_ledger": 0.0018,
+   "div_term_picks": 0.0,
+   "sessions_missing_in_sensei_calendar": [],
+   "status": "PASS"
+  },
+  {
+   "date": "2026-02-23",
+   "exit_date": "2026-03-02",
+   "held": [
+    "TRENT.NS",
+    "TITAN.NS",
+    "HCLTECH.NS",
+    "NESTLEIND.NS",
+    "INFY.NS"
+   ],
+   "new": [
+    "INFY.NS",
+    "NESTLEIND.NS"
+   ],
+   "universe_n": 58,
+   "universe_missing": {},
+   "pick_ret": -0.024331735957464695,
+   "market": -0.025134790293599156,
+   "cost": 0.0011927008,
+   "net_audit": -0.00038964646386553843,
+   "net_ledger": -0.0003969265673441,
+   "diff_pp": 0.0007280103478561574,
+   "cost_ledger": 0.0012,
    "div_term_picks": 0.0,
    "sessions_missing_in_sensei_calendar": [],
    "status": "PASS"
   }
  ],
- "pass": false,
- "ran_at": "2026-11-29T16:01:25"
+ "pass": true,
+ "ran_at": "2026-12-06T16:08:09"
 }
