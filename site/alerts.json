@@ -1,4 +1,50 @@
 {
- "day": null,
- "rows": []
+ "day": "2026-12-04",
+ "rows": [
+  {
+   "ticker": "AXISBANK.NS",
+   "label": "Neutral",
+   "signal_date": "2026-11-27 00:00:00",
+   "target": 1444.2544122617442,
+   "stop": 1293.420366434426,
+   "outcome": "target",
+   "net": 0.035289463585973936
+  },
+  {
+   "ticker": "CIPLA.NS",
+   "label": "Strong Bullish",
+   "signal_date": "2026-11-27 00:00:00",
+   "target": 1472.444817990208,
+   "stop": 1378.328314959159,
+   "outcome": "target",
+   "net": 0.019281047204393508
+  },
+  {
+   "ticker": "DRREDDY.NS",
+   "label": "Strong Bullish",
+   "signal_date": "2026-11-27 00:00:00",
+   "target": 1408.4072426989026,
+   "stop": 1330.733577098398,
+   "outcome": "target",
+   "net": 0.007712629651791166
+  },
+  {
+   "ticker": "HINDUNILVR.NS",
+   "label": "Neutral",
+   "signal_date": "2026-11-27 00:00:00",
+   "target": 2208.1458696272566,
+   "stop": 2012.762118041045,
+   "outcome": "target",
+   "net": 0.034346652382992934
+  },
+  {
+   "ticker": "ULTRACEMCO.NS",
+   "label": "Neutral",
+   "signal_date": "2026-11-27 00:00:00",
+   "target": 13057.909377668031,
+   "stop": 11980.650411725055,
+   "outcome": "stop",
+   "net": -0.061230367530461786
+  }
+ ]
 }

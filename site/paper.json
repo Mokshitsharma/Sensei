@@ -19,6 +19,11 @@
    "date": "2026-12-03",
    "equity": 1006339.4464199422,
    "nifty": 980801.521717471
+  },
+  {
+   "date": "2026-12-04",
+   "equity": 995067.8618677016,
+   "nifty": 982728.8383176681
   }
  ],
  "trades": [
@@ -39,52 +44,97 @@
    "entry": 911.0,
    "exit": 934.6258514522684,
    "net": 0.022858481675167353
-  }
- ],
- "stats": {
-  "start": "2026-11-30",
-  "days": 4,
-  "return": 0.0063394464199422185,
-  "nifty_return": -0.019198478282529075,
-  "max_drawdown": -0.004997041991658735,
-  "trades": 2,
-  "win_rate": 1.0
- },
- "open": [
+  },
   {
    "ticker": "DRREDDY.NS",
    "entry_date": "2026-11-30",
+   "exit_date": "2026-12-04",
+   "outcome": "target",
    "entry": 1393.4000244140625,
-   "target": 1408.4072426989026,
-   "stop": 1330.733577098398
+   "exit": 1408.4072426989026,
+   "net": 0.007740178903452133
   },
   {
    "ticker": "ADANIPORTS.NS",
    "entry_date": "2026-11-30",
+   "exit_date": "2026-12-04",
+   "outcome": "timeout",
    "entry": 1894.300048828125,
-   "target": 1957.2138903890082,
-   "stop": 1783.7532298851866
+   "exit": 1917.0,
+   "net": 0.008949619376488416
   },
   {
    "ticker": "BAJAJ-AUTO.NS",
    "entry_date": "2026-11-30",
+   "exit_date": "2026-12-04",
+   "outcome": "timeout",
    "entry": 10548.0,
-   "target": 10820.862831536646,
-   "stop": 9937.802222077551
+   "exit": 10027.0,
+   "net": -0.052242931290291894
   },
   {
    "ticker": "CIPLA.NS",
    "entry_date": "2026-11-30",
+   "exit_date": "2026-12-04",
+   "outcome": "target",
    "entry": 1440.0,
-   "target": 1472.444817990208,
-   "stop": 1378.328314959159
+   "exit": 1472.444817990208,
+   "net": 0.019465830928526273
   },
   {
    "ticker": "ADANIENT.NS",
    "entry_date": "2026-11-30",
+   "exit_date": "2026-12-04",
+   "outcome": "timeout",
    "entry": 2650.10009765625,
-   "target": 2756.3831758105493,
-   "stop": 2483.2681643892975
+   "exit": 2612.89990234375,
+   "net": -0.016992949071840124
+  }
+ ],
+ "stats": {
+  "start": "2026-11-30",
+  "days": 5,
+  "return": -0.004932138132298314,
+  "nifty_return": -0.017271161682331893,
+  "max_drawdown": -0.011200579081282469,
+  "trades": 7,
+  "win_rate": 0.7142857142857143
+ },
+ "open": [
+  {
+   "ticker": "JSWSTEEL.NS",
+   "entry_date": "2026-12-04",
+   "entry": 1317.0999755859375,
+   "target": 1346.4371971725975,
+   "stop": 1255.450527752325
+  },
+  {
+   "ticker": "CIPLA.NS",
+   "entry_date": "2026-12-04",
+   "entry": 1470.0,
+   "target": 1500.5490646500352,
+   "stop": 1396.7901970601856
+  },
+  {
+   "ticker": "ADANIPORTS.NS",
+   "entry_date": "2026-12-04",
+   "entry": 1925.9000244140625,
+   "target": 1979.4204841179533,
+   "stop": 1830.6204766987996
+  },
+  {
+   "ticker": "DRREDDY.NS",
+   "entry_date": "2026-12-04",
+   "entry": 1405.199951171875,
+   "target": 1437.3093117094465,
+   "stop": 1345.0733860017917
+  },
+  {
+   "ticker": "COALINDIA.NS",
+   "entry_date": "2026-12-04",
+   "entry": 390.5,
+   "target": 399.1442575858561,
+   "stop": 374.4801623338403
   }
  ],
  "disclaimer": "Educational research, not investment advice. Distributing stock recommendations in India may require SEBI Research Analyst registration."
