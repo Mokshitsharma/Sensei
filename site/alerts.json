@@ -1,50 +1,41 @@
 {
- "day": "2026-12-04",
+ "day": "2026-12-08",
  "rows": [
   {
-   "ticker": "AXISBANK.NS",
-   "label": "Neutral",
-   "signal_date": "2026-11-27 00:00:00",
-   "target": 1444.2544122617442,
-   "stop": 1293.420366434426,
+   "ticker": "DIVISLAB.NS",
+   "label": "Strong Bearish",
+   "signal_date": "2026-12-01 00:00:00",
+   "target": 12972.43438228884,
+   "stop": 11403.684226634443,
    "outcome": "target",
-   "net": 0.035289463585973936
-  },
-  {
-   "ticker": "CIPLA.NS",
-   "label": "Strong Bullish",
-   "signal_date": "2026-11-27 00:00:00",
-   "target": 1472.444817990208,
-   "stop": 1378.328314959159,
-   "outcome": "target",
-   "net": 0.019281047204393508
-  },
-  {
-   "ticker": "DRREDDY.NS",
-   "label": "Strong Bullish",
-   "signal_date": "2026-11-27 00:00:00",
-   "target": 1408.4072426989026,
-   "stop": 1330.733577098398,
-   "outcome": "target",
-   "net": 0.007712629651791166
+   "net": 0.06381524451054271
   },
   {
    "ticker": "HINDUNILVR.NS",
-   "label": "Neutral",
-   "signal_date": "2026-11-27 00:00:00",
-   "target": 2208.1458696272566,
-   "stop": 2012.762118041045,
+   "label": "Strong Bearish",
+   "signal_date": "2026-12-01 00:00:00",
+   "target": 2267.801517016698,
+   "stop": 2062.814188741166,
    "outcome": "target",
-   "net": 0.034346652382992934
+   "net": 0.04662900065703962
   },
   {
-   "ticker": "ULTRACEMCO.NS",
+   "ticker": "INFY.NS",
    "label": "Neutral",
-   "signal_date": "2026-11-27 00:00:00",
-   "target": 13057.909377668031,
-   "stop": 11980.650411725055,
-   "outcome": "stop",
-   "net": -0.061230367530461786
+   "signal_date": "2026-12-01 00:00:00",
+   "target": 1233.405758932521,
+   "stop": 1105.592997286168,
+   "outcome": "target",
+   "net": 0.05234289941229607
+  },
+  {
+   "ticker": "LTM.NS",
+   "label": "Neutral",
+   "signal_date": "2026-12-01 00:00:00",
+   "target": 4551.3079011052905,
+   "stop": 4081.5783058640395,
+   "outcome": "target",
+   "net": 0.04467857524658423
   }
  ]
 }
