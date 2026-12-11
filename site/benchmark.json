@@ -1,0 +1,28 @@
+{
+ "window_days": 90,
+ "from": "2026-09-12",
+ "to": "2026-12-11",
+ "rows": [
+  {
+   "group": "Sensei: bearish",
+   "calls": 72,
+   "matured_5": 31,
+   "mean_excess_5": 0.0023845451381435743,
+   "hit_5": 0.41935483870967744,
+   "matured_21": 0,
+   "mean_excess_21": null,
+   "hit_21": null
+  },
+  {
+   "group": "Sensei: bullish",
+   "calls": 123,
+   "matured_5": 47,
+   "mean_excess_5": -0.00018299457803138216,
+   "hit_5": 0.40425531914893614,
+   "matured_21": 0,
+   "mean_excess_21": null,
+   "hit_21": null
+  }
+ ],
+ "at": "2026-12-11 04:26:59.946961+00:00"
+}
