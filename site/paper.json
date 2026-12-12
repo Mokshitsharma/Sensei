@@ -42,7 +42,7 @@
   },
   {
    "date": "2026-12-10",
-   "equity": 604725.4994033216,
+   "equity": 1015209.1471316202,
    "nifty": 983514.6278139158
   }
  ],
@@ -186,9 +186,9 @@
  "stats": {
   "start": "2026-11-30",
   "days": 9,
-  "return": -0.39527450059667835,
+  "return": 0.015209147131620249,
   "nifty_return": -0.016485372186084146,
-  "max_drawdown": -0.4130137728219644,
+  "max_drawdown": -0.014571425118661385,
   "trades": 15,
   "win_rate": 0.7333333333333333
  },
@@ -201,18 +201,18 @@
    "stop": 9413.518778458807
   },
   {
-   "ticker": "ADANIENT.NS",
-   "entry_date": "2026-12-07",
-   "entry": 2614.0,
-   "target": 2704.230515348511,
-   "stop": 2452.509948499301
-  },
-  {
    "ticker": "APOLLOHOSP.NS",
    "entry_date": "2026-12-07",
    "entry": 9240.0,
    "target": 9648.575508589962,
    "stop": 8817.255473380668
+  },
+  {
+   "ticker": "ADANIENT.NS",
+   "entry_date": "2026-12-07",
+   "entry": 2614.0,
+   "target": 2704.230515348511,
+   "stop": 2452.509948499301
   }
  ],
  "disclaimer": "Educational research, not investment advice. Distributing stock recommendations in India may require SEBI Research Analyst registration."
