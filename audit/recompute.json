@@ -1,139 +1,137 @@
 {
  "check": "independent_recompute",
  "ledger": "h5_rank_ext_V2.csv",
- "seed": 20261206,
+ "seed": 20261213,
  "tolerance_pp": 0.05,
  "cost_per_side_itemised": 0.001490876,
  "rows": [
   {
-   "date": "2010-03-17",
-   "exit_date": "2010-03-25",
+   "date": "2014-09-03",
+   "exit_date": "2014-09-10",
    "held": [
-    "TRENT.NS",
+    "UPL.NS",
     "BAJFINANCE.NS",
-    "ASIANPAINT.NS",
-    "BAJAJFINSV.NS",
-    "ADANIENT.NS"
-   ],
-   "new": [],
-   "universe_n": 49,
-   "universe_missing": {},
-   "pick_ret": -0.026369811595555688,
-   "market": 0.000764002403999108,
-   "cost": 0.0,
-   "net_audit": -0.027133813999554796,
-   "net_ledger": -0.0271338657992508,
-   "diff_pp": 5.1799696004772855e-06,
-   "cost_ledger": 0.0,
-   "div_term_picks": 0.0,
-   "sessions_missing_in_sensei_calendar": [],
-   "status": "PASS"
-  },
-  {
-   "date": "2014-05-30",
-   "exit_date": "2014-06-06",
-   "held": [
-    "TRENT.NS",
     "ADANIENT.NS",
-    "EICHERMOT.NS",
-    "BPCL.NS",
-    "COALINDIA.NS"
+    "TRENT.NS",
+    "NTPC.NS"
    ],
    "new": [
-    "BPCL.NS",
-    "COALINDIA.NS",
-    "EICHERMOT.NS"
+    "NTPC.NS"
    ],
    "universe_n": 50,
    "universe_missing": {},
-   "pick_ret": 0.08532574770575134,
-   "market": 0.054708893174056576,
-   "cost": 0.0017890511999999997,
-   "net_audit": 0.028827803331694764,
-   "net_ledger": 0.028802857782008,
-   "diff_pp": 0.0024945549686763296,
-   "cost_ledger": 0.0018,
+   "pick_ret": 0.03536099422984212,
+   "market": 0.009906444352430988,
+   "cost": 0.0005963504,
+   "net_audit": 0.02485819947741113,
+   "net_ledger": 0.0248545832158391,
+   "diff_pp": 0.000361626157202935,
+   "cost_ledger": 0.0006,
    "div_term_picks": 0.0,
    "sessions_missing_in_sensei_calendar": [],
    "status": "PASS"
   },
   {
-   "date": "2021-03-02",
-   "exit_date": "2021-03-09",
+   "date": "2014-09-17",
+   "exit_date": "2014-09-24",
    "held": [
-    "WIPRO.NS",
-    "BAJAJ-AUTO.NS",
-    "KOTAKBANK.NS",
-    "LTM.NS",
-    "SBILIFE.NS"
+    "UPL.NS",
+    "BAJFINANCE.NS",
+    "ADANIENT.NS",
+    "NTPC.NS",
+    "COALINDIA.NS"
    ],
    "new": [
-    "LTM.NS",
-    "SBILIFE.NS"
+    "COALINDIA.NS"
    ],
-   "universe_n": 55,
+   "universe_n": 50,
    "universe_missing": {},
-   "pick_ret": 0.02067573856116379,
-   "market": -0.0007272194732271695,
+   "pick_ret": 0.019953697269786342,
+   "market": 0.0026713253652281433,
+   "cost": 0.0005963504,
+   "net_audit": 0.016686021504558196,
+   "net_ledger": 0.0166823837651103,
+   "diff_pp": 0.00036377394478960545,
+   "cost_ledger": 0.0006,
+   "div_term_picks": 0.0,
+   "sessions_missing_in_sensei_calendar": [],
+   "status": "PASS"
+  },
+  {
+   "date": "2016-03-08",
+   "exit_date": "2016-03-15",
+   "held": [
+    "CIPLA.NS",
+    "ICICIBANK.NS",
+    "ADANIENT.NS",
+    "BAJAJFINSV.NS",
+    "ONGC.NS"
+   ],
+   "new": [
+    "BAJAJFINSV.NS",
+    "ONGC.NS"
+   ],
+   "universe_n": 50,
+   "universe_missing": {},
+   "pick_ret": 0.012341257687898954,
+   "market": -0.0005244627468462158,
    "cost": 0.0011927008,
-   "net_audit": 0.02021025723439096,
-   "net_ledger": 0.0202029312161769,
-   "diff_pp": 0.0007326018214060676,
+   "net_audit": 0.011673019634745171,
+   "net_ledger": 0.0116657628707728,
+   "diff_pp": 0.0007256763972370364,
    "cost_ledger": 0.0012,
    "div_term_picks": 0.0,
    "sessions_missing_in_sensei_calendar": [],
    "status": "PASS"
   },
   {
-   "date": "2024-07-23",
-   "exit_date": "2024-07-30",
+   "date": "2018-07-27",
+   "exit_date": "2018-08-03",
    "held": [
-    "BSE.NS",
-    "TITAN.NS",
-    "LTM.NS",
-    "TRENT.NS",
-    "INFY.NS"
+    "INDIGO.NS",
+    "TMPV.NS",
+    "BEL.NS",
+    "APOLLOHOSP.NS",
+    "LTM.NS"
    ],
    "new": [
-    "INFY.NS",
-    "LTM.NS",
-    "TRENT.NS"
+    "LTM.NS"
    ],
-   "universe_n": 57,
+   "universe_n": 53,
    "universe_missing": {},
-   "pick_ret": 0.03195141046761527,
-   "market": 0.025940719024877653,
-   "cost": 0.0017890511999999997,
-   "net_audit": 0.0042216402427376195,
-   "net_ledger": 0.0039939395460536,
-   "diff_pp": 0.022770069668401945,
-   "cost_ledger": 0.0018,
-   "div_term_picks": 0.0,
+   "pick_ret": 0.013340964115332721,
+   "market": 0.014877641749809484,
+   "cost": 0.0005963504,
+   "net_audit": -0.002133028034476763,
+   "net_ledger": -0.0021488126689482,
+   "diff_pp": 0.0015784634471437218,
+   "cost_ledger": 0.0006,
+   "div_term_picks": 0.0013019466612344244,
    "sessions_missing_in_sensei_calendar": [],
    "status": "PASS"
   },
   {
-   "date": "2026-02-23",
-   "exit_date": "2026-03-02",
+   "date": "2019-09-25",
+   "exit_date": "2019-10-03",
    "held": [
-    "TRENT.NS",
-    "TITAN.NS",
-    "HCLTECH.NS",
-    "NESTLEIND.NS",
-    "INFY.NS"
+    "TMPV.NS",
+    "SBIN.NS",
+    "GRASIM.NS",
+    "M&M.NS",
+    "BSE.NS"
    ],
    "new": [
-    "INFY.NS",
-    "NESTLEIND.NS"
+    "BSE.NS",
+    "M&M.NS"
    ],
-   "universe_n": 58,
+   "universe_n": 55,
    "universe_missing": {},
-   "pick_ret": -0.024331735957464695,
-   "market": -0.025134790293599156,
+   "pick_ret": -0.02436860738441949,
+   "market": -0.01116405756822004,
    "cost": 0.0011927008,
-   "net_audit": -0.00038964646386553843,
-   "net_ledger": -0.0003969265673441,
-   "diff_pp": 0.0007280103478561574,
+   "net_audit": -0.01439725061619945,
+   "net_ledger": -0.0144045775216642,
+   "diff_pp": 0.0007326905464750261,
    "cost_ledger": 0.0012,
    "div_term_picks": 0.0,
    "sessions_missing_in_sensei_calendar": [],
@@ -141,5 +139,5 @@
   }
  ],
  "pass": true,
- "ran_at": "2026-12-06T16:08:09"
+ "ran_at": "2026-12-13T22:33:16"
 }
