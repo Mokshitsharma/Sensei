@@ -1,432 +1,432 @@
 {
- "scored": 174,
+ "scored": 279,
  "by_label": [
   {
    "label": "Bearish",
-   "n": 20,
-   "target_first": 0.05,
-   "stop_first": 0.05,
-   "mean_net": -0.006702625596998831,
-   "hit_up": 0.05
+   "n": 32,
+   "target_first": 0.03125,
+   "stop_first": 0.03125,
+   "mean_net": -0.0009286612395573316,
+   "hit_up": 0.03125
   },
   {
    "label": "Bullish",
-   "n": 27,
-   "target_first": 0.3333333333333333,
-   "stop_first": 0.0,
-   "mean_net": -0.0012798126832734027,
-   "hit_up": 0.3333333333333333
+   "n": 43,
+   "target_first": 0.23255813953488372,
+   "stop_first": 0.06976744186046512,
+   "mean_net": -0.008207693808423157,
+   "hit_up": 0.23255813953488372
   },
   {
    "label": "Neutral",
-   "n": 96,
-   "target_first": 0.21875,
-   "stop_first": 0.0625,
-   "mean_net": -0.0027122306510278913,
-   "hit_up": 0.21875
+   "n": 153,
+   "target_first": 0.2549019607843137,
+   "stop_first": 0.0392156862745098,
+   "mean_net": 0.0030530612143873036,
+   "hit_up": 0.2549019607843137
   },
   {
    "label": "Strong Bearish",
-   "n": 11,
-   "target_first": 0.2727272727272727,
+   "n": 17,
+   "target_first": 0.17647058823529413,
    "stop_first": 0.0,
-   "mean_net": 0.01608170909215446,
-   "hit_up": 0.2727272727272727
+   "mean_net": 0.011224246899570712,
+   "hit_up": 0.17647058823529413
   },
   {
    "label": "Strong Bullish",
-   "n": 20,
+   "n": 34,
    "target_first": 0.5,
    "stop_first": 0.0,
-   "mean_net": 0.005258588098123429,
+   "mean_net": 0.003307384640775196,
    "hit_up": 0.5
   }
  ],
  "by_stock": [
   {
    "ticker": "ADANIENT.NS",
-   "n": 3,
+   "n": 4,
    "target_first": 0.0,
-   "mean_net": -0.02786345733913388
+   "mean_net": -0.035267506886585635
   },
   {
    "ticker": "ADANIPORTS.NS",
-   "n": 3,
-   "target_first": 0.3333333333333333,
-   "mean_net": 0.002640131751445862
+   "n": 5,
+   "target_first": 0.2,
+   "mean_net": -0.012016846092028795
   },
   {
    "ticker": "APOLLOHOSP.NS",
-   "n": 3,
+   "n": 4,
    "target_first": 0.0,
-   "mean_net": 0.0017654581701912857
+   "mean_net": 0.0037999448366204096
   },
   {
    "ticker": "ASIANPAINT.NS",
-   "n": 3,
+   "n": 4,
    "target_first": 0.0,
-   "mean_net": 0.005840893909683074
+   "mean_net": 0.009097806413506698
   },
   {
    "ticker": "AXISBANK.NS",
-   "n": 3,
-   "target_first": 0.3333333333333333,
-   "mean_net": 0.01833260680466565
+   "n": 5,
+   "target_first": 0.2,
+   "mean_net": 0.014951434331917007
   },
   {
    "ticker": "BAJAJ-AUTO.NS",
-   "n": 3,
-   "target_first": 0.0,
-   "mean_net": -0.017863515107385566
+   "n": 5,
+   "target_first": 0.4,
+   "mean_net": 0.0009706327758750362
   },
   {
    "ticker": "BAJAJFINSV.NS",
-   "n": 3,
-   "target_first": 0.0,
-   "mean_net": -0.01757364657475779
+   "n": 5,
+   "target_first": 0.4,
+   "mean_net": 0.0059402253889968655
   },
   {
    "ticker": "BAJFINANCE.NS",
-   "n": 3,
+   "n": 5,
    "target_first": 0.0,
-   "mean_net": -0.01817323712399341
+   "mean_net": -0.001390344195083338
   },
   {
    "ticker": "BEL.NS",
-   "n": 3,
-   "target_first": 0.3333333333333333,
-   "mean_net": -0.015963583214879746
+   "n": 5,
+   "target_first": 0.2,
+   "mean_net": -0.006388887785000484
   },
   {
    "ticker": "BHARTIARTL.NS",
-   "n": 3,
-   "target_first": 0.3333333333333333,
-   "mean_net": -0.014701832899808183
+   "n": 4,
+   "target_first": 0.25,
+   "mean_net": -0.015040557037828675
   },
   {
    "ticker": "BPCL.NS",
-   "n": 3,
-   "target_first": 0.0,
-   "mean_net": -0.02356074812138872
+   "n": 5,
+   "target_first": 0.4,
+   "mean_net": 0.0015178974667296285
   },
   {
    "ticker": "BRITANNIA.NS",
-   "n": 3,
+   "n": 4,
    "target_first": 0.0,
-   "mean_net": -0.01645672055976921
+   "mean_net": -0.009077818509341678
   },
   {
    "ticker": "BSE.NS",
-   "n": 3,
-   "target_first": 0.3333333333333333,
-   "mean_net": 0.0060359152580069545
+   "n": 5,
+   "target_first": 0.2,
+   "mean_net": 0.0016074856630566591
   },
   {
    "ticker": "CIPLA.NS",
-   "n": 3,
+   "n": 5,
    "target_first": 1.0,
-   "mean_net": 0.01963514383791615
+   "mean_net": 0.01989702569247392
   },
   {
    "ticker": "COALINDIA.NS",
-   "n": 3,
+   "n": 5,
    "target_first": 0.0,
-   "mean_net": -0.012048983329995535
+   "mean_net": -0.009508829447969014
   },
   {
    "ticker": "DIVISLAB.NS",
-   "n": 3,
-   "target_first": 0.6666666666666666,
-   "mean_net": 0.040789743677779294
+   "n": 4,
+   "target_first": 0.5,
+   "mean_net": 0.02731989771654573
   },
   {
    "ticker": "DRREDDY.NS",
-   "n": 3,
+   "n": 4,
    "target_first": 1.0,
-   "mean_net": 0.013328214593790808
+   "mean_net": 0.012813989597876756
   },
   {
    "ticker": "EICHERMOT.NS",
-   "n": 3,
+   "n": 5,
    "target_first": 0.0,
-   "mean_net": 0.013793346387798708
+   "mean_net": 0.01630674541048984
   },
   {
    "ticker": "ETERNAL.NS",
-   "n": 3,
-   "target_first": 0.6666666666666666,
-   "mean_net": 0.029107045167974726
+   "n": 5,
+   "target_first": 0.8,
+   "mean_net": 0.033804284728836856
   },
   {
    "ticker": "GRASIM.NS",
-   "n": 3,
-   "target_first": 0.6666666666666666,
-   "mean_net": 0.018099567726687818
+   "n": 5,
+   "target_first": 0.8,
+   "mean_net": 0.025902000879656568
   },
   {
    "ticker": "HCLTECH.NS",
-   "n": 3,
-   "target_first": 0.6666666666666666,
-   "mean_net": 0.030552042144265008
+   "n": 5,
+   "target_first": 0.8,
+   "mean_net": 0.036389951588333996
   },
   {
    "ticker": "HDFCBANK.NS",
-   "n": 3,
+   "n": 5,
    "target_first": 0.0,
-   "mean_net": -0.002327276883048989
+   "mean_net": -0.000782392132979074
   },
   {
    "ticker": "HDFCLIFE.NS",
-   "n": 3,
+   "n": 5,
    "target_first": 0.0,
-   "mean_net": -0.0140578714014366
+   "mean_net": 0.0008586180724377002
   },
   {
    "ticker": "HEROMOTOCO.NS",
-   "n": 3,
+   "n": 5,
    "target_first": 0.0,
-   "mean_net": -0.011587628869544129
+   "mean_net": -0.01139858619613715
   },
   {
    "ticker": "HINDALCO.NS",
-   "n": 3,
+   "n": 5,
    "target_first": 0.0,
-   "mean_net": -0.002971920201200079
+   "mean_net": -0.002863143200516992
   },
   {
    "ticker": "HINDUNILVR.NS",
-   "n": 3,
-   "target_first": 1.0,
-   "mean_net": 0.040533281240275144
+   "n": 5,
+   "target_first": 0.6,
+   "mean_net": 0.017871328240636763
   },
   {
    "ticker": "ICICIBANK.NS",
-   "n": 3,
-   "target_first": 0.3333333333333333,
-   "mean_net": 0.015019156490904385
+   "n": 5,
+   "target_first": 0.2,
+   "mean_net": 0.011322677544724538
   },
   {
    "ticker": "INDIGO.NS",
-   "n": 3,
+   "n": 5,
    "target_first": 0.0,
-   "mean_net": 0.0013929056609728666
+   "mean_net": 0.01265447503958557
   },
   {
    "ticker": "INDUSINDBK.NS",
-   "n": 3,
-   "target_first": 0.0,
-   "mean_net": -0.01086349378633443
+   "n": 4,
+   "target_first": 0.25,
+   "mean_net": 0.006055595605317302
   },
   {
    "ticker": "INFY.NS",
-   "n": 3,
-   "target_first": 0.6666666666666666,
-   "mean_net": 0.030729473858320977
+   "n": 5,
+   "target_first": 0.6,
+   "mean_net": 0.019365110244749826
   },
   {
    "ticker": "ITC.NS",
-   "n": 3,
+   "n": 5,
    "target_first": 0.0,
-   "mean_net": -0.011248683392932357
+   "mean_net": -0.00789627699251367
   },
   {
    "ticker": "JIOFIN.NS",
-   "n": 3,
+   "n": 5,
    "target_first": 0.0,
-   "mean_net": -0.035155080661127165
+   "mean_net": -0.029760681550431774
   },
   {
    "ticker": "JSWSTEEL.NS",
-   "n": 3,
-   "target_first": 0.3333333333333333,
-   "mean_net": 0.0030765793064959266
+   "n": 5,
+   "target_first": 0.4,
+   "mean_net": -0.0003077858637415311
   },
   {
    "ticker": "KOTAKBANK.NS",
-   "n": 3,
-   "target_first": 1.0,
-   "mean_net": 0.026216016155393974
+   "n": 5,
+   "target_first": 0.6,
+   "mean_net": 0.012186113277837328
   },
   {
    "ticker": "LT.NS",
-   "n": 3,
+   "n": 5,
    "target_first": 0.0,
-   "mean_net": -0.003747180176461708
+   "mean_net": 0.0011400318216109413
   },
   {
    "ticker": "LTM.NS",
-   "n": 3,
-   "target_first": 0.6666666666666666,
-   "mean_net": 0.01915944469673796
+   "n": 4,
+   "target_first": 0.75,
+   "mean_net": 0.023844153883437566
   },
   {
    "ticker": "M&M.NS",
-   "n": 3,
+   "n": 5,
    "target_first": 0.0,
-   "mean_net": -0.010603705911431295
+   "mean_net": 0.008984949224812333
   },
   {
    "ticker": "MARUTI.NS",
-   "n": 3,
+   "n": 5,
    "target_first": 0.0,
-   "mean_net": -0.00841898567671453
+   "mean_net": -0.0016271591183590125
   },
   {
    "ticker": "MAXHEALTH.NS",
-   "n": 3,
-   "target_first": 0.3333333333333333,
-   "mean_net": 0.0026123475621131534
+   "n": 5,
+   "target_first": 0.2,
+   "mean_net": 0.002776110973611421
   },
   {
    "ticker": "NESTLEIND.NS",
-   "n": 3,
+   "n": 4,
    "target_first": 0.0,
-   "mean_net": -0.01059498263391879
+   "mean_net": -0.01107289224762852
   },
   {
    "ticker": "NTPC.NS",
-   "n": 3,
-   "target_first": 0.3333333333333333,
-   "mean_net": -0.011119852902980119
+   "n": 5,
+   "target_first": 0.2,
+   "mean_net": -0.015658193969172868
   },
   {
    "ticker": "ONGC.NS",
-   "n": 3,
+   "n": 5,
    "target_first": 0.0,
-   "mean_net": -0.008450841907603666
+   "mean_net": -0.014309362757317973
   },
   {
    "ticker": "POWERGRID.NS",
-   "n": 3,
-   "target_first": 0.3333333333333333,
-   "mean_net": -0.006384082902302121
+   "n": 5,
+   "target_first": 0.2,
+   "mean_net": 0.000819839377636241
   },
   {
    "ticker": "RELIANCE.NS",
-   "n": 3,
+   "n": 5,
    "target_first": 0.0,
-   "mean_net": -0.03771208136914327
+   "mean_net": -0.04206949948594261
   },
   {
    "ticker": "SBILIFE.NS",
-   "n": 3,
+   "n": 5,
    "target_first": 0.0,
-   "mean_net": -0.03372819700871447
+   "mean_net": -0.03217154046077915
   },
   {
    "ticker": "SBIN.NS",
-   "n": 3,
-   "target_first": 0.3333333333333333,
-   "mean_net": 0.009104571220003037
+   "n": 5,
+   "target_first": 0.2,
+   "mean_net": 0.006538688481438728
   },
   {
    "ticker": "SHRIRAMFIN.NS",
-   "n": 3,
+   "n": 5,
    "target_first": 0.0,
-   "mean_net": -0.019853176779079187
+   "mean_net": -0.014587596117592744
   },
   {
    "ticker": "SUNPHARMA.NS",
-   "n": 3,
-   "target_first": 0.3333333333333333,
-   "mean_net": 0.006169786483312535
+   "n": 5,
+   "target_first": 0.6,
+   "mean_net": 0.015938879521312475
   },
   {
    "ticker": "TATACONSUM.NS",
-   "n": 3,
+   "n": 5,
    "target_first": 0.0,
-   "mean_net": -0.007411433176524364
+   "mean_net": 0.0010277440837020493
   },
   {
    "ticker": "TATASTEEL.NS",
-   "n": 3,
+   "n": 5,
    "target_first": 0.0,
-   "mean_net": -0.0035477437401544797
+   "mean_net": -0.004813797820505943
   },
   {
    "ticker": "TCS.NS",
-   "n": 3,
-   "target_first": 0.3333333333333333,
-   "mean_net": 0.01528933096218657
+   "n": 5,
+   "target_first": 0.4,
+   "mean_net": 0.012976544970618651
   },
   {
    "ticker": "TECHM.NS",
-   "n": 3,
-   "target_first": 1.0,
-   "mean_net": 0.032951291563674476
+   "n": 5,
+   "target_first": 0.8,
+   "mean_net": 0.02488690482335937
   },
   {
    "ticker": "TITAN.NS",
-   "n": 3,
-   "target_first": 0.3333333333333333,
-   "mean_net": 0.009491506463485937
+   "n": 5,
+   "target_first": 0.6,
+   "mean_net": 0.021820952611802866
   },
   {
    "ticker": "TMPV.NS",
-   "n": 3,
+   "n": 5,
    "target_first": 0.0,
-   "mean_net": -0.016446559400934386
+   "mean_net": -0.0038715985814947672
   },
   {
    "ticker": "TRENT.NS",
-   "n": 3,
-   "target_first": 0.6666666666666666,
-   "mean_net": 0.003212588453307933
+   "n": 5,
+   "target_first": 0.4,
+   "mean_net": -0.01698874555403447
   },
   {
    "ticker": "ULTRACEMCO.NS",
-   "n": 3,
+   "n": 4,
    "target_first": 0.0,
-   "mean_net": -0.03845550264668222
+   "mean_net": -0.0238709330041652
   },
   {
    "ticker": "UPL.NS",
-   "n": 3,
+   "n": 5,
    "target_first": 0.0,
-   "mean_net": -0.02115163069178466
+   "mean_net": -0.03171247830887354
   },
   {
    "ticker": "WIPRO.NS",
-   "n": 3,
-   "target_first": 0.3333333333333333,
-   "mean_net": 0.026194901873485384
+   "n": 5,
+   "target_first": 0.4,
+   "mean_net": 0.018332478590485098
   }
  ],
  "calibration_p_up": [
   {
    "bin": "0.0-0.1",
-   "n": 2,
+   "n": 3,
    "mean_p": 0.08373590982286634,
-   "hit_rate": 0.5
+   "hit_rate": 0.3333333333333333
   },
   {
    "bin": "0.1-0.2",
-   "n": 49,
-   "mean_p": 0.1782300560838928,
-   "hit_rate": 0.12244897959183673
+   "n": 76,
+   "mean_p": 0.1767431711047692,
+   "hit_rate": 0.11842105263157894
   },
   {
    "bin": "0.2-0.3",
-   "n": 54,
-   "mean_p": 0.24232726861999854,
-   "hit_rate": 0.2037037037037037
+   "n": 96,
+   "mean_p": 0.24166620791055127,
+   "hit_rate": 0.25
   },
   {
    "bin": "0.3-0.4",
-   "n": 51,
-   "mean_p": 0.3297520041754143,
-   "hit_rate": 0.27450980392156865
+   "n": 72,
+   "mean_p": 0.3338503144513464,
+   "hit_rate": 0.2777777777777778
   },
   {
    "bin": "0.4-0.5",
-   "n": 15,
-   "mean_p": 0.4281231042054101,
-   "hit_rate": 0.6
+   "n": 28,
+   "mean_p": 0.4364229226892758,
+   "hit_rate": 0.42857142857142855
   },
   {
    "bin": "0.5-0.6",
-   "n": 3,
-   "mean_p": 0.5565179560196171,
+   "n": 4,
+   "mean_p": 0.5436639772187943,
    "hit_rate": 1.0
   }
  ],

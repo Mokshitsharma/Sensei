@@ -44,6 +44,16 @@
    "date": "2026-12-10",
    "equity": 1015209.1471316202,
    "nifty": 983514.6278139158
+  },
+  {
+   "date": "2026-12-11",
+   "equity": 1007581.9585068001,
+   "nifty": 991252.5742989698
+  },
+  {
+   "date": "2026-12-14",
+   "equity": 604034.1225887681,
+   "nifty": 991623.4735137181
   }
  ],
  "trades": [
@@ -181,38 +191,79 @@
    "entry": 390.5,
    "exit": 385.8999938964844,
    "net": -0.014742222305297759
-  }
- ],
- "stats": {
-  "start": "2026-11-30",
-  "days": 9,
-  "return": 0.015209147131620249,
-  "nifty_return": -0.016485372186084146,
-  "max_drawdown": -0.014571425118661385,
-  "trades": 15,
-  "win_rate": 0.7333333333333333
- },
- "open": [
+  },
   {
    "ticker": "BAJAJ-AUTO.NS",
    "entry_date": "2026-12-07",
+   "exit_date": "2026-12-11",
+   "outcome": "target",
    "entry": 10001.0,
-   "target": 10374.493068888813,
-   "stop": 9413.518778458807
+   "exit": 10374.493068888813,
+   "net": 0.03423586964219094
   },
   {
    "ticker": "APOLLOHOSP.NS",
    "entry_date": "2026-12-07",
+   "exit_date": "2026-12-11",
+   "outcome": "timeout",
    "entry": 9240.0,
-   "target": 9648.575508589962,
-   "stop": 8817.255473380668
+   "exit": 9360.0,
+   "net": 0.00995033116883115
   },
   {
    "ticker": "ADANIENT.NS",
    "entry_date": "2026-12-07",
+   "exit_date": "2026-12-11",
+   "outcome": "timeout",
    "entry": 2614.0,
-   "target": 2704.230515348511,
-   "stop": 2452.509948499301
+   "exit": 2475.39990234375,
+   "net": -0.05586102819950289
+  }
+ ],
+ "stats": {
+  "start": "2026-11-30",
+  "days": 11,
+  "return": -0.3959658774112319,
+  "nifty_return": -0.008376526486281843,
+  "max_drawdown": -0.4136848684981572,
+  "trades": 18,
+  "win_rate": 0.7222222222222222
+ },
+ "open": [
+  {
+   "ticker": "ADANIENT.NS",
+   "entry_date": "2026-12-11",
+   "entry": 2502.0,
+   "target": 2582.5123886492993,
+   "stop": 2356.1592442291235
+  },
+  {
+   "ticker": "ADANIPORTS.NS",
+   "entry_date": "2026-12-11",
+   "entry": 1879.800048828125,
+   "target": 1928.1497614869857,
+   "stop": 1790.5462182506303
+  },
+  {
+   "ticker": "DRREDDY.NS",
+   "entry_date": "2026-12-11",
+   "entry": 1410.0,
+   "target": 1460.6919120668947,
+   "stop": 1348.4485133803616
+  },
+  {
+   "ticker": "COALINDIA.NS",
+   "entry_date": "2026-12-11",
+   "entry": 385.3500061035156,
+   "target": 393.8228022823233,
+   "stop": 372.18810951956624
+  },
+  {
+   "ticker": "TRENT.NS",
+   "entry_date": "2026-12-11",
+   "entry": 3231.300048828125,
+   "target": 3373.035264785557,
+   "stop": 3047.66416453966
   }
  ],
  "disclaimer": "Educational research, not investment advice. Distributing stock recommendations in India may require SEBI Research Analyst registration."

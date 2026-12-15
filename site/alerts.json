@@ -1,23 +1,32 @@
 {
- "day": "2026-12-10",
+ "day": "2026-12-14",
  "rows": [
   {
-   "ticker": "GRASIM.NS",
-   "label": "Neutral",
-   "signal_date": "2026-12-03 00:00:00",
-   "target": 3167.0593575020625,
-   "stop": 2863.1632333708258,
+   "ticker": "BAJAJ-AUTO.NS",
+   "label": "Strong Bullish",
+   "signal_date": "2026-12-07 00:00:00",
+   "target": 10506.848952730124,
+   "stop": 9520.067706910058,
    "outcome": "target",
-   "net": 0.03482586712793088
+   "net": 0.02477859310287214
   },
   {
-   "ticker": "TRENT.NS",
-   "label": "Neutral",
-   "signal_date": "2026-12-03 00:00:00",
-   "target": 3562.5758353490983,
-   "stop": 3251.8516346876067,
-   "outcome": "stop",
-   "net": -0.05921780495103663
+   "ticker": "CIPLA.NS",
+   "label": "Strong Bullish",
+   "signal_date": "2026-12-07 00:00:00",
+   "target": 1525.6949763455596,
+   "stop": 1416.254169549293,
+   "outcome": "target",
+   "net": 0.017859114562239927
+  },
+  {
+   "ticker": "SUNPHARMA.NS",
+   "label": "Strong Bullish",
+   "signal_date": "2026-12-07 00:00:00",
+   "target": 1988.739784078998,
+   "stop": 1822.9218955724182,
+   "outcome": "target",
+   "net": 0.03473133595916904
   }
  ]
 }
