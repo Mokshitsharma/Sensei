@@ -1,32 +1,23 @@
 {
- "day": "2026-12-14",
+ "day": "2026-12-15",
  "rows": [
   {
-   "ticker": "BAJAJ-AUTO.NS",
-   "label": "Strong Bullish",
-   "signal_date": "2026-12-07 00:00:00",
-   "target": 10506.848952730124,
-   "stop": 9520.067706910058,
+   "ticker": "HDFCLIFE.NS",
+   "label": "Strong Bearish",
+   "signal_date": "2026-12-08 00:00:00",
+   "target": 611.9809586707332,
+   "stop": 547.3302064275256,
    "outcome": "target",
-   "net": 0.02477859310287214
+   "net": 0.04551398239468985
   },
   {
-   "ticker": "CIPLA.NS",
-   "label": "Strong Bullish",
-   "signal_date": "2026-12-07 00:00:00",
-   "target": 1525.6949763455596,
-   "stop": 1416.254169549293,
-   "outcome": "target",
-   "net": 0.017859114562239927
-  },
-  {
-   "ticker": "SUNPHARMA.NS",
-   "label": "Strong Bullish",
-   "signal_date": "2026-12-07 00:00:00",
-   "target": 1988.739784078998,
-   "stop": 1822.9218955724182,
-   "outcome": "target",
-   "net": 0.03473133595916904
+   "ticker": "UPL.NS",
+   "label": "Bullish",
+   "signal_date": "2026-12-08 00:00:00",
+   "target": 584.1452952777873,
+   "stop": 524.7587701608525,
+   "outcome": "stop",
+   "net": -0.08006781469181683
   }
  ]
 }
