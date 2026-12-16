@@ -20,10 +20,15 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
+      # The daily job (scripts/daily_forward.cmd) pushes the app data (deploy/data, deploy/prices)
+      # to the PRIVATE repo, not this public one, so the API pulls it from there. GITHUB_TOKEN:
+      # a fine-grained token with read-only "Contents" on Mokshitsharma/sensei-private.
       - key: SENSEI_DATA_REPO
-        value: Mokshitsharma/Sensei
+        value: Mokshitsharma/sensei-private
       - key: SENSEI_DATA_BRANCH
         value: horizon-backtest
+      - key: GITHUB_TOKEN
+        sync: false
       # Vercel's build pre-renders 58 stock pages from one address (~120 requests); 60/min per IP would 429
       - key: SENSEI_RATE_LIMIT_MULTIPLIER
         value: "5"
