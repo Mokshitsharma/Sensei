@@ -59,6 +59,16 @@
    "date": "2026-12-15",
    "equity": 999861.5657944453,
    "nifty": 990441.8391044285
+  },
+  {
+   "date": "2026-12-16",
+   "equity": 991794.1660468042,
+   "nifty": 981497.4618872302
+  },
+  {
+   "date": "2026-12-17",
+   "equity": 998235.4734981902,
+   "nifty": 981250.8430376332
   }
  ],
  "trades": [
@@ -223,53 +233,62 @@
    "entry": 2614.0,
    "exit": 2475.39990234375,
    "net": -0.05586102819950289
-  }
- ],
- "stats": {
-  "start": "2026-11-30",
-  "days": 12,
-  "return": -0.00013843420555470498,
-  "nifty_return": -0.009558160895571488,
-  "max_drawdown": -0.029468794047713076,
-  "trades": 18,
-  "win_rate": 0.7222222222222222
- },
- "open": [
+  },
   {
    "ticker": "ADANIENT.NS",
    "entry_date": "2026-12-11",
+   "exit_date": "2026-12-17",
+   "outcome": "timeout",
    "entry": 2502.0,
-   "target": 2582.5123886492993,
-   "stop": 2356.1592442291235
+   "exit": 2401.699951171875,
+   "net": -0.04296552552228239
   },
   {
    "ticker": "ADANIPORTS.NS",
    "entry_date": "2026-12-11",
+   "exit_date": "2026-12-17",
+   "outcome": "timeout",
    "entry": 1879.800048828125,
-   "target": 1928.1497614869857,
-   "stop": 1790.5462182506303
+   "exit": 1832.199951171875,
+   "net": -0.028243735333964515
   },
   {
    "ticker": "DRREDDY.NS",
    "entry_date": "2026-12-11",
+   "exit_date": "2026-12-17",
+   "outcome": "timeout",
    "entry": 1410.0,
-   "target": 1460.6919120668947,
-   "stop": 1348.4485133803616
+   "exit": 1395.0999755859375,
+   "net": -0.013533464798492933
   },
   {
    "ticker": "COALINDIA.NS",
    "entry_date": "2026-12-11",
+   "exit_date": "2026-12-17",
+   "outcome": "timeout",
    "entry": 385.3500061035156,
-   "target": 393.8228022823233,
-   "stop": 372.18810951956624
+   "exit": 387.29998779296875,
+   "net": 0.0020473676879477765
   },
   {
    "ticker": "TRENT.NS",
    "entry_date": "2026-12-11",
+   "exit_date": "2026-12-17",
+   "outcome": "timeout",
    "entry": 3231.300048828125,
-   "target": 3373.035264785557,
-   "stop": 3047.66416453966
+   "exit": 3221.0,
+   "net": -0.00617578104062555
   }
  ],
+ "stats": {
+  "start": "2026-11-30",
+  "days": 14,
+  "return": -0.0017645265018098044,
+  "nifty_return": -0.018749156962366786,
+  "max_drawdown": -0.03729954129696478,
+  "trades": 23,
+  "win_rate": 0.6086956521739131
+ },
+ "open": [],
  "disclaimer": "Educational research, not investment advice. Distributing stock recommendations in India may require SEBI Research Analyst registration."
 }

@@ -1,23 +1,23 @@
 {
- "day": "2026-12-15",
+ "day": "2026-12-17",
  "rows": [
   {
-   "ticker": "HDFCLIFE.NS",
+   "ticker": "HCLTECH.NS",
    "label": "Strong Bearish",
-   "signal_date": "2026-12-08 00:00:00",
-   "target": 611.9809586707332,
-   "stop": 547.3302064275256,
-   "outcome": "target",
-   "net": 0.04551398239468985
+   "signal_date": "2026-12-10 00:00:00",
+   "target": 1649.5502518039616,
+   "stop": 1437.7967030278664,
+   "outcome": "stop",
+   "net": -0.07814305643342911
   },
   {
-   "ticker": "UPL.NS",
-   "label": "Bullish",
-   "signal_date": "2026-12-08 00:00:00",
-   "target": 584.1452952777873,
-   "stop": 524.7587701608525,
+   "ticker": "WIPRO.NS",
+   "label": "Neutral",
+   "signal_date": "2026-12-10 00:00:00",
+   "target": 207.9632349089162,
+   "stop": 187.1534448287224,
    "outcome": "stop",
-   "net": -0.08006781469181683
+   "net": -0.06605816879938928
   }
  ]
 }
