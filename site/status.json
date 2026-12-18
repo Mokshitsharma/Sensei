@@ -1,10 +1,10 @@
 {
- "started": "2026-12-17 22:43:50.200883+05:30",
+ "started": "2026-12-18 22:17:16.392046+05:30",
  "steps": {
   "ingest": {
    "ok": true,
    "rc": 0,
-   "s": 99
+   "s": 80
   },
   "load_state": {
    "ok": true,
@@ -14,12 +14,12 @@
   "score": {
    "ok": true,
    "rc": 0,
-   "s": 1
+   "s": 2
   },
   "precompute": {
    "ok": true,
    "rc": 0,
-   "s": 9
+   "s": 10
   },
   "paper": {
    "ok": true,
@@ -27,6 +27,16 @@
    "s": 0
   },
   "external": {
+   "ok": true,
+   "rc": 0,
+   "s": 1
+  },
+  "monitor": {
+   "ok": false,
+   "rc": 2,
+   "s": 0
+  },
+  "benchmark": {
    "ok": true,
    "rc": 0,
    "s": 1
@@ -44,5 +54,5 @@
  },
  "ok": true,
  "published": true,
- "finished": "2026-12-17 22:45:41.164699+05:30"
+ "finished": "2026-12-18 22:18:50.495537+05:30"
 }
