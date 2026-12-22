@@ -1,23 +1,32 @@
 {
- "day": "2026-12-17",
+ "day": "2026-12-22",
  "rows": [
   {
-   "ticker": "HCLTECH.NS",
-   "label": "Strong Bearish",
-   "signal_date": "2026-12-10 00:00:00",
-   "target": 1649.5502518039616,
-   "stop": 1437.7967030278664,
+   "ticker": "ASIANPAINT.NS",
+   "label": "Bullish",
+   "signal_date": "2026-12-15 00:00:00",
+   "target": 2687.2059819113115,
+   "stop": 2488.1362748508996,
    "outcome": "stop",
-   "net": -0.07814305643342911
+   "net": -0.05154394222613213
   },
   {
-   "ticker": "WIPRO.NS",
-   "label": "Neutral",
-   "signal_date": "2026-12-10 00:00:00",
-   "target": 207.9632349089162,
-   "stop": 187.1534448287224,
+   "ticker": "JIOFIN.NS",
+   "label": "Bearish",
+   "signal_date": "2026-12-15 00:00:00",
+   "target": 218.3894740609751,
+   "stop": 203.21822765944825,
    "outcome": "stop",
-   "net": -0.06605816879938928
+   "net": -0.047190845902119374
+  },
+  {
+   "ticker": "SBIN.NS",
+   "label": "Neutral",
+   "signal_date": "2026-12-15 00:00:00",
+   "target": 1158.9897879418577,
+   "stop": 1070.5099991768352,
+   "outcome": "stop",
+   "net": -0.04102502616412881
   }
  ]
 }
