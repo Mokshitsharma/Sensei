@@ -113,11 +113,11 @@
   },
   {
    "signal_date": "2026-12-21",
-   "published_at": null,
+   "published_at": "2026-12-24T00:48:49+05:30",
    "first_session_open": "2026-12-22T09:15:00+05:30",
-   "status": "unverified",
-   "source": null,
-   "evidence": null,
+   "status": "late",
+   "source": "push",
+   "evidence": "https://github.com/Mokshitsharma/Sensei/actions/runs/51416681701",
    "calls": 58,
    "scored": 0
   },
