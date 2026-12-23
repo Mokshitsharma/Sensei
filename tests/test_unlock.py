@@ -3,6 +3,7 @@ unlocks expire with their prediction, and every predictions route needs a JWT.""
 
 import datetime as dt
 import json
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -11,17 +12,26 @@ from api import appdata as A
 from api import unlocks as U
 from api.auth import get_current_user_id
 from api.main import app
+from api.routes import webdata as W
 
-# A stock with a published next-session target in the committed data (changes daily).
-TICKER = next((r["ticker"] for r in A.market()["stocks"] if r["has_intraday"]), "SBILIFE.NS")
-SLUG = A.slug_for(TICKER)
-# Frozen clock: one hour before the committed data's next-session expiry (the earliest one), so the tests do not
+# Frozen copy of the app data published for 2026-11-11 (commit 76fdf0f), cut to seven stocks. The committed
+# deploy/data changes every day and some days publish no next-session target (2026-12-21: 0 of 58), so tests that
+# need an open target, an unexpired long-term range and a stock without a target cannot rely on it.
+SNAPSHOT = Path(__file__).parent / "fixtures" / "app_data_2026-11-11"
+TICKER = "SBILIFE.NS"  # has a next-session target in the snapshot
+# Frozen clock: one hour before the snapshot's next-session expiry (the earliest one), so the tests do not
 # depend on the day they run. test_unlock_expires_with_the_prediction moves it past the expiry itself.
-FROZEN_NOW = dt.datetime.fromisoformat(A.locked(TICKER)["intraday"]["expires_at"]) - dt.timedelta(hours=1)
+FROZEN_NOW = dt.datetime.fromisoformat("2026-11-12T16:30:00+05:30") - dt.timedelta(hours=1)
 
 
 @pytest.fixture()
-def client(tmp_path, monkeypatch):
+def snapshot(monkeypatch):
+    monkeypatch.setattr(A, "DATA", SNAPSHOT / "v3")
+    monkeypatch.setattr(W, "DATA", SNAPSHOT / "v2")
+
+
+@pytest.fixture()
+def client(tmp_path, monkeypatch, snapshot):
     monkeypatch.setattr(U, "now", lambda: FROZEN_NOW)
     monkeypatch.setenv("SENSEI_UNLOCK_DB", str(tmp_path / "unlock.db"))
     monkeypatch.delenv("DATABASE_URL", raising=False)
@@ -54,16 +64,13 @@ def _locked_numbers(ticker: str) -> set[str]:
     return {json.dumps(v) for v in vals if isinstance(v, (int, float))}
 
 
-PUBLIC = ["/api/app/market", "/api/app/meta", "/api/app/accuracy", f"/api/app/stocks/{TICKER}", "/api/indices",
-          "/api/stocks", "/api/stocks/popular", f"/api/stocks/{TICKER}/quote", f"/api/stocks/{TICKER}/support-resistance",
-          "/api/v2/market", "/api/v2/track", f"/api/v2/stocks/{SLUG}"]
-
-
-def test_no_prediction_numbers_in_public_responses(client):
-    secret = _locked_numbers(TICKER)
-    if not secret:
-        pytest.skip("no published prediction in today's data")
-    for path in PUBLIC:
+def _assert_no_leak(client, ticker: str) -> None:
+    secret = _locked_numbers(ticker)
+    assert secret, "the locked file holds no prediction numbers: nothing was checked"
+    for path in ["/api/app/market", "/api/app/meta", "/api/app/accuracy", f"/api/app/stocks/{ticker}", "/api/indices",
+                 "/api/stocks", "/api/stocks/popular", f"/api/stocks/{ticker}/quote",
+                 f"/api/stocks/{ticker}/support-resistance", "/api/v2/market", "/api/v2/track",
+                 f"/api/v2/stocks/{A.slug_for(ticker)}"]:
         r = client.get(path)
         assert r.status_code == 200, path
         body = r.text
@@ -71,7 +78,18 @@ def test_no_prediction_numbers_in_public_responses(client):
         assert not leaked, f"{path} leaks {leaked}"
 
 
-def test_jwt_required():
+def test_no_prediction_numbers_in_public_responses(client):
+    assert A.locked(TICKER)["intraday"]["available"]  # a next-session target exists, so it is checked too
+    _assert_no_leak(client, TICKER)
+
+
+def test_no_prediction_numbers_in_the_committed_data():
+    """The same check on the data that is really served today (deploy/data, changes daily)."""
+    rows = A.market()["stocks"]
+    _assert_no_leak(TestClient(app), next((r["ticker"] for r in rows if r["has_intraday"]), rows[0]["ticker"]))
+
+
+def test_jwt_required(snapshot):
     app.dependency_overrides.clear()
     c = TestClient(app)
     assert c.post("/api/unlock", json={"ticker": TICKER, "horizon": "intraday"}).status_code == 401
@@ -126,9 +144,7 @@ def test_bad_input(client):
 
 def test_nothing_to_unlock_costs_nothing(client):
     rows = A.market()["stocks"]
-    t = next((r["ticker"] for r in rows if not r["has_intraday"]), None)
-    if t is None:
-        pytest.skip("every stock has a target today")
+    t = next(r["ticker"] for r in rows if not r["has_intraday"])
     r = client.post("/api/unlock", json={"ticker": t, "horizon": "intraday"})
     assert r.status_code == 409 and "no unlock used" in r.json()["detail"]
     assert "probability" not in r.text

@@ -1,0 +1,2 @@
+Frozen copy of the app data published for 2026-11-11 (commit 76fdf0f), cut to seven stocks.
+Used by tests/test_unlock.py. Never refresh it: the tests freeze their clock to its expiry times.
