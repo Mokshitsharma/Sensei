@@ -17,8 +17,8 @@
 
 | what | where | when (IST) | status |
 |---|---|---|---|
-| Evening pipeline: prices, features, calls, scoring, paper portfolio, NSE deals, site JSON | GitHub Actions `sensei.yml` | 16:45 Mon-Fri | built; runs once pushed and the default branch is set |
-| Fridays: drift monitor, Sensei vs analysts | inside the evening run | Fri 16:45 | built |
+| Evening pipeline: prices, features, calls, scoring, paper portfolio, NSE deals, site JSON | GitHub Actions `sensei.yml` | 16:53, 18:11, 19:23, 20:47, 22:07 Mon-Fri (first to publish wins) | built; runs once pushed and the default branch is set |
+| Fridays: drift monitor, Sensei vs analysts | inside the evening run | Fri | built |
 | Weekly report (`site/weekly.md`, e-mail if SMTP secrets) | GitHub Actions `sensei.yml` | Sun 09:00 | built |
 | Morning brief, Telegram commands, one-tap approvals | GitHub Actions `sensei.yml` | 08:45 / every 15 min | **off** (owner's choice); code kept, cron lines commented |
 | Audit fast subset (unit tests, DSR from fixtures) | GitHub Actions `audit.yml` | every push to horizon-backtest | built |

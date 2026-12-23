@@ -60,7 +60,7 @@ New daily data needs no rebuild: the Space pulls `deploy/data` and `deploy/price
 
 ## 4. Forecast engine (cloud evening run, Scorecard, stock forecast card)
 
-- `.github/workflows/sensei.yml` runs the evening pipeline in GitHub Actions (16:45 IST Mon-Fri) and the weekly
+- `.github/workflows/sensei.yml` runs the evening pipeline in GitHub Actions (five attempts, 16:53 to 22:07 IST Mon-Fri) and the weekly
   report (Sunday 09:00 IST). It needs no secrets. GitHub runs schedules only from the repository's **default
   branch**: make `horizon-backtest` the default (`gh repo edit Mokshitsharma/Sensei --default-branch horizon-backtest`)
   or merge it into `main`.

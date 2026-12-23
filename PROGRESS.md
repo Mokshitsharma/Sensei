@@ -145,3 +145,14 @@ Change 2026-11-28 (owner): Telegram not wanted now. Code kept; brief + poll cron
 - All workflows green on 76fdf0f (ci, audit, ingest, sensei).
 - Left for the owner: HF Space + Vercel deploy, SENSEI_SPACE_URL variable, About/topics/pin, disable `\Sensei\ForwardDaily`,
   close Naman, approve/reject `brain/PREREG/2026-11-28-low-turnover.md`.
+
+## Audit fixes 2026-12-23 (branch audit-fixes, local, not pushed)
+
+- `tests/test_unlock.py`: frozen data snapshot `tests/fixtures/app_data_2026-11-11/` (the daily files had no open target on 21 Dec).
+- Late publication. Cause: GitHub started the 16:45 IST schedule 2 to 22 hours late; after about midnight IST Yahoo also lacks the
+  last NSE bar, so those runs published the session before. Now: five attempts per evening, publish times in `publications.csv`
+  (`scripts/publication.py`, rules in `src/forecast/publication.py`), calls not public before 09:15 IST on their first session are
+  void (shown, not counted). First cloud run after the push backfills the older dates from the `sensei-data` history.
+- Paper portfolio: on-time calls only; Nifty measured from the same open. `src/backtest/engine.py`: legacy (app.py only), now next open + costs.
+- Label spread by test period: `reports/data/forecast/labels_cv_by_fold.json` (past-only period 0.036%, CI includes zero).
+- Licence (MIT, code only), script map `scripts/README.md`.

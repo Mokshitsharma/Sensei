@@ -147,7 +147,7 @@ c1, c2, c3, c4 = st.columns(4)
 tile(c1, "Calibrated models", f"{n_cal} / {n_all}", "ECE ≤ 0.03 and Brier skill > 0 (pre-registered bar)")
 if labels_cv:
     tile(c2, "Label spread", f"{labels_cv['spread_mean'] * 100:.2f}% / wk",
-         f"Strong Bullish − Strong Bearish, 95% CI {labels_cv['spread_ci'][0] * 100:.2f}–{labels_cv['spread_ci'][1] * 100:.2f}%, before costs")
+         f"Strong Bullish − Strong Bearish, 95% CI {labels_cv['spread_ci'][0] * 100:.2f}–{labels_cv['spread_ci'][1] * 100:.2f}%, before costs; 0.04% in the past-only test, 2020-26")
 if levers:
     passed = sum(1 for t in levers["trials"] if not t["fails"])
     tile(c3, "Trading rules passed", f"{passed} of {len(levers['trials'])}",
@@ -296,6 +296,12 @@ with tabs[3]:
                     f"Bearish to Strong Bullish, and the Strong Bullish − Strong Bearish spread is "
                     f"**{labels_cv['spread_mean'] * 100:.3f}% per week** (95% CI {lo * 100:.3f}% to {hi * 100:.3f}%) "
                     f"over {labels_cv['spread_days']:,} days.")
+        by_fold = local("reports/data/forecast/labels_cv_by_fold.json")
+        if by_fold:
+            r = by_fold["folds"][-1]
+            st.warning(f"It does not hold in recent data: {r['from'][:4]} to {r['to'][:4]}, the only period tested by models "
+                       f"trained purely on the past, shows {r['spread_mean'] * 100:.3f}% per week (95% CI "
+                       f"{r['spread_ci'][0] * 100:.3f}% to {r['spread_ci'][1] * 100:.3f}%), no measurable difference.")
         st.caption("Strong Bearish stocks still rose on average: a bearish label means likely to lag, not likely to "
                    "fall. Source: reports/data/forecast/labels_cv.json")
 
@@ -388,7 +394,7 @@ with tabs[7]:
       edge [color="#9aaba2"];
       prices [label="Daily prices\\n(yfinance, NSE bhavcopy)"]; feats [label="79 features\\n(no look-ahead)"];
       cv [label="Purged, embargoed CV\\nLightGBM + in-fold isotonic"]; prereg [label="Pre-registered tests\\n+ sealed holdout"];
-      bundle [label="Model bundle\\n(37 models)"]; gha [label="GitHub Actions\\nevening run 16:45 IST"];
+      bundle [label="Model bundle\\n(37 models)"]; gha [label="GitHub Actions\\nevening run, 5 attempts"];
       data [label="sensei-data branch\\ncalls, scores, JSON"]; site [label="Web app + this demo"]; audit [label="Weekly audit\\n(independent)"];
       prices -> feats -> cv -> prereg -> bundle -> gha -> data -> site; prices -> audit; audit -> data; }""",
                      width="stretch")

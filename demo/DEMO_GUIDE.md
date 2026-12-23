@@ -34,7 +34,7 @@ The demo updates by itself: the evening GitHub Actions run refreshes the live da
 
 ## The 3-minute talk track
 
-1. **Hero and the four tiles** (30 s). "Every evening Sensei publishes, for 58 NSE stocks, price levels with the probability of reaching them, and every call is scored automatically. 36 of 45 models pass a calibration bar I fixed in advance. The labels sort stocks. And no trading rule I tested beat costs, so I don't claim profit."
+1. **Hero and the four tiles** (30 s). "Every evening Sensei publishes, for 58 NSE stocks, price levels with the probability of reaching them, and every call is scored automatically. 36 of 45 models pass a calibration bar I fixed in advance. The labels sorted stocks over 17 years, but not measurably since 2020. And no trading rule I tested beat costs, so I don't claim profit."
 2. **Today's calls → Stock card** (45 s). Pick the top stock: "this is the chance of reaching this target within a week, a stop, the chance of the target before the stop, the reasons in plain English, and this stock's own track record."
 3. **Calibration** (45 s). Show the dots on the diagonal: "When it says 40%, it happened about 40% of the time across 17 years of out-of-sample tests. Most stock-prediction sites never show this."
 4. **Trading tests** (30 s). "I pre-registered 8 ways to trade it, with Indian costs and a Deflated Sharpe for multiple testing. All 8 failed. That's the honest result. When I retrained, the earlier best result shrank, so I report the new number."
@@ -51,9 +51,10 @@ Add the following:
 
 ## Questions you'll get, and honest answers
 
-- **"Is it profitable?"** No. The signal is real but about the size of Indian trading costs. 0 of 8 pre-registered trading rules passed. The product is calibrated probabilities, not a strategy.
+- **"Is it profitable?"** No. The signal is about the size of Indian trading costs, and in the past-only test (2020 to 2026) it is 0.04% a week, which is no measurable edge. 0 of 8 pre-registered trading rules passed. The product is calibrated probabilities, not a strategy.
 - **"How accurate is it?"** Accuracy alone is misleading: a target near the price is hit often anyway. In my earlier tests an "83% accurate" rule had a 64% no-model baseline and lost money after costs. Sensei reports calibration (ECE about 0.01 for the 1-week levels) and Brier skill against that baseline.
 - **"Why should I trust the numbers?"** Pre-registration, an independent bhavcopy re-computation, leak tests (shuffled labels, a random canary feature, future-price perturbation), the Deflated Sharpe, a sealed holdout, and a public live scorecard.
+- **"Does the universe have survivorship bias?"** Yes. It is today's Nifty 50 plus eight recent leavers, so older results are flattered.
 - **"What would you do next?"** Let the live record run 3 to 6 months and compare live calibration with CV. Widen the universe. Add fundamentals. Run the single holdout test only if a rule passes.
 
 Sources for every number: `reports/AUDIT.md`, `reports/FORECAST_ENGINE.md`, `reports/data/forecast/*.json`, `CLIENT_BRIEF.md`.

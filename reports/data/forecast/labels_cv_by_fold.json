@@ -1,0 +1,41 @@
+{
+ "note": "Descriptive split of the frozen CV test (labels_cv.json) by test period; per 5 sessions, before costs. It changes no rule and no pass bar.",
+ "folds": [
+  {
+   "fold": 0,
+   "from": "2008-09-22",
+   "to": "2014-08-07",
+   "days": 890,
+   "spread_mean": 0.006916865706443787,
+   "spread_ci": [
+    0.003016960294917226,
+    0.010779711278155442
+   ],
+   "trained_only_on_the_past": false
+  },
+  {
+   "fold": 1,
+   "from": "2014-08-08",
+   "to": "2020-06-30",
+   "days": 1045,
+   "spread_mean": 0.005743707530200481,
+   "spread_ci": [
+    0.0030008207075297834,
+    0.008482605731114742
+   ],
+   "trained_only_on_the_past": false
+  },
+  {
+   "fold": 2,
+   "from": "2020-07-01",
+   "to": "2026-04-30",
+   "days": 1129,
+   "spread_mean": 0.0003640448849182576,
+   "spread_ci": [
+    -0.0026334556518122555,
+    0.0033191415772307635
+   ],
+   "trained_only_on_the_past": true
+  }
+ ]
+}

@@ -207,6 +207,16 @@ Rule and pass bar: `brain/PREREG/2026-11-28-label-rule.md` (approved, frozen). L
 
 Mean excess rises in step from Strong Bearish to Strong Bullish: yes. Daily Strong Bullish − Strong Bearish spread 0.410% per 5 sessions, 95% CI (0.216%, 0.593%) over 3064 days. Result: **PASS**.
 
+**By test period** (`reports/data/forecast/labels_cv_by_fold.json`):
+
+| test period | spread per 5 sessions | 95% CI | days | models trained on |
+|---|---|---|---|---|
+| 2008-09-22 to 2014-08-07 | 0.692% | (0.302%, 1.078%) | 890 | other periods, later ones included |
+| 2014-08-08 to 2020-06-30 | 0.574% | (0.300%, 0.848%) | 1045 | other periods, later ones included |
+| 2020-07-01 to 2026-04-30 | 0.036% | (-0.263%, 0.332%) | 1129 | the past only |
+
+In the only period tested by models trained purely on the past, the spread is 0.036% and cannot be told apart from zero. The pooled figure must not be quoted without it.
+
 Reading: the labels sort stocks in the right order, but the spread is before costs and the trading levers in section 2 (which trade the same ranking) did not survive costs and the pre-registered bars. The labels are a calibrated research view, not a tested trading strategy.
 
 Strong Bearish stocks had a mean 5-session return of 0.074% (still positive): a bearish label means likely to lag the other 57, not likely to fall. The product copy must say this.

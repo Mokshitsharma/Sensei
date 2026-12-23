@@ -54,3 +54,13 @@ def test_label_rule_bands_and_gate():
     assert (out.loc[bear, "p_dn_1.0"] > out.loc[bear, "p_up_1.0"]).all()
     assert out["strength"].between(1, 5).all()
     assert (out.loc[out["label"] == "Strong Bullish", "S"] >= 0.8).all()
+
+
+def test_spread_by_fold_marks_only_the_last_period_as_past_only():
+    from scripts.forecast_live import spread_by_fold
+
+    rows = [{"date": d, "fold": f, "label": lab, "ex": ex} for f, start, up in ((0, "2010-01-04", 0.01), (1, "2020-01-06", 0.0))
+            for d in pd.bdate_range(start, periods=5) for lab, ex in (("Strong Bullish", up), ("Strong Bearish", 0.0))]
+    a, b = spread_by_fold(pd.DataFrame(rows))["folds"]
+    assert (round(a["spread_mean"], 6), b["spread_mean"], a["days"]) == (0.01, 0.0, 5)
+    assert (a["trained_only_on_the_past"], b["trained_only_on_the_past"]) == (False, True)

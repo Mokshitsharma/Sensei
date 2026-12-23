@@ -51,7 +51,7 @@ The output includes confidence score, SHAP-based feature attribution, intraday/s
 
 ## 🎯 Sensei v3: calibrated forecast engine (2026-11)
 
-For 58 large NSE stocks, every evening after the close Sensei publishes a label (Strong Bullish … Strong Bearish, strength 1-5), a target ladder with probabilities over 1 day to 6 months, downside levels, an ATR stop, P(target before stop), reward:risk, plain-English SHAP reasons and the stock's own track record. Every call is saved and scored automatically when its week ends. Every number below comes from a saved script output; the report files are linked.
+For 58 large NSE stocks, every evening after the close Sensei publishes a label (Strong Bullish … Strong Bearish, strength 1-5), a target ladder with probabilities over 1 day to 6 months, downside levels, an ATR stop, P(target before stop), reward:risk, plain-English SHAP reasons and the stock's own track record. Every call is saved with its publish time and scored automatically when its week ends; calls published after the market opened are shown but do not count. Every number below comes from a saved script output; the report files are linked.
 
 > Educational research, not investment advice. Distributing stock recommendations in India may require SEBI Research Analyst registration.
 
@@ -65,7 +65,7 @@ flowchart LR
     A --> F[Audit: bhavcopy recompute,<br/>leak tests, DSR]
   end
   subgraph GH["GitHub Actions (daily, free)"]
-    G[Evening 16:45 IST:<br/>fetch, features, predict] --> H[Save calls, score matured,<br/>paper portfolio, collectors]
+    G[Evening, 5 attempts<br/>16:53 to 22:07 IST:<br/>fetch, features, predict] --> H[Save calls, score matured,<br/>paper portfolio, collectors]
     H --> I[(sensei-data branch<br/>CSV + site JSON)]
     J[Sunday: weekly report]
   end
@@ -83,11 +83,13 @@ flowchart LR
 
 **Calibration** (`reports/FORECAST_ENGINE.md`): 36 of 45 (horizon, level) models meet the pre-registered bar (ECE ≤ 0.03 and Brier skill > 0); the failures are downside levels and the 6-month horizon, which the product shows as "research".
 
-**Labels** (`reports/FORECAST_ENGINE.md`, section 3): labels are relative to the other stocks on the same day (Bearish = likely to lag them, not necessarily to fall). Mean 5-session excess return rises in step from Strong Bearish to Strong Bullish; the Strong Bullish − Strong Bearish spread is 0.410% per week (95% CI 0.216% to 0.593%), before costs.
+**Labels** (`reports/FORECAST_ENGINE.md`, section 3): labels are relative to the other stocks on the same day (Bearish = likely to lag them, not necessarily to fall). Mean 5-session excess return rises in step from Strong Bearish to Strong Bullish; the Strong Bullish − Strong Bearish spread is 0.410% per week (95% CI 0.216% to 0.593%), before costs, over all cross-validation folds. **It does not hold in recent data:** in July 2020 to April 2026, the only period tested by models trained purely on the past, it is 0.036% (95% CI −0.263% to 0.332%), indistinguishable from zero (`reports/data/forecast/labels_cv_by_fold.json`).
 
 **Trading levers** (section 2): none of the 8 pre-registered levers (rebalance 5/10 days, hold bands, volatility sizing, stop/take-profit, sector cap, 6-month filter) passed; the best Deflated Sharpe was 0.228 over 29 trials. A retrain on the corrected calendar cut the old swing edge from 0.187% to 0.068% per rebalance: it was not robust.
 
-<a id="sensei-v3-limitations"></a>**Limitations.** The labels sort stocks but are not a tested trading strategy after costs; labels are relative ("Bearish" = likely to lag the other stocks, not necessarily to fall); reward:risk of the frozen 1-week setup has a median of 0.70 (range 0.44-1.14 on the 2026-11-20 bars, `scripts/forecast_diag.py`); news and NSE positioning features are off (news file missing); analyst feeds stay off until their terms are reviewed; the live record starts from the first cloud run; the holdout is still unused.
+<a id="sensei-v3-limitations"></a>**Limitations.** The labels sort stocks but are not a tested trading strategy after costs; labels are relative ("Bearish" = likely to lag the other stocks, not necessarily to fall); reward:risk of the frozen 1-week setup has a median of 0.70 (range 0.44-1.14 on the 2026-11-20 bars, `scripts/forecast_diag.py`); news and NSE positioning features are off (news file missing); analyst feeds stay off until their terms are reviewed; the holdout is still unused.
+- **Survivorship bias:** the 58 stocks are today's Nifty 50 plus eight that left it since 2024, applied back to 2005. Companies that shrank, were delisted or left the index earlier are missing, which flatters every historical result, including the ones above.
+- **Late calls:** GitHub starts scheduled runs hours late, so only 2 of the first 9 scored dates (27 Nov to 15 Dec 2026) were public before the market opened. Every date now carries a publish time; a call that was not public before 09:15 IST on its first trading day is void: shown on the Scorecard, never counted in the headline score (`src/forecast/publication.py`).
 
 ---
 
@@ -257,7 +259,7 @@ Sensei/
     ├── explainability/
     │   └── narrator.py             # Signals → plain-English 6-tab report
     ├── backtest/
-    │   ├── engine.py               # Backtest runner
+    │   ├── engine.py               # LEGACY toy backtest, only for app.py
     │   └── metrics.py              # Sharpe, Drawdown, Return
     ├── charts/
     │   └── lightweight.py          # Price chart renderer
@@ -350,6 +352,14 @@ Open browser at **http://localhost:8501**
 ## ⚠️ Disclaimer
 
 Sensei AI is built for **educational and research purposes only**. It is **not financial advice**. Do not make real investment decisions based solely on this tool. Always consult a SEBI-registered financial advisor.
+
+---
+
+## 📄 Licence
+
+The code is under the [MIT License](LICENSE). The licence covers the code only. Market data stays with its sources: prices from Yahoo Finance (through yfinance), files from NSE India, and headlines from their publishers. Data files in this repository (`deploy/`, `results/`, `reports/`, `tests/fixtures/`, `src/data/*.json`) are included for research and reproducibility; check the source's terms before you reuse or redistribute them.
+
+Which scripts are live and which are one-off research: [scripts/README.md](scripts/README.md).
 
 ---
 

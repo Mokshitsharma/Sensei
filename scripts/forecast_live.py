@@ -73,9 +73,30 @@ def block_ci(x: np.ndarray, block: int = 20, reps: int = 2000) -> tuple[float, f
     return float(np.percentile(m, 2.5)), float(np.percentile(m, 97.5))
 
 
+def label_spread(d: pd.DataFrame) -> np.ndarray:
+    """Daily mean excess of Strong Bullish minus Strong Bearish."""
+    daily = d.groupby(["date", "label"])["ex"].mean().unstack()
+    return (daily["Strong Bullish"] - daily["Strong Bearish"]).dropna().to_numpy()
+
+
+def spread_by_fold(d: pd.DataFrame) -> dict:
+    """The label spread in each CV test period. The covering folds train on the other two thirds of the history, so
+    only the last period is tested by models that saw nothing later than it: the closest thing to live use."""
+    out = []
+    for i, g in d.groupby("fold"):
+        s = label_spread(g)
+        out.append({"fold": int(i), "from": str(g["date"].min().date()), "to": str(g["date"].max().date()),
+                    "days": int(len(s)), "spread_mean": float(s.mean()), "spread_ci": block_ci(s)})
+    out.sort(key=lambda r: r["from"])
+    for r in out:
+        r["trained_only_on_the_past"] = r is out[-1]
+    return {"note": "Descriptive split of the frozen CV test (labels_cv.json) by test period; per 5 sessions, before costs. "
+                    "It changes no rule and no pass bar.", "folds": out}
+
+
 def cmd_evaluate(_a) -> int:
     f = F.dev_rows(F.frame(5))
-    p = pd.read_parquet(RES / "h5" / "oof.parquet", columns=["rid", "p_up_1.0", "p_dn_1.0", "p_tb_1.0"])
+    p = pd.read_parquet(RES / "h5" / "oof.parquet", columns=["rid", "fold", "p_up_1.0", "p_dn_1.0", "p_tb_1.0"])
     s = pd.read_parquet(RES / "h5" / "rank_oof.parquet", columns=["rid", "score"])
     d = f[["rid", "date", "ticker", "fwd", "ex", "up_1.0", "dn_1.0", "tbo_1.0"]].merge(p, on="rid").merge(s, on="rid")
     d = signals.apply_rule(d)
@@ -88,13 +109,13 @@ def cmd_evaluate(_a) -> int:
                    "stop_first": float((g["tbo_1.0"] == -1).mean()), "mean_p_up": float(g["p_up_1.0"].mean())})
     ex = [b["mean_excess"] for b in by]
     monotonic = all(ex[i] < ex[i + 1] for i in range(len(ex) - 1))
-    daily = d.groupby(["date", "label"])["ex"].mean().unstack()
-    spread = (daily["Strong Bullish"] - daily["Strong Bearish"]).dropna().to_numpy()
+    spread = label_spread(d)
     ci = block_ci(spread)
     res = {"rows": int(len(d)), "dates": int(d["date"].nunique()), "by_label": by, "monotonic_excess": monotonic,
            "spread_mean": float(spread.mean()), "spread_ci": ci, "spread_days": int(len(spread)),
            "pass": bool(monotonic and ci[0] > 0)}
     (RES / "labels_cv.json").write_text(json.dumps(res, indent=1))
+    (RES / "labels_cv_by_fold.json").write_text(json.dumps(spread_by_fold(d), indent=1))
     # per-stock track record (CV): how often each label's call worked for that stock
     d["worked"] = np.where(d["label"].str.contains("Bullish"), d["up_1.0"],
                            np.where(d["label"].str.contains("Bearish"), d["dn_1.0"], np.nan))

@@ -42,6 +42,24 @@ def nifty_per_period(dates: pd.Series, h: int) -> np.ndarray:
     return fwd.reindex(pd.to_datetime(dates)).to_numpy()
 
 
+def spread_periods() -> list[str]:
+    f = RES / "labels_cv_by_fold.json"  # written by `forecast_live.py evaluate`; else the committed copy
+    f = f if f.exists() else ROOT / "reports" / "data" / "forecast" / f.name
+    if not f.exists():
+        return []
+    L = ["**By test period** (`reports/data/forecast/labels_cv_by_fold.json`):", "",
+         "| test period | spread per 5 sessions | 95% CI | days | models trained on |", "|---|---|---|---|---|"]
+    folds = json.loads(f.read_text())["folds"]
+    for r in folds:
+        L.append(f"| {r['from']} to {r['to']} | {pct(r['spread_mean'], 3)} | ({pct(r['spread_ci'][0], 3)}, {pct(r['spread_ci'][1], 3)}) | "
+                 f"{r['days']} | {'the past only' if r['trained_only_on_the_past'] else 'other periods, later ones included'} |")
+    r = folds[-1]
+    if r["spread_ci"][0] <= 0:
+        L += ["", f"In the only period tested by models trained purely on the past, the spread is {pct(r['spread_mean'], 3)} "
+              "and cannot be told apart from zero. The pooled figure must not be quoted without it."]
+    return L
+
+
 def main() -> int:
     L = ["# Sensei forecast engine (Phase 2, CV only)", "",
          f"Generated {time.strftime('%Y-%m-%d %H:%M')} by `scripts/forecast_report.py` from "
@@ -126,7 +144,7 @@ def main() -> int:
         L += ["", f"Mean excess rises in step from Strong Bearish to Strong Bullish: {'yes' if lc['monotonic_excess'] else 'no'}. "
               f"Daily Strong Bullish − Strong Bearish spread {pct(lc['spread_mean'], 3)} per 5 sessions, 95% CI "
               f"({pct(lc['spread_ci'][0], 3)}, {pct(lc['spread_ci'][1], 3)}) over {lc['spread_days']} days. "
-              f"Result: **{'PASS' if lc['pass'] else 'FAIL'}**.", "",
+              f"Result: **{'PASS' if lc['pass'] else 'FAIL'}**.", "", *spread_periods(), "",
               "Reading: the labels sort stocks in the right order, but the spread is before costs and the "
               "trading levers in section 2 (which trade the same ranking) did not survive costs and the "
               "pre-registered bars. The labels are a calibrated research view, not a tested trading strategy."]
@@ -145,7 +163,7 @@ def main() -> int:
     for h in HORIZONS:
         if (RES / f"h{h}" / "cv.json").exists():
             shutil.copy2(RES / f"h{h}" / "cv.json", data / f"h{h}_cv.json")
-    for name in ("labels_cv.json", "levers.json", "score_stability.json"):
+    for name in ("labels_cv.json", "labels_cv_by_fold.json", "levers.json", "score_stability.json"):
         if (RES / name).exists():
             shutil.copy2(RES / name, data / name)
     print("wrote", REPORT)
