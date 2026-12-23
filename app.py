@@ -575,6 +575,8 @@ def _render_detail_view() -> None:
                 ])
 
             with st.expander("Strategy Backtest"):
+                st.caption("Illustration only, not Sensei's forecasts: buy after an up day, sell after a down day, "
+                           "filled at the next open with 0.15% cost per side.")
                 signals_series = pd.Series(
                     ["BUY" if x > 0 else "SELL"
                      for x in price_df["close"].pct_change().fillna(0)]

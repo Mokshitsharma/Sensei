@@ -16,7 +16,7 @@ def _prices(values):
 
 def test_buy_and_hold_equity_tracks_price():
     px = [100.0, 110.0, 99.0, 121.0]
-    out = run_backtest(_prices(px), pd.Series(["BUY", "HOLD", "HOLD", "HOLD"]), initial_capital=1000)
+    out = run_backtest(_prices(px), pd.Series(["BUY", "HOLD", "HOLD", "HOLD"]), initial_capital=1000, cost=0, next_open=False)
     np.testing.assert_allclose(out["equity"].values, [1000, 1100, 990, 1210])
     m = calculate_metrics(out["equity"])
     assert m["total_return"] == pytest.approx(0.21)
@@ -26,18 +26,35 @@ def test_buy_and_hold_equity_tracks_price():
 def test_fixed_signal_round_trip():
     px = [100.0, 120.0, 90.0, 60.0, 80.0]
     sig = pd.Series(["BUY", "SELL", "HOLD", "BUY", "HOLD"])
-    out = run_backtest(_prices(px), sig, initial_capital=1000)
+    out = run_backtest(_prices(px), sig, initial_capital=1000, cost=0, next_open=False)
     # buy at 100 -> 10 sh; sell at 120 -> 1200 cash; flat at 90; buy at 60 -> 20 sh; 80 -> 1600
     np.testing.assert_allclose(out["equity"].values, [1000, 1200, 1200, 1200, 1600])
 
 
+def test_orders_fill_at_the_next_open_and_pay_costs():
+    d = _prices([100.0, 120.0, 90.0, 60.0]).assign(open=[99.0, 110.0, 100.0, 70.0])
+    out = run_backtest(d, pd.Series(["BUY", "SELL", "HOLD", "BUY"]), initial_capital=1000, cost=0.01)
+    # BUY seen at close 1 -> filled at open 2 (110); SELL seen at close 2 -> filled at open 3 (100); the last BUY has no
+    # next bar and never fills
+    sh = 1000 * 0.99 / 110
+    np.testing.assert_allclose(out["equity"].values, [1000, sh * 120, sh * 100 * 0.99, sh * 100 * 0.99])
+
+
+def test_costs_and_next_open_are_the_default():
+    d = _prices([100.0, 100.0, 100.0]).assign(open=100.0)
+    out = run_backtest(d, pd.Series(["BUY", "SELL", "HOLD"]), initial_capital=1000)
+    assert out["equity"].iloc[-1] == pytest.approx(1000 * 0.9985 ** 2)
+    with pytest.raises(ValueError):
+        run_backtest(_prices([1.0, 2.0]), pd.Series(["BUY", "SELL"]))  # no opens: no silent same-close fill
+
+
 def test_never_trading_keeps_cash():
-    out = run_backtest(_prices([10.0, 5.0, 20.0]), pd.Series(["HOLD"] * 3), initial_capital=500)
+    out = run_backtest(_prices([10.0, 5.0, 20.0]), pd.Series(["HOLD"] * 3), initial_capital=500, next_open=False)
     assert (out["equity"] == 500).all()
 
 
 def test_sell_without_position_is_noop_and_missing_close_raises():
-    out = run_backtest(_prices([10.0, 12.0]), pd.Series(["SELL", "SELL"]))
+    out = run_backtest(_prices([10.0, 12.0]), pd.Series(["SELL", "SELL"]), next_open=False)
     assert (out["equity"] == 100000).all()
     with pytest.raises(ValueError):
         run_backtest(pd.DataFrame({"price": [1.0]}), pd.Series(["BUY"]))
