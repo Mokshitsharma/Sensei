@@ -1,0 +1,135 @@
+{
+ "rule": "A call counts in the headline live score only if it was public before 09:15 IST on its first trading day. Later calls are void: still shown, never counted.",
+ "rows": [
+  {
+   "signal_date": "2026-11-27",
+   "published_at": "2026-11-29T00:17:31+05:30",
+   "first_session_open": "2026-11-30T09:15:00+05:30",
+   "status": "on_time",
+   "source": "commit",
+   "evidence": "993aa6b7bc5a743f0b47b028809e11d8b3b9f652",
+   "calls": 58,
+   "scored": 58
+  },
+  {
+   "signal_date": "2026-12-01",
+   "published_at": "2026-12-02T14:32:55+05:30",
+   "first_session_open": "2026-12-02T09:15:00+05:30",
+   "status": "late",
+   "source": "commit",
+   "evidence": "97dc0995b6f589080bd6e09193e59a16b5952dc6",
+   "calls": 58,
+   "scored": 58
+  },
+  {
+   "signal_date": "2026-12-03",
+   "published_at": "2026-12-03T18:58:32+05:30",
+   "first_session_open": "2026-12-04T09:15:00+05:30",
+   "status": "on_time",
+   "source": "commit",
+   "evidence": "5bffee9728472b95dcb51a8262d5e22085030fc5",
+   "calls": 58,
+   "scored": 58
+  },
+  {
+   "signal_date": "2026-12-04",
+   "published_at": "2026-12-08T06:04:44+05:30",
+   "first_session_open": "2026-12-07T09:15:00+05:30",
+   "status": "late",
+   "source": "commit",
+   "evidence": "a9b096f0070b8f72a14dd3afc460c70194647c4c",
+   "calls": 58,
+   "scored": 58
+  },
+  {
+   "signal_date": "2026-12-07",
+   "published_at": "2026-12-09T03:56:37+05:30",
+   "first_session_open": "2026-12-08T09:15:00+05:30",
+   "status": "late",
+   "source": "commit",
+   "evidence": "a18d603e2fa29cef690be50cefccd20382455dfb",
+   "calls": 58,
+   "scored": 58
+  },
+  {
+   "signal_date": "2026-12-08",
+   "published_at": "2026-12-10T07:02:59+05:30",
+   "first_session_open": "2026-12-09T09:15:00+05:30",
+   "status": "late",
+   "source": "commit",
+   "evidence": "12a368d0c7c5933990f3907412b9fd6a938be548",
+   "calls": 58,
+   "scored": 58
+  },
+  {
+   "signal_date": "2026-12-10",
+   "published_at": "2026-12-11T09:57:00+05:30",
+   "first_session_open": "2026-12-11T09:15:00+05:30",
+   "status": "late",
+   "source": "commit",
+   "evidence": "42e81beb03b182fc68b0c7195690458fec85992b",
+   "calls": 42,
+   "scored": 42
+  },
+  {
+   "signal_date": "2026-12-14",
+   "published_at": "2026-12-15T14:12:21+05:30",
+   "first_session_open": "2026-12-15T09:15:00+05:30",
+   "status": "late",
+   "source": "commit",
+   "evidence": "0d62e2d5bbd0fdd16e839f478ff19ef33cf1be78",
+   "calls": 47,
+   "scored": 47
+  },
+  {
+   "signal_date": "2026-12-15",
+   "published_at": "2026-12-17T01:50:08+05:30",
+   "first_session_open": "2026-12-16T09:15:00+05:30",
+   "status": "late",
+   "source": "commit",
+   "evidence": "945d00a1579610c45e32a528bf17eb85847a3a9e",
+   "calls": 58,
+   "scored": 58
+  },
+  {
+   "signal_date": "2026-12-17",
+   "published_at": "2026-12-17T22:45:41+05:30",
+   "first_session_open": "2026-12-18T09:15:00+05:30",
+   "status": "on_time",
+   "source": "commit",
+   "evidence": "d039734a1c7249cf0e025f9ee097086901126de5",
+   "calls": 58,
+   "scored": 0
+  },
+  {
+   "signal_date": "2026-12-18",
+   "published_at": "2026-12-18T22:18:50+05:30",
+   "first_session_open": "2026-12-21T09:15:00+05:30",
+   "status": "on_time",
+   "source": "commit",
+   "evidence": "12b50351db017a2f679a152b411019a9051b3fed",
+   "calls": 58,
+   "scored": 0
+  },
+  {
+   "signal_date": "2026-12-22",
+   "published_at": "2026-12-22T23:30:24+05:30",
+   "first_session_open": "2026-12-23T09:15:00+05:30",
+   "status": "on_time",
+   "source": "commit",
+   "evidence": "59a0cb0067770cac86f71df08a9736b7d982db04",
+   "calls": 58,
+   "scored": 0
+  },
+  {
+   "signal_date": "2026-12-23",
+   "published_at": null,
+   "first_session_open": null,
+   "status": "unverified",
+   "source": null,
+   "evidence": null,
+   "calls": 58,
+   "scored": 0
+  }
+ ]
+}
