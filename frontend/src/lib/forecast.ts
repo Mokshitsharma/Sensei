@@ -48,9 +48,33 @@ export interface ForecastCardData {
 
 export interface CallsLatest { asof: string; model_id: string; disclaimer: string; note: string; stocks: ForecastCardData[] }
 
-export interface Scorecard {
+// Publish time of one day's calls (src/forecast/publication.py). Only "on_time" days count in the headline score.
+export interface PublishedDay {
+  signal_date: string;
+  published_at: string | null;
+  first_session_open: string | null;
+  status: "on_time" | "late" | "pending" | "unverified";
+  evidence?: string | null;
+  calls: number;
   scored: number;
-  by_label: { label: string; n: number; target_first: number; stop_first: number; mean_net: number; hit_up: number }[];
+}
+export const PUBLISH_STATUS: Record<PublishedDay["status"], string> = {
+  on_time: "On time",
+  late: "Late: void",
+  pending: "Late unless the next day is an NSE holiday",
+  unverified: "Publish time not confirmed",
+};
+
+export interface LabelRow { label: string; n: number; target_first: number; stop_first: number; mean_net: number; hit_up: number }
+
+export interface Scorecard {
+  scored: number; // on-time calls only; every other scored call is in `excluded`
+  by_label: LabelRow[];
+  rule?: string;
+  scored_dates?: number;
+  on_time_dates?: number;
+  excluded?: { scored: number; by_label: LabelRow[] };
+  dates?: PublishedDay[];
   by_stock: { ticker: string; n: number; target_first: number; mean_net: number }[];
   calibration_p_up: { bin: string; n: number; mean_p: number; hit_rate: number }[];
 }
@@ -59,6 +83,7 @@ export interface Paper {
   equity: { date: string; equity: number; nifty: number | null }[];
   trades: { ticker: string; entry_date: string; exit_date: string; outcome: string; net: number }[];
   stats: { start?: string; days?: number; return?: number | null; nifty_return?: number | null; max_drawdown?: number | null; trades?: number; win_rate?: number | null };
+  with_late_calls?: { return?: number | null };
   open: { ticker: string; entry_date: string; entry: number; target: number; stop: number }[];
 }
 
@@ -70,6 +95,9 @@ export interface Benchmark {
 }
 
 export interface Status { started: string; finished?: string; ok: boolean; published?: boolean; steps: Record<string, { ok: boolean }> }
+
+export const istTime = (x?: string | null) =>
+  x ? new Date(x).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }) + " IST" : NA;
 
 export async function getForecast<T>(name: string): Promise<T | null> {
   try {

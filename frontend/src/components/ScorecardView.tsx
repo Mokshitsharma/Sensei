@@ -6,9 +6,51 @@ import { Card } from "./ui/Card";
 import { Badge } from "./ui/Badge";
 import { StatTile } from "./ui/StatTile";
 import {
-  LABEL_LEGEND, NA, SEBI_DISCLAIMER, getForecast, pct, spct,
-  type Benchmark, type Paper, type Scorecard, type Status,
+  LABEL_LEGEND, NA, PUBLISH_STATUS, SEBI_DISCLAIMER, getForecast, istTime, pct, spct,
+  type Benchmark, type LabelRow, type Paper, type PublishedDay, type Scorecard, type Status,
 } from "@/lib/forecast";
+
+function LabelTable({ rows }: { rows: LabelRow[] }) {
+  return (
+    <div className="overflow-x-auto -mx-5">
+      <table className="w-full text-sm">
+        <thead><tr className="text-left text-xs text-muted border-b border-border">
+          <th className="px-5 py-2 font-medium">Label</th><th className="px-3 py-2 font-medium text-right">Calls</th>
+          <th className="px-3 py-2 font-medium text-right">Target first</th><th className="px-3 py-2 font-medium text-right">Stop first</th>
+          <th className="px-3 py-2 font-medium text-right">1σ target touched</th><th className="px-5 py-2 font-medium text-right">Mean net</th>
+        </tr></thead>
+        <tbody>{rows.map((r) => (
+          <tr key={r.label} className="border-b border-border last:border-0">
+            <td className="px-5 py-2">{r.label}</td><td className="px-3 py-2 text-right font-mono">{r.n}</td>
+            <td className="px-3 py-2 text-right font-mono">{pct(r.target_first, 1)}</td><td className="px-3 py-2 text-right font-mono">{pct(r.stop_first, 1)}</td>
+            <td className="px-3 py-2 text-right font-mono">{pct(r.hit_up, 1)}</td><td className="px-5 py-2 text-right font-mono">{spct(r.mean_net)}</td>
+          </tr>))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function PublishTimes({ rows }: { rows: PublishedDay[] }) {
+  return (
+    <div className="overflow-x-auto -mx-5">
+      <table className="w-full text-sm">
+        <thead><tr className="text-left text-xs text-muted border-b border-border">
+          <th className="px-5 py-2 font-medium">Calls from the close of</th><th className="px-3 py-2 font-medium">Published</th>
+          <th className="px-3 py-2 font-medium">First session opened</th><th className="px-3 py-2 font-medium text-right">Calls</th>
+          <th className="px-5 py-2 font-medium">Status</th>
+        </tr></thead>
+        <tbody>{rows.map((r) => (
+          <tr key={r.signal_date} className="border-b border-border last:border-0">
+            <td className="px-5 py-2 font-mono">{r.signal_date}</td><td className="px-3 py-2">{istTime(r.published_at)}</td>
+            <td className="px-3 py-2">{istTime(r.first_session_open)}</td><td className="px-3 py-2 text-right font-mono">{r.calls}</td>
+            <td className="px-5 py-2"><Badge tone={r.status === "on_time" ? "green" : "amber"}>{PUBLISH_STATUS[r.status]}</Badge></td>
+          </tr>))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 function Calibration({ rows }: { rows: Scorecard["calibration_p_up"] }) {
   const W = 320, H = 220, P = 32;
@@ -91,24 +133,29 @@ export function ScorecardView() {
         {loading ? <p className="text-sm text-muted">Loading…</p> : !sc?.scored ? (
           <p className="text-sm text-muted">No call has been scored yet. A call is scored automatically 5 sessions after it is made.</p>
         ) : (
-          <div className="overflow-x-auto -mx-5">
-            <table className="w-full text-sm">
-              <thead><tr className="text-left text-xs text-muted border-b border-border">
-                <th className="px-5 py-2 font-medium">Label</th><th className="px-3 py-2 font-medium text-right">Calls</th>
-                <th className="px-3 py-2 font-medium text-right">Target first</th><th className="px-3 py-2 font-medium text-right">Stop first</th>
-                <th className="px-3 py-2 font-medium text-right">1σ target touched</th><th className="px-5 py-2 font-medium text-right">Mean net</th>
-              </tr></thead>
-              <tbody>{sc.by_label.map((r) => (
-                <tr key={r.label} className="border-b border-border last:border-0">
-                  <td className="px-5 py-2">{r.label}</td><td className="px-3 py-2 text-right font-mono">{r.n}</td>
-                  <td className="px-3 py-2 text-right font-mono">{pct(r.target_first, 1)}</td><td className="px-3 py-2 text-right font-mono">{pct(r.stop_first, 1)}</td>
-                  <td className="px-3 py-2 text-right font-mono">{pct(r.hit_up, 1)}</td><td className="px-5 py-2 text-right font-mono">{spct(r.mean_net)}</td>
-                </tr>))}
-              </tbody>
-            </table>
-          </div>
+          <>
+            <LabelTable rows={sc.by_label} />
+            {sc.scored_dates ? (
+              <p className="mt-3 text-xs text-muted">
+                Only calls published before 09:15 IST on their first trading day: {sc.on_time_dates} of {sc.scored_dates} scored
+                dates. All stocks move with the market on the same day, so a handful of dates says little about skill.
+              </p>
+            ) : null}
+          </>
         )}
       </Card>
+
+      {sc?.excluded?.scored ? (
+        <Card title={`Void: ${sc.excluded.scored} calls not counted above`}>
+          <p className="text-sm text-muted mb-3">
+            These calls became public after the market had opened, or their publish time is not confirmed. They are kept
+            and scored by the same rules, but nobody could have used them at that open.
+          </p>
+          <LabelTable rows={sc.excluded.by_label} />
+        </Card>
+      ) : null}
+
+      {sc?.dates?.length ? <Card title="When each day's calls were published"><PublishTimes rows={sc.dates} /></Card> : null}
 
       <Card title="Calibration: does “x% chance” come true x% of the time?">
         {sc?.calibration_p_up?.length ? <Calibration rows={sc.calibration_p_up} /> :
@@ -125,6 +172,12 @@ export function ScorecardView() {
               <StatTile label="Closed trades · winners" value={`${paper.stats.trades ?? NA} · ${pct(paper.stats.win_rate)}`} />
             </div>
             <Equity p={paper} />
+            {paper.with_late_calls && (
+              <p className="mt-2 text-xs text-muted">
+                Trades on-time calls only; both lines start at the open of the first day. With the late calls included, which
+                could not have been bought at that open, the return would be {spct(paper.with_late_calls.return)}.
+              </p>
+            )}
           </>
         ) : <p className="text-sm text-muted">No paper trades yet.</p>}
       </Card>

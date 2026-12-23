@@ -5,8 +5,8 @@ import { Card } from "../ui/Card";
 import { Badge } from "../ui/Badge";
 import { StatTile } from "../ui/StatTile";
 import {
-  HORIZON_NAME, LABEL_LEGEND, NA, RR_NOTE, SEBI_DISCLAIMER, getForecast, inr, labelNote, labelTone, pct, spct,
-  type CallsLatest, type ForecastCardData,
+  HORIZON_NAME, LABEL_LEGEND, NA, PUBLISH_STATUS, RR_NOTE, SEBI_DISCLAIMER, getForecast, inr, istTime, labelNote, labelTone,
+  pct, spct, type CallsLatest, type ForecastCardData, type PublishedDay,
 } from "@/lib/forecast";
 
 function Strength({ n }: { n: number }) {
@@ -60,16 +60,19 @@ function Ladder({ c }: { c: ForecastCardData }) {
 
 export function ForecastCard({ ticker }: { ticker: string }) {
   const [data, setData] = useState<CallsLatest | null | undefined>(undefined);
+  const [days, setDays] = useState<PublishedDay[]>([]);
   useEffect(() => {
     getForecast<CallsLatest>("calls_latest").then(setData);
+    getForecast<{ rows: PublishedDay[] }>("publications").then((p) => setDays(p?.rows ?? []));
   }, []);
   const c = data?.stocks.find((s) => s.ticker === ticker);
+  const day = days.find((d) => d.signal_date === c?.signal_date.slice(0, 10));
 
   return (
     <Card
       className="mt-6"
       title={<>Forecast <Badge tone="amber">Calibrated research, live since its first call</Badge></>}
-      badge={<span className="text-xs text-muted">{c ? `as of close, ${c.signal_date}` : ""}</span>}
+      badge={<span className="text-xs text-muted">{c ? `as of close, ${c.signal_date}${day?.published_at ? ` · published ${istTime(day.published_at)}` : ""}` : ""}</span>}
     >
       {data === undefined ? (
         <p className="text-sm text-muted">Loading…</p>
@@ -77,6 +80,9 @@ export function ForecastCard({ ticker }: { ticker: string }) {
         <p className="text-sm text-muted">No forecast published for this stock yet. Calls are made each evening after the close.</p>
       ) : (
         <div className="space-y-5">
+          {day && day.status !== "on_time" && (
+            <p className="text-sm"><Badge tone="amber">{PUBLISH_STATUS[day.status]}</Badge> This forecast is not counted in the live score.</p>
+          )}
           <div className="flex flex-wrap items-center gap-3">
             <span title={LABEL_LEGEND} className="cursor-help"><Badge tone={labelTone(c.label)}>{c.label}</Badge></span>
             <Strength n={c.strength} />

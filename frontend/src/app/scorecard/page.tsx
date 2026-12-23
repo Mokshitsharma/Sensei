@@ -13,8 +13,9 @@ export default async function ScorecardPage() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8">
         <h1 className="text-lg font-semibold mb-1">Scorecard</h1>
         <p className="text-sm text-muted mb-6 max-w-3xl">
-          Every forecast is saved the evening it is made and scored automatically when its week ends: target first,
-          stop first or time-out, net of costs. Nothing here is a backtest, and nothing is entered by hand.
+          Every forecast is saved with its publish time and scored automatically when its week ends: target first, stop
+          first or time-out, net of costs. Some calls were published late, after the market had opened: those are void,
+          shown separately and left out of the main score. Nothing here is a backtest, and nothing is entered by hand.
         </p>
         <ScorecardView />
       </div>
