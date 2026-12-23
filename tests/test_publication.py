@@ -210,3 +210,17 @@ def test_a_missing_bar_does_not_drop_the_position_from_the_equity():
     bars = bars[~((bars["ticker"] == "A.NS") & (bars["date"] == CAL[3]))]
     res = _paper(bars, pd.DataFrame({"open": 100.0, "close": 100.0}, index=CAL))
     assert res["stats"]["max_drawdown"] > -0.01
+
+
+def test_the_index_is_not_a_stock_in_the_benchmark_universe(tmp_path):
+    from src.external import benchmark, store
+
+    ext = store.connect(":memory:")
+    ext.execute("""INSERT INTO broker_calls (headline_id, ticker, action, published, pit_ok)
+                   VALUES ('1', 'A.NS', 'buy', '2026-11-20 05:00', true)""")
+    bars = pd.concat([pd.DataFrame({"ticker": "^NSEI", "date": CAL, "open": 100.0, "close": 150.0}),
+                      pd.DataFrame({"ticker": "A.NS", "date": CAL, "open": 100.0, "close": 100.0})])
+    empty = calls.connect(tmp_path / "e.duckdb")
+    r = benchmark.build(ext, empty, bars, pd.Timestamp("2026-12-01"))["rows"][0]
+    empty.close()
+    assert r["group"] == "Analysts: buy" and r["mean_excess_5"] == pytest.approx(0.0)

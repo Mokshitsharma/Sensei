@@ -76,8 +76,8 @@ def build(ext_con, sensei_con, bars: pd.DataFrame, today: pd.Timestamp) -> dict:
         s["group"] = np.where(bull, "Sensei: bullish", "Sensei: bearish")
         ok = pd.to_datetime(s["date"]).isin(publication.on_time_dates(publication.table(sensei_con, publication.sessions(bars))))
         s.loc[~ok, "group"] += " (not on time, void)"
-        bars = bars[bars["ticker"].str.endswith(".NS")]
     calls = pd.concat([x[["ticker", "date", "direction", "group"]] for x in (a, s) if len(x)], ignore_index=True) \
         if len(a) or len(s) else pd.DataFrame(columns=["ticker", "date", "direction", "group"])
-    sc = score(calls, bars) if len(calls) else calls
+    stocks = bars[bars["ticker"].str.endswith(".NS")]  # the index is only needed for the calendar
+    sc = score(calls, stocks) if len(calls) else calls
     return {"window_days": WINDOW_DAYS, "from": str(lo), "to": str(today.date()), "rows": table(sc) if len(sc) else []}
