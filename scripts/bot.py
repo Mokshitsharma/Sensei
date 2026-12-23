@@ -45,13 +45,20 @@ def _ticker(arg: str) -> str:
     return t if t.endswith(".NS") else t + ".NS"
 
 
+def _late_note(sc: dict) -> str:
+    n = (sc.get("excluded") or {}).get("scored", 0)
+    return (f"\nNot counted: {n} scored calls that were published after 09:15 IST on their first trading day "
+            f"({sc['scored_dates'] - sc['on_time_dates']} of {sc['scored_dates']} dates).") if n else ""
+
+
 def scorecard_text() -> str:
     sc = publish.read_site("scorecard") or {}
     if not sc.get("scored"):
-        return "No calls have been scored yet (a call is scored 5 sessions after it is made)."
+        return "No calls have been scored yet (a call is scored 5 sessions after it is made)." + _late_note(sc)
     rows = "\n".join(f"  {r['label']}: {r['n']} calls, target first {r['target_first']:.0%}, stop first "
                      f"{r['stop_first']:.0%}, mean net {r['mean_net']:+.2%}" for r in sc["by_label"])
-    return f"Live scorecard ({sc['scored']} scored calls, net of 0.30% round trip):\n{rows}\n{publish.DISCLAIMER}"
+    return (f"Live scorecard ({sc['scored']} scored calls, net of 0.30% round trip):\n{rows}{_late_note(sc)}\n"
+            f"{publish.DISCLAIMER}")
 
 
 def handle(text: str, st: dict) -> str:
@@ -173,8 +180,15 @@ def weekly_markdown() -> str:
         L += [f"| {r['label']} | {r['n']} | {r['target_first']:.1%} | {r['stop_first']:.1%} | {r['mean_net']:+.2%} |"
               for r in sc["by_label"]]
     else:
-        L.append("No live call has been scored yet.")
-    L += ["", "## Calibration monitor", ""]
+        L.append("No on-time live call has been scored yet.")
+    ex = sc.get("excluded") or {}
+    if ex.get("scored"):
+        L += ["", f"{sc['rule']} On time: {sc['on_time_dates']} of {sc['scored_dates']} scored dates.", "",
+              "| void calls, not counted above | calls | target first | stop first | mean net |", "|---|---|---|---|---|"]
+        L += [f"| {r['label']} | {r['n']} | {r['target_first']:.1%} | {r['stop_first']:.1%} | {r['mean_net']:+.2%} |"
+              for r in ex["by_label"]]
+    L += ["", "## Calibration monitor", "", "All published calls, late ones included: every probability is computed from "
+          "prices up to the signal date, so a late publication does not change it.", ""]
     if mon.get("checks"):
         L += ["| probability | ECE (live) | PSI vs CV | flag |", "|---|---|---|---|"]
         for k, v in mon["checks"].items():
@@ -195,8 +209,9 @@ def weekly_markdown() -> str:
         L.append("No calls in the window yet (publisher feeds are disabled until their terms are reviewed: brain/SOURCES.md).")
     L += ["", "## Paper portfolio", ""]
     if pp.get("days"):
-        L.append(f"Since {pp['start']}: {pp['return']:+.2%} vs Nifty {pp['nifty_return']:+.2%}; max drawdown "
-                 f"{pp['max_drawdown']:.2%}; {pp['trades']} closed trades"
+        L.append(f"On-time calls only, both from the open of {pp['start']}: {pp['return']:+.2%} vs Nifty "
+                 + (f"{pp['nifty_return']:+.2%}" if pp.get("nifty_return") is not None else "n/a") + "; max drawdown "
+                 + f"{pp['max_drawdown']:.2%}; {pp['trades']} closed trades"
                  + (f", {pp['win_rate']:.0%} winners." if pp.get("win_rate") is not None else "."))
     else:
         L.append("No trades yet.")

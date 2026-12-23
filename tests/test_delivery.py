@@ -58,7 +58,7 @@ def test_paper_portfolio_follows_strong_bullish():
     bars = pd.DataFrame({"ticker": "A.NS", "date": days, "open": px, "high": px * 1.001, "low": px * 0.999, "close": px})
     calls = pd.DataFrame({"signal_date": [days[0]], "ticker": ["A.NS"], "label": ["Strong Bullish"], "S": [0.9],
                           "target": [px[0] * 1.025], "stop": [px[0] * 0.95], "h": [5]})
-    res = run(calls, bars, pd.Series(px, index=days))
+    res = run(calls, bars, pd.DataFrame({"open": px, "close": px}, index=days))
     assert res["trades"] and res["trades"][0]["outcome"] == "target"
     assert res["stats"]["return"] > 0 and res["equity"][0]["equity"] < START  # first day pays the buy cost
 

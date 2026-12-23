@@ -4,8 +4,10 @@ Rules: 5 equal slots, start Rs 10,00,000. After each evening's calls, every free
 "Strong Bullish" stock not already held, at the next session's open. Each position exits by the same rule
 as call scoring (1σ target / ATR stop / close of the 5th session; a day touching both is the stop; an open
 past a barrier exits at the open). Costs: 0.15% of value on each buy and each sell (STT, stamp duty, exchange,
-SEBI, GST, DP charge, slippage; src/acc/costs.py). Idle cash earns nothing. Benchmark: Nifty 50 from the close of the
-first day (the index has no tradable open in this data).
+SEBI, GST, DP charge, slippage; src/acc/costs.py). Idle cash earns nothing. Benchmark: Nifty 50 from the open of the
+first day, the same moment the first positions are bought. (Until 23 Dec 2026 it started at that day's close, so the
+first day's index move was missing from the comparison.) The index itself pays no costs. A stock without a bar on some
+day is valued at its last close, like the index.
 """
 
 from __future__ import annotations
@@ -18,9 +20,9 @@ START = 1_000_000.0
 COST = 0.0015
 
 
-def run(calls: pd.DataFrame, bars: pd.DataFrame, nifty: pd.Series) -> dict:
+def run(calls: pd.DataFrame, bars: pd.DataFrame, nifty: pd.DataFrame) -> dict:
     """calls: signal_date, ticker, label, S, target, stop, h. bars: ticker, date, open, high, low, close.
-    nifty: close indexed by date."""
+    nifty: open and close indexed by date."""
     if calls.empty:
         return {"equity": [], "trades": [], "stats": {}, "open": []}
     o = bars.pivot(index="date", columns="ticker", values="open").sort_index()
@@ -28,6 +30,7 @@ def run(calls: pd.DataFrame, bars: pd.DataFrame, nifty: pd.Series) -> dict:
     lo = bars.pivot(index="date", columns="ticker", values="low").sort_index()
     cl = bars.pivot(index="date", columns="ticker", values="close").sort_index()
     cal = cl.index
+    mark = cl.ffill()
     first = cal.searchsorted(pd.Timestamp(calls["signal_date"].min()), side="right")
     if first >= len(cal):
         return {"equity": [], "trades": [], "stats": {}, "open": []}
@@ -92,18 +95,18 @@ def run(calls: pd.DataFrame, bars: pd.DataFrame, nifty: pd.Series) -> dict:
                     trades.append({"ticker": t, "entry_date": str(day.date()), "exit_date": str(day.date()), "outcome": why,
                                    "entry": entry, "exit": float(px), "net": float(value * (1 - COST) / alloc - 1)})
                     pos.pop()
-        eq = cash + sum(p["shares"] * cl.at[day, p["ticker"]] for p in pos if not np.isnan(cl.at[day, p["ticker"]]))
+        eq = cash + sum(p["shares"] * mark.at[day, p["ticker"]] for p in pos)
         curve.append({"date": str(day.date()), "equity": float(eq)})
-    nf = nifty.reindex(cal[first:]).ffill()
+    nf = nifty["close"].reindex(cal[first:]).ffill()
     n0 = o.index[first]
-    base = float(nf.iloc[0]) if len(nf) else np.nan
+    base = float(nifty["open"].get(n0, np.nan))
     for c, v in zip(curve, nf.to_numpy()):
-        c["nifty"] = float(START * v / base) if base == base else None
+        c["nifty"] = float(START * v / base) if base == base and v == v else None
     eqs = np.array([c["equity"] for c in curve])
     peak = np.maximum.accumulate(eqs) if len(eqs) else eqs
     stats = {"start": str(n0.date()), "days": len(curve), "return": float(eqs[-1] / START - 1) if len(eqs) else None,
              "nifty_return": float(curve[-1]["nifty"] / START - 1) if curve and curve[-1]["nifty"] else None,
-             "max_drawdown": float((eqs / peak - 1).min()) if len(eqs) else None, "trades": len(trades),
+             "nifty_from": "open", "max_drawdown": float((eqs / peak - 1).min()) if len(eqs) else None, "trades": len(trades),
              "win_rate": float(np.mean([t["net"] > 0 for t in trades])) if trades else None}
     return {"equity": curve, "trades": trades[-200:], "stats": stats,
             "open": [{"ticker": p["ticker"], "entry_date": str(p["d0"].date()), "entry": p["entry"],

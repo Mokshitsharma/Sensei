@@ -3,13 +3,16 @@
 A call enters at the first session open after its date (Sensei: the signal close; analysts: the headline's
 publication date in IST), long for buy / bullish, short for sell / bearish (hold and neutral are left out).
 Signed excess over N sessions = direction x (log(close at entry+N-1 / entry open) - the same for the
-equal-weight universe). Only analyst calls collected within 2 days of publication count (pit_ok).
+equal-weight universe). Only analyst calls collected within 2 days of publication count (pit_ok). Sensei calls that
+were not public before that open (src/forecast/publication.py) are void and get their own "(void)" rows.
 """
 
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+
+from src.forecast import publication
 
 WINDOW_DAYS = 90
 NS = (5, 21)
@@ -71,6 +74,9 @@ def build(ext_con, sensei_con, bars: pd.DataFrame, today: pd.Timestamp) -> dict:
         bull = s["label"].str.contains("Bullish")
         s["direction"] = np.where(bull, 1, -1)
         s["group"] = np.where(bull, "Sensei: bullish", "Sensei: bearish")
+        ok = pd.to_datetime(s["date"]).isin(publication.on_time_dates(publication.table(sensei_con, publication.sessions(bars))))
+        s.loc[~ok, "group"] += " (not on time, void)"
+        bars = bars[bars["ticker"].str.endswith(".NS")]
     calls = pd.concat([x[["ticker", "date", "direction", "group"]] for x in (a, s) if len(x)], ignore_index=True) \
         if len(a) or len(s) else pd.DataFrame(columns=["ticker", "date", "direction", "group"])
     sc = score(calls, bars) if len(calls) else calls

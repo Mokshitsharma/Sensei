@@ -362,6 +362,10 @@ with tabs[6]:
                 "first or time-out, net of 0.30% round-trip costs). Nobody enters or edits results.")
     if sc and sc.get("scored"):
         st.dataframe(pd.DataFrame(sc["by_label"]), hide_index=True, width="stretch")
+        if (sc.get("excluded") or {}).get("scored"):
+            st.caption(f"{sc['rule']} On time: {sc['on_time_dates']} of {sc['scored_dates']} scored dates. "
+                       f"The {sc['excluded']['scored']} void calls, not counted above:")
+            st.dataframe(pd.DataFrame(sc["excluded"]["by_label"]), hide_index=True, width="stretch")
     else:
         st.info("The first calls were made for 27 Nov 2026; each is scored 5 sessions later, so this table fills in "
                 "over the coming weeks.")

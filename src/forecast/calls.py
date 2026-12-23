@@ -6,6 +6,7 @@ DB: SENSEI_HOME/data/forecast_calls.duckdb
           same signal_date is refused.
   scores  one row per (signal_date, ticker, h): outcome when the horizon ends: 'target' / 'stop' / 'timeout',
           gross and net trade return (long from the next open; 0.15% per side), touch flags.
+  publications  one row per signal_date: when the calls became public (src/forecast/publication.py).
 
 Scoring uses the same rules as the labels (src/forecast/labels.py): levels fixed from the signal close,
 path from the next session's open, a day touching both barriers is a stop.
@@ -35,6 +36,8 @@ CREATE TABLE IF NOT EXISTS scores (
   signal_date DATE, ticker VARCHAR, h INTEGER, outcome VARCHAR, exit_date DATE,
   gross DOUBLE, net DOUBLE, hit_up BOOLEAN, hit_dn BOOLEAN, scored_at TIMESTAMP,
   PRIMARY KEY (signal_date, ticker));
+CREATE TABLE IF NOT EXISTS publications (
+  signal_date DATE PRIMARY KEY, published_at TIMESTAMP, source VARCHAR, evidence VARCHAR);
 """
 
 

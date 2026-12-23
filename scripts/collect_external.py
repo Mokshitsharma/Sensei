@@ -40,7 +40,6 @@ def cmd_benchmark(_a) -> int:
     from src.forecast import calls
 
     bars = read_prices_parquet(paths.prices_parquet(), columns=["ticker", "date", "open", "close"])
-    bars = bars[bars["ticker"].str.endswith(".NS")]
     ext, sc = store.connect(), calls.connect()
     res = benchmark.build(ext, sc, bars, pd.Timestamp.now(tz="Asia/Kolkata").tz_localize(None).normalize())
     ext.close()

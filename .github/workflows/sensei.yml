@@ -3,7 +3,13 @@
 # workflow with GITHUB_TOKEN. Nothing here pushes code.
 #
 # Schedules (IST = UTC + 5:30). GitHub runs schedules only from the repository's default branch.
-#   evening  16:45 IST Mon-Fri  fetch -> features -> predict -> save calls -> score -> paper -> export
+#   evening  16:53, 18:11, 19:23, 20:47, 22:07 IST Mon-Fri
+#                               fetch -> features -> predict -> save calls -> score -> paper -> export -> publish time
+#            GitHub starts scheduled runs late: from 29 Nov to 22 Dec 2026 the single 16:45 IST run started between
+#            18:56 IST and 14:30 IST the next day, so most calls became public after the market had opened. Several
+#            attempts at odd minutes raise the chance that one starts in time; the first to publish wins and the others
+#            stop. This is not a guarantee, so every date gets a publish time (scripts/publication.py) and a call that
+#            was not public before 09:15 IST on its first trading day is void (src/forecast/publication.py).
 #   weekly   09:00 IST Sunday   weekly report -> site/weekly.md (+ e-mail if the SMTP secrets are set)
 # TELEGRAM IS OFF (owner's choice, 2026-11-28). The code stays: to turn it on, add the secrets
 # TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID and uncomment the two cron lines marked "telegram" below.
@@ -16,7 +22,11 @@ name: sensei
 
 on:
   schedule:
-    - cron: "15 11 * * 1-5"
+    - cron: "23 11 * * 1-5"
+    - cron: "41 12 * * 1-5"
+    - cron: "53 13 * * 1-5"
+    - cron: "17 15 * * 1-5"
+    - cron: "37 16 * * 1-5"
     # - cron: "15 3 * * 1-5"     # telegram: morning brief
     # - cron: "*/15 * * * *"      # telegram: commands and approval buttons
     - cron: "30 3 * * 0"
@@ -57,7 +67,7 @@ jobs:
         id: pick
         run: |
           case "${{ github.event.schedule }}" in
-            "15 11 * * 1-5") j=evening ;;
+            "23 11 * * 1-5"|"41 12 * * 1-5"|"53 13 * * 1-5"|"17 15 * * 1-5"|"37 16 * * 1-5") j=evening ;;
             "15 3 * * 1-5")  j=brief ;;
             "*/15 * * * *")  j=poll ;;
             "30 3 * * 0")    j=weekly ;;
@@ -67,7 +77,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check out the state branch (created empty on the first run)
         run: |
-          git fetch --depth 1 origin sensei-data:sensei-data 2>/dev/null && git worktree add state sensei-data || {
+          # full history of this small branch: publish times of older dates come from its commits
+          git fetch origin sensei-data:sensei-data 2>/dev/null && git worktree add state sensei-data || {
             git worktree add --detach state && cd state && git checkout --orphan sensei-data && git rm -rfq . || true; }
       - uses: actions/setup-python@v5
         with:
@@ -77,6 +88,9 @@ jobs:
       - name: Install
         run: |
           if [ "${{ steps.pick.outputs.job }}" = evening ]; then pip install -r requirements-evening.txt; else pip install requests pandas==2.1.4 numpy==1.26.4; fi
+      - name: Publish times of dates that have none yet
+        if: steps.pick.outputs.job == 'evening'
+        run: python scripts/publication.py backfill
       - name: Run ${{ steps.pick.outputs.job }}
         run: |
           case "${{ steps.pick.outputs.job }}" in
@@ -89,14 +103,23 @@ jobs:
       - name: Save state
         if: always()
         run: |
-          cd state
+          save() {  # commit the state dir and push it; fails if the push never went through
+            git -C state add -A
+            if git -C state diff --cached --quiet; then echo "no state change"; return 0; fi
+            git -C state commit -qm "$1"
+            for i in 1 2 3; do
+              git -C state push origin HEAD:sensei-data && return 0
+              git -C state pull --rebase origin sensei-data || true; sleep 5
+            done
+            return 1
+          }
           git config user.name "sensei-bot"
           git config user.email "sensei-bot@users.noreply.github.com"
-          git add -A
-          if git diff --cached --quiet; then echo "no state change"; exit 0; fi
-          git commit -qm "state: ${{ steps.pick.outputs.job }} $(date -u +%Y-%m-%dT%H:%MZ)"
-          for i in 1 2 3; do git push origin HEAD:sensei-data && exit 0; git pull --rebase origin sensei-data || true; sleep 5; done
-          exit 1
+          save "state: ${{ steps.pick.outputs.job }} $(date -u +%Y-%m-%dT%H:%MZ)"
+          # the calls are public now: record when, in a second commit (if that is lost, the next run backfills it)
+          if [ "${{ steps.pick.outputs.job }}" = evening ]; then
+            python scripts/publication.py pushed && save "publish time: $(date -u +%Y-%m-%dT%H:%MZ)"
+          fi
       - name: Alert on failure
         if: failure() && steps.pick.outputs.job != 'poll'
         run: |

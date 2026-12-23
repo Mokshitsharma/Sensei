@@ -42,6 +42,7 @@ BUNDLE = ROOT / "models" / "forecast"      # committed, self-contained copy (`bu
 MODELS = Path(os.environ["SENSEI_MODELS"]) if os.environ.get("SENSEI_MODELS") else (
     BUNDLE if (BUNDLE / "meta.json").exists() else TRAIN_DIR)
 MAX_STALE_DAYS = 4
+WAIT_FOR_ALL_IST = 20  # before 20:00 IST a later attempt of the same evening can still find the missing bars
 DISCLAIMER = ("Educational research, not investment advice. Distributing stock recommendations in India may "
               "require SEBI Research Analyst registration.")
 
@@ -170,6 +171,17 @@ def load_models() -> tuple[dict, dict]:
 
 # ------------------------------------------------------------------ precompute
 
+def wait_for_bars(tickers, asof: pd.Timestamp, now: pd.Timestamp) -> list[str]:
+    """Stocks without a bar for `asof` while it is still early enough to retry the same evening. Labels compare the
+    stocks of one day, and a day can be published only once, so a partial set must not win over a later full one."""
+    from src.data.nifty50 import backtest_universe
+
+    ist = pd.Timestamp(now).tz_convert("Asia/Kolkata")
+    if ist.tz_localize(None).normalize() != pd.Timestamp(asof).normalize() or ist.hour >= WAIT_FOR_ALL_IST:
+        return []
+    return sorted(set(backtest_universe()) - set(tickers))
+
+
 def cmd_precompute(a) -> int:
     from src.targets.forward import bar_is_final
 
@@ -181,6 +193,10 @@ def cmd_precompute(a) -> int:
         return 3  # 3 = nothing new to publish (not an error)
     if not a.dry and (now.tz_localize(None) - asof).days > MAX_STALE_DAYS:
         print(f"newest prices are from {asof.date()}, more than {MAX_STALE_DAYS} days old; not publishing")
+        return 3
+    waiting = [] if a.force or a.dry else wait_for_bars(p.loc[p["date"] == asof, "ticker"], asof, now)
+    if waiting:
+        print(f"{asof.date()}: no bar yet for {', '.join(waiting)}; leaving it to the next attempt this evening")
         return 3
     hist = p[p["date"] > asof - pd.Timedelta(days=40)].sort_values(["ticker", "date"])
     atr = hist.groupby("ticker", group_keys=False).apply(atr14)

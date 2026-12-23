@@ -2,6 +2,7 @@
 
 State dir = SENSEI_STATE (cloud: a checkout of the `sensei-data` branch; local default SENSEI_HOME/state):
     calls.csv, scores.csv                 Sensei calls and their scores (append-only through DuckDB)
+    publications.csv                      when each day's calls became public (scripts/publication.py)
     external/<table>.csv                  external collectors
     bot/state.json                        Telegram offset + watchlist
     bot/approvals.json, bot/pending.json  pre-registration approvals (one tap) and open requests
@@ -21,7 +22,7 @@ from src.utils import paths
 
 DISCLAIMER = ("Educational research, not investment advice. Distributing stock recommendations in India may "
               "require SEBI Research Analyst registration.")
-TABLES = {"calls": ["calls", "scores"], "external": ["headlines", "broker_calls", "nse_deals", "collect_log"]}
+TABLES = {"calls": ["calls", "scores", "publications"], "external": ["headlines", "broker_calls", "nse_deals", "collect_log"]}
 
 
 def state_dir() -> Path:
@@ -75,16 +76,29 @@ def read_site(name: str, default=None):
 
 # ------------------------------------------------------------------ site data
 
-def scorecard(calls_con) -> dict:
-    d = calls_con.execute("""SELECT c.label, c.ticker, c.p_up, c.p_tb, s.outcome, s.net, s.hit_up
+def _by_label(d: pd.DataFrame) -> list[dict]:
+    return [{"label": lab, "n": int(len(g)), "target_first": float((g["outcome"] == "target").mean()),
+             "stop_first": float((g["outcome"] == "stop").mean()), "mean_net": float(g["net"].mean()),
+             "hit_up": float(g["hit_up"].mean())} for lab, g in d.groupby("label")]
+
+
+def scorecard(calls_con, pubs: pd.DataFrame) -> dict:
+    """pubs: src.forecast.publication.table(). The headline (scored, by_label, by_stock, calibration) uses only calls
+    that were public before their first session opened; every other scored call is reported under `excluded`."""
+    from src.forecast import publication
+
+    d = calls_con.execute("""SELECT c.signal_date, c.label, c.ticker, c.p_up, c.p_tb, s.outcome, s.net, s.hit_up
                              FROM calls c JOIN scores s USING (signal_date, ticker)""").fetchdf()
-    out = {"scored": int(len(d)), "by_label": [], "by_stock": [], "calibration_p_up": [], "disclaimer": DISCLAIMER}
+    ok = pd.to_datetime(d["signal_date"]).isin(publication.on_time_dates(pubs))
+    late, d = d[~ok], d[ok]
+    dates = publication.site_rows(pubs[pubs["scored"] > 0])
+    out = {"scored": int(len(d)), "by_label": [], "by_stock": [], "calibration_p_up": [], "disclaimer": DISCLAIMER,
+           "rule": publication.RULE, "scored_dates": len(dates),
+           "on_time_dates": sum(r["status"] == publication.ON_TIME for r in dates),
+           "excluded": {"scored": int(len(late)), "by_label": _by_label(late)}, "dates": dates}
     if d.empty:
         return out
-    for lab, g in d.groupby("label"):
-        out["by_label"].append({"label": lab, "n": int(len(g)), "target_first": float((g["outcome"] == "target").mean()),
-                                "stop_first": float((g["outcome"] == "stop").mean()), "mean_net": float(g["net"].mean()),
-                                "hit_up": float(g["hit_up"].mean())})
+    out["by_label"] = _by_label(d)
     for t, g in d.groupby("ticker"):
         out["by_stock"].append({"ticker": t, "n": int(len(g)), "target_first": float((g["outcome"] == "target").mean()),
                                 "mean_net": float(g["net"].mean())})
@@ -99,11 +113,12 @@ def scorecard(calls_con) -> dict:
     return out
 
 
-def alerts(calls_con, day) -> list[dict]:
-    """Calls whose target or stop was hit on `day` (end-of-day data)."""
+def alerts(calls_con, day, pubs: pd.DataFrame) -> list[dict]:
+    """Calls whose target or stop was hit on `day` (end-of-day data), with their publication status."""
     d = calls_con.execute("""SELECT c.ticker, c.label, c.signal_date, c.target, c.stop, s.outcome, s.net
                              FROM calls c JOIN scores s USING (signal_date, ticker)
                              WHERE s.exit_date = ? AND s.outcome IN ('target','stop')""", [day]).fetchdf()
+    d["status"] = pd.to_datetime(d["signal_date"]).map(pubs.assign(k=pd.to_datetime(pubs["signal_date"])).set_index("k")["status"])
     return d.to_dict("records")
 
 
@@ -173,4 +188,5 @@ def alerts_text(rows: list[dict], day) -> str:
         return ""
     return (f"Sensei end-of-day alerts {day}:\n" + "\n".join(
         f"  {_name(r['ticker'])} ({r['label']}, called {r['signal_date']}): {'TARGET ' + _rs(r['target']) if r['outcome'] == 'target' else 'STOP ' + _rs(r['stop'])} hit, net {r['net']:+.2%}"
+        + (" (void: published after the open)" if r.get("status") == "late" else "")
         for r in rows) + "\n" + DISCLAIMER)
