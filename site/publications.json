@@ -99,7 +99,7 @@
    "source": "commit",
    "evidence": "d039734a1c7249cf0e025f9ee097086901126de5",
    "calls": 58,
-   "scored": 0
+   "scored": 58
   },
   {
    "signal_date": "2026-12-18",
@@ -124,7 +124,7 @@
   {
    "signal_date": "2026-12-22",
    "published_at": "2026-12-22T23:30:24+05:30",
-   "first_session_open": null,
+   "first_session_open": "2026-12-23T09:15:00+05:30",
    "status": "on_time",
    "source": "commit",
    "evidence": "59a0cb0067770cac86f71df08a9736b7d982db04",
@@ -134,10 +134,20 @@
   {
    "signal_date": "2026-12-23",
    "published_at": "2026-12-23T23:30:12+05:30",
-   "first_session_open": null,
+   "first_session_open": "2026-12-24T09:15:00+05:30",
    "status": "on_time",
    "source": "push",
    "evidence": "https://github.com/Mokshitsharma/Sensei/actions/runs/51400591538",
+   "calls": 58,
+   "scored": 0
+  },
+  {
+   "signal_date": "2026-12-24",
+   "published_at": null,
+   "first_session_open": null,
+   "status": "unverified",
+   "source": null,
+   "evidence": null,
    "calls": 58,
    "scored": 0
   }

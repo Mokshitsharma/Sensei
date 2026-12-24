@@ -1,35 +1,15 @@
 {
- "day": "2026-12-22",
+ "day": "2026-12-24",
  "rows": [
   {
-   "ticker": "ASIANPAINT.NS",
-   "label": "Bullish",
-   "signal_date": "2026-12-15 00:00:00",
-   "target": 2687.2059819113115,
-   "stop": 2488.1362748508996,
-   "outcome": "stop",
-   "net": -0.05154394222613213,
-   "status": "late"
-  },
-  {
-   "ticker": "JIOFIN.NS",
+   "ticker": "BHARTIARTL.NS",
    "label": "Bearish",
-   "signal_date": "2026-12-15 00:00:00",
-   "target": 218.3894740609751,
-   "stop": 203.21822765944825,
+   "signal_date": "2026-12-17 00:00:00",
+   "target": 2100.2906009803314,
+   "stop": 1939.2136916399188,
    "outcome": "stop",
-   "net": -0.047190845902119374,
-   "status": "late"
-  },
-  {
-   "ticker": "SBIN.NS",
-   "label": "Neutral",
-   "signal_date": "2026-12-15 00:00:00",
-   "target": 1158.9897879418577,
-   "stop": 1070.5099991768352,
-   "outcome": "stop",
-   "net": -0.04102502616412881,
-   "status": "late"
+   "net": -0.050574192787577625,
+   "status": "on_time"
   }
  ]
 }
