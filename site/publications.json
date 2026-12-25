@@ -134,7 +134,7 @@
   {
    "signal_date": "2026-12-23",
    "published_at": "2026-12-23T23:30:12+05:30",
-   "first_session_open": null,
+   "first_session_open": "2026-12-24T09:15:00+05:30",
    "status": "on_time",
    "source": "push",
    "evidence": "https://github.com/Mokshitsharma/Sensei/actions/runs/51400591538",

@@ -6,9 +6,9 @@
   {
    "group": "Sensei: bearish",
    "calls": 94,
-   "matured_5": 17,
-   "mean_excess_5": 0.006719740848301835,
-   "hit_5": 0.47058823529411764,
+   "matured_5": 36,
+   "mean_excess_5": 0.005550435908420321,
+   "hit_5": 0.5277777777777778,
    "matured_21": 0,
    "mean_excess_21": null,
    "hit_21": null
@@ -26,9 +26,9 @@
   {
    "group": "Sensei: bullish",
    "calls": 83,
-   "matured_5": 29,
-   "mean_excess_5": 0.0014748171827434072,
-   "hit_5": 0.4827586206896552,
+   "matured_5": 37,
+   "mean_excess_5": 0.0018823948026049267,
+   "hit_5": 0.5405405405405406,
    "matured_21": 0,
    "mean_excess_21": null,
    "hit_21": null
@@ -44,5 +44,5 @@
    "hit_21": null
   }
  ],
- "at": "2026-12-24 21:29:06.421659+00:00"
+ "at": "2026-12-25 17:53:13.834349+00:00"
 }

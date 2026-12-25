@@ -89,6 +89,11 @@
    "date": "2026-12-23",
    "equity": 1001467.2780068333,
    "nifty": 989928.55626885
+  },
+  {
+   "date": "2026-12-24",
+   "equity": 995543.675795867,
+   "nifty": 980403.912112743
   }
  ],
  "trades": [
@@ -217,64 +222,73 @@
    "entry": 1520.5,
    "exit": 1557.5200783101823,
    "net": 0.021276568559965847
-  }
- ],
- "stats": {
-  "start": "2026-11-30",
-  "days": 18,
-  "return": 0.001467278006833217,
-  "nifty_return": -0.010071443731149987,
-  "nifty_from": "open",
-  "max_drawdown": -0.012956716156269033,
-  "trades": 14,
-  "win_rate": 0.7142857142857143
- },
- "open": [
+  },
   {
    "ticker": "TRENT.NS",
    "entry_date": "2026-12-18",
+   "exit_date": "2026-12-24",
+   "outcome": "timeout",
    "entry": 3209.0,
-   "target": 3345.250758229366,
-   "stop": 3017.5018655297526
+   "exit": 3211.0,
+   "net": -0.0023763712215643107
   },
   {
    "ticker": "APOLLOHOSP.NS",
    "entry_date": "2026-12-18",
+   "exit_date": "2026-12-24",
+   "outcome": "timeout",
    "entry": 9619.0,
-   "target": 9892.31794573167,
-   "stop": 9201.83706904566
+   "exit": 9457.5,
+   "net": -0.019737105793221632
   },
   {
    "ticker": "SHRIRAMFIN.NS",
    "entry_date": "2026-12-18",
+   "exit_date": "2026-12-24",
+   "outcome": "timeout",
    "entry": 885.0,
-   "target": 901.6548280855516,
-   "stop": 818.3096509630387
+   "exit": 872.2999877929688,
+   "net": -0.01730502767846054
   },
   {
    "ticker": "ADANIPORTS.NS",
    "entry_date": "2026-12-18",
+   "exit_date": "2026-12-24",
+   "outcome": "timeout",
    "entry": 1852.800048828125,
-   "target": 1869.075779629197,
-   "stop": 1747.069609891702
+   "exit": 1797.300048828125,
+   "net": -0.032862615833740505
   },
   {
    "ticker": "RELIANCE.NS",
    "entry_date": "2026-12-18",
+   "exit_date": "2026-12-24",
+   "outcome": "timeout",
    "entry": 1247.9000244140625,
-   "target": 1279.7548258921797,
-   "stop": 1185.8782200967028
+   "exit": 1228.800048828125,
+   "net": -0.018257561091890917
   }
  ],
+ "stats": {
+  "start": "2026-11-30",
+  "days": 19,
+  "return": -0.004456324204133,
+  "nifty_return": -0.019596087887256974,
+  "nifty_from": "open",
+  "max_drawdown": -0.018795001547013745,
+  "trades": 19,
+  "win_rate": 0.5263157894736842
+ },
+ "open": [],
  "with_late_calls": {
   "start": "2026-11-30",
-  "days": 18,
-  "return": -0.007767368523047491,
-  "nifty_return": -0.010071443731149987,
+  "days": 19,
+  "return": -0.013636348507403473,
+  "nifty_return": -0.019596087887256974,
   "nifty_from": "open",
-  "max_drawdown": -0.03729954129696478,
-  "trades": 25,
-  "win_rate": 0.64
+  "max_drawdown": -0.04257075485246231,
+  "trades": 30,
+  "win_rate": 0.5333333333333333
  },
  "disclaimer": "Educational research, not investment advice. Distributing stock recommendations in India may require SEBI Research Analyst registration."
 }
