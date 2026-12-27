@@ -1,15 +1,15 @@
 {
   "h": 5,
   "set": "rank (CANDIDATES + ALPHA)",
-  "ran_at": "2026-12-20T13:01:55",
-  "git_commit": "81e0579-dirty",
+  "ran_at": "2026-12-27T14:11:47",
+  "git_commit": "bb1f5ea-dirty",
   "timestamps": {
     "label_windows": {
       "pass": true,
       "end_after_date": true,
       "end_is_row_t_plus_h": true,
-      "fwd_max_abs_err": 2.7106487165973192e-08,
-      "rows": 237063
+      "fwd_max_abs_err": 2.47782980800082e-08,
+      "rows": 237295
     },
     "news_strict": {
       "pass": true,
@@ -29,18 +29,18 @@
       "features_checked": 79,
       "cutoffs": [
         {
-          "k": "2019-10-29",
+          "k": "2019-10-30",
           "features_moved_before_k": [],
           "features_changed_after_k": 72
         },
         {
-          "k": "2023-12-22",
+          "k": "2023-12-28",
           "features_moved_before_k": [],
           "features_changed_after_k": 72
         }
       ],
       "pass": true,
-      "seconds": 5
+      "seconds": 3
     },
     "source_rules": {
       "nse_features (delivery %, F&O OI, PCR)": "NSE publishes the day-t files after the close (about 18:00-20:00 IST); they are joined on date t and used for an entry at the t+1 open (09:15 IST): before the label starts.",
@@ -54,73 +54,73 @@
     "pass": null
   },
   "baseline": {
-    "ic_mean": 0.03939808399916766,
+    "ic_mean": 0.04334226975999353,
     "ic_ci": [
-      0.02957449076145522,
-      0.04963376124764844
+      0.03345207594396621,
+      0.05374091282108984
     ],
     "days": 4332,
-    "top5_gross_mean": 0.003922686912119389,
+    "top5_gross_mean": 0.003951045218855143,
     "top5_ci": [
-      0.002521132340567921,
-      0.005463478687425904
+      0.002468055845057518,
+      0.00548135811638979
     ],
     "rebalances": 867
   },
   "shuffled": {
-    "ic_mean": -0.0017995210955054246,
+    "ic_mean": -0.006668451200551124,
     "ic_ci": [
-      -0.008258020154670831,
-      0.005344417287659389
+      -0.013557150797086618,
+      0.0004424733057289445
     ],
     "days": 4332,
-    "top5_gross_mean": 0.00048036460066214204,
+    "top5_gross_mean": -5.007357322028838e-05,
     "top5_ci": [
-      -0.0007029827659063252,
-      0.0016728985290764614
+      -0.0013520803318035088,
+      0.00125483549048846
     ],
     "rebalances": 867,
     "pass": true
   },
   "extra_lag": {
-    "ic_mean": 0.029271438670253048,
+    "ic_mean": 0.027779294991477504,
     "ic_ci": [
-      0.019643815914534957,
-      0.039032355506420875
+      0.017710425528368438,
+      0.03793723460050214
     ],
     "days": 4332,
-    "top5_gross_mean": 0.002776248613372445,
+    "top5_gross_mean": 0.00279793469235301,
     "top5_ci": [
-      0.0014248573267644992,
-      0.0042134832604846595
+      0.001511977553918569,
+      0.004112731306561139
     ],
     "rebalances": 867,
-    "ic_ratio_vs_baseline": 0.7429660455282914,
-    "top5_ratio_vs_baseline": 0.7077415749890846,
+    "ic_ratio_vs_baseline": 0.640928478026289,
+    "top5_ratio_vs_baseline": 0.7081505114142281,
     "verdict": "shrinks"
   },
   "canary": {
     "folds": [
       {
         "fold": 0,
-        "gain_share": 0.0017999590651920662,
-        "rank": 72,
+        "gain_share": 0.0018710459747070221,
+        "rank": 75,
         "of": 81,
         "selected_top": false,
         "avg_share": 0.012345679012345678
       },
       {
         "fold": 1,
-        "gain_share": 0.0036569616780779655,
-        "rank": 69,
+        "gain_share": 0.0037120829791660757,
+        "rank": 67,
         "of": 81,
         "selected_top": false,
         "avg_share": 0.012345679012345678
       },
       {
         "fold": 2,
-        "gain_share": 0.0036425352230701176,
-        "rank": 67,
+        "gain_share": 0.002893103553246364,
+        "rank": 69,
         "of": 81,
         "selected_top": false,
         "avg_share": 0.012345679012345678
@@ -128,21 +128,21 @@
     ],
     "pass": true,
     "edge_with_canary": {
-      "ic_mean": 0.04113288031421149,
+      "ic_mean": 0.041238003642434004,
       "ic_ci": [
-        0.031095951053801887,
-        0.05155580153914315
+        0.03134906018985066,
+        0.051469796829935924
       ],
       "days": 4332,
-      "top5_gross_mean": 0.0042084138840436935,
+      "top5_gross_mean": 0.004286808893084526,
       "top5_ci": [
-        0.002845632259863545,
-        0.00562342927009917
+        0.002903737587407017,
+        0.005730251489448644
       ],
       "rebalances": 867
     }
   },
-  "seconds": 53,
+  "seconds": 37,
   "checks": {
     "label_windows": true,
     "news_strict": true,
