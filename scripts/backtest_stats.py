@@ -6,7 +6,7 @@
 Reads <run>/oos_panel.csv.gz + backtest_walkforward.json, writes
 <run>/metrics.json and <run>/report.md, records the run in
 results/index.sqlite, points results/latest.json at it and regenerates the
-README block between <!-- RESULTS:START --> and <!-- RESULTS:END -->.
+docs/RESEARCH_NOTES.md block between <!-- RESULTS:START --> and <!-- RESULTS:END -->.
 """
 
 from __future__ import annotations
@@ -261,7 +261,7 @@ def main() -> int:
     store_in_duckdb(run, m)
     write_latest("backtest", run)
     if not args.no_readme:
-        replace_block(ROOT / "README.md", block)
+        replace_block(ROOT / "docs" / "RESEARCH_NOTES.md", block)
     print(block)
     return 0
 

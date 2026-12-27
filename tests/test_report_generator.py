@@ -33,7 +33,7 @@ def test_verdict_does_not_beat_when_ci_covers_zero_or_negative():
 
 def test_readme_results_block_matches_saved_run():
     """Verify README results block exactly matches the latest backtest run report."""
-    readme_path = ROOT / "README.md"
+    readme_path = ROOT / "docs" / "RESEARCH_NOTES.md"
     readme_text = readme_path.read_text(encoding="utf-8")
     assert "<!-- RESULTS:START -->" in readme_text
     assert "<!-- RESULTS:END -->" in readme_text

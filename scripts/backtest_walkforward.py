@@ -12,7 +12,7 @@ adds metrics.json and report.md with bootstrap CIs and tests.
 Method (all choices are fixed here so a re-run reproduces the numbers):
 - Universe: the repo's Nifty 50 ticker list, restricted to tickers with
   data on/before --universe-start and through --end (current constituents
-  only, so the result carries survivorship bias; see README Limitations).
+  only, so the result carries survivorship bias; see docs/RESEARCH_NOTES.md).
 - Features: the same 9 features the app's Random Forest uses
   (src/ml/features.py, src/utils/config.py FEATURE_COLUMNS); label is the
   5-day forward return.
