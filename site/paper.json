@@ -94,6 +94,11 @@
    "date": "2026-12-24",
    "equity": 995543.675795867,
    "nifty": 980403.912112743
+  },
+  {
+   "date": "2026-12-28",
+   "equity": 996396.9026288062,
+   "nifty": 984679.5378797507
   }
  ],
  "trades": [
@@ -267,28 +272,73 @@
    "entry": 1247.9000244140625,
    "exit": 1228.800048828125,
    "net": -0.018257561091890917
+  },
+  {
+   "ticker": "ADANIPORTS.NS",
+   "entry_date": "2026-12-28",
+   "exit_date": "2026-12-28",
+   "outcome": "target",
+   "entry": 1801.800048828125,
+   "exit": 1833.537957843575,
+   "net": 0.01456400260361379
   }
  ],
  "stats": {
   "start": "2026-11-30",
-  "days": 19,
-  "return": -0.004456324204133,
-  "nifty_return": -0.019596087887256974,
+  "days": 20,
+  "return": -0.0036030973711937975,
+  "nifty_return": -0.01532046212024929,
   "nifty_from": "open",
   "max_drawdown": -0.018795001547013745,
-  "trades": 19,
-  "win_rate": 0.5263157894736842
+  "trades": 20,
+  "win_rate": 0.55
  },
- "open": [],
+ "open": [
+  {
+   "ticker": "ADANIENT.NS",
+   "entry_date": "2026-12-28",
+   "entry": 2290.699951171875,
+   "target": 2351.694880903631,
+   "stop": 2136.137092070021
+  },
+  {
+   "ticker": "APOLLOHOSP.NS",
+   "entry_date": "2026-12-28",
+   "entry": 9485.0,
+   "target": 9667.072061233961,
+   "stop": 9097.013898198784
+  },
+  {
+   "ticker": "INDIGO.NS",
+   "entry_date": "2026-12-28",
+   "entry": 5300.0,
+   "target": 5471.147028695219,
+   "stop": 4994.377423218154
+  },
+  {
+   "ticker": "UPL.NS",
+   "entry_date": "2026-12-28",
+   "entry": 485.5,
+   "target": 498.7630906578731,
+   "stop": 451.9245685262855
+  },
+  {
+   "ticker": "COALINDIA.NS",
+   "entry_date": "2026-12-28",
+   "entry": 384.25,
+   "target": 389.38901236914194,
+   "stop": 371.4363351483494
+  }
+ ],
  "with_late_calls": {
   "start": "2026-11-30",
-  "days": 19,
-  "return": -0.013636348507403473,
-  "nifty_return": -0.019596087887256974,
+  "days": 20,
+  "return": -0.012790989378567041,
+  "nifty_return": -0.01532046212024929,
   "nifty_from": "open",
   "max_drawdown": -0.04257075485246231,
-  "trades": 30,
-  "win_rate": 0.5333333333333333
+  "trades": 31,
+  "win_rate": 0.5483870967741935
  },
  "disclaimer": "Educational research, not investment advice. Distributing stock recommendations in India may require SEBI Research Analyst registration."
 }

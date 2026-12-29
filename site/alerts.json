@@ -1,14 +1,14 @@
 {
- "day": "2026-12-24",
+ "day": "2026-12-28",
  "rows": [
   {
-   "ticker": "BHARTIARTL.NS",
-   "label": "Bearish",
-   "signal_date": "2026-12-17 00:00:00",
-   "target": 2100.2906009803314,
-   "stop": 1939.2136916399188,
+   "ticker": "SBILIFE.NS",
+   "label": "Neutral",
+   "signal_date": "2026-12-18 00:00:00",
+   "target": 1854.3269435072368,
+   "stop": 1719.7940231659,
    "outcome": "stop",
-   "net": -0.050574192787577625,
+   "net": -0.06511143717236147,
    "status": "on_time"
   }
  ]
