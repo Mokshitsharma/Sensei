@@ -1,5 +1,5 @@
 {
- "started": "2026-12-29 05:03:14.744423+05:30",
+ "started": "2026-12-29 05:41:10.340156+05:30",
  "steps": {
   "ingest": {
    "ok": true,
@@ -19,7 +19,7 @@
   "precompute": {
    "ok": true,
    "rc": 0,
-   "s": 15
+   "s": 11
   },
   "paper": {
    "ok": true,
@@ -29,7 +29,7 @@
   "external": {
    "ok": false,
    "rc": 1,
-   "s": 92
+   "s": 93
   },
   "export": {
    "ok": true,
@@ -44,5 +44,5 @@
  },
  "ok": true,
  "published": false,
- "finished": "2026-12-29 05:06:30.815127+05:30"
+ "finished": "2026-12-29 05:44:23.324602+05:30"
 }
