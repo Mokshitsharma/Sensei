@@ -64,6 +64,18 @@ def _locked_numbers(ticker: str) -> set[str]:
     return {json.dumps(v) for v in vals if isinstance(v, (int, float))}
 
 
+def _without_resolved_probabilities(track: dict) -> str:
+    """The track body to search. Resolved trades are public, and an old one can share today's
+    calibrated probability, so only their probability is left out; pending rows stay complete."""
+    for arm in track["arms"].values():
+        for row in arm["pending"]:
+            assert row["target"] is None and row["probability"] is None, f"pending trade shows its prediction: {row}"
+        for row in arm["trades"]:
+            if row.get("hit") is not None:
+                row.pop("probability", None)
+    return json.dumps(track)
+
+
 def _assert_no_leak(client, ticker: str) -> None:
     secret = _locked_numbers(ticker)
     assert secret, "the locked file holds no prediction numbers: nothing was checked"
@@ -73,7 +85,7 @@ def _assert_no_leak(client, ticker: str) -> None:
                  f"/api/v2/stocks/{A.slug_for(ticker)}"]:
         r = client.get(path)
         assert r.status_code == 200, path
-        body = r.text
+        body = _without_resolved_probabilities(r.json()) if path == "/api/v2/track" else r.text
         leaked = [v for v in secret if v in body]
         assert not leaked, f"{path} leaks {leaked}"
 
