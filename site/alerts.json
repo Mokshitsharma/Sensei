@@ -1,15 +1,65 @@
 {
- "day": "2026-12-28",
+ "day": "2026-12-29",
  "rows": [
   {
-   "ticker": "SBILIFE.NS",
-   "label": "Neutral",
-   "signal_date": "2026-12-18 00:00:00",
-   "target": 1854.3269435072368,
-   "stop": 1719.7940231659,
+   "ticker": "ASIANPAINT.NS",
+   "label": "Bearish",
+   "signal_date": "2026-12-21 00:00:00",
+   "target": 2618.4237715056465,
+   "stop": 2437.3978494430366,
    "outcome": "stop",
-   "net": -0.06511143717236147,
-   "status": "on_time"
+   "net": -0.04498077938088779,
+   "status": "late"
+  },
+  {
+   "ticker": "BEL.NS",
+   "label": "Neutral",
+   "signal_date": "2026-12-21 00:00:00",
+   "target": 438.75335410508484,
+   "stop": 406.62434350139785,
+   "outcome": "stop",
+   "net": -0.051074220390953606,
+   "status": "late"
+  },
+  {
+   "ticker": "BRITANNIA.NS",
+   "label": "Neutral",
+   "signal_date": "2026-12-21 00:00:00",
+   "target": 5030.190510914382,
+   "stop": 4607.21196230064,
+   "outcome": "stop",
+   "net": -0.0516924941445132,
+   "status": "late"
+  },
+  {
+   "ticker": "DIVISLAB.NS",
+   "label": "Neutral",
+   "signal_date": "2026-12-21 00:00:00",
+   "target": 13114.003891759847,
+   "stop": 11957.13045646881,
+   "outcome": "target",
+   "net": 0.036666434710107706,
+   "status": "late"
+  },
+  {
+   "ticker": "MARUTI.NS",
+   "label": "Neutral",
+   "signal_date": "2026-12-21 00:00:00",
+   "target": 13991.288592987572,
+   "stop": 13035.261646075056,
+   "outcome": "stop",
+   "net": -0.048275216181126894,
+   "status": "late"
+  },
+  {
+   "ticker": "TATACONSUM.NS",
+   "label": "Neutral",
+   "signal_date": "2026-12-21 00:00:00",
+   "target": 1202.8102352526348,
+   "stop": 1100.036479897727,
+   "outcome": "stop",
+   "net": -0.04854843831096178,
+   "status": "late"
   }
  ]
 }

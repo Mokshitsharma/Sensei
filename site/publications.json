@@ -119,7 +119,7 @@
    "source": "push",
    "evidence": "https://github.com/Mokshitsharma/Sensei/actions/runs/51416681701",
    "calls": 58,
-   "scored": 0
+   "scored": 58
   },
   {
    "signal_date": "2026-12-22",
@@ -154,10 +154,20 @@
   {
    "signal_date": "2026-12-28",
    "published_at": "2026-12-30T00:29:58+05:30",
-   "first_session_open": null,
-   "status": "pending",
+   "first_session_open": "2026-12-29T09:15:00+05:30",
+   "status": "late",
    "source": "push",
    "evidence": "https://github.com/Mokshitsharma/Sensei/actions/runs/52590861001",
+   "calls": 58,
+   "scored": 0
+  },
+  {
+   "signal_date": "2026-12-29",
+   "published_at": null,
+   "first_session_open": null,
+   "status": "unverified",
+   "source": null,
+   "evidence": null,
    "calls": 58,
    "scored": 0
   }

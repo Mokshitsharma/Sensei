@@ -38,7 +38,7 @@
    "n": 29,
    "target_first": 0.3793103448275862,
    "stop_first": 0.034482758620689655,
-   "mean_net": -0.002564280665112959,
+   "mean_net": -0.0025642806651129586,
    "hit_up": 0.3793103448275862
   }
  ],
@@ -191,7 +191,7 @@
    "ticker": "HINDALCO.NS",
    "n": 4,
    "target_first": 0.0,
-   "mean_net": -0.012129224795667073
+   "mean_net": -0.012129224795667075
   },
   {
    "ticker": "HINDUNILVR.NS",
@@ -432,50 +432,50 @@
  ],
  "disclaimer": "Educational research, not investment advice. Distributing stock recommendations in India may require SEBI Research Analyst registration.",
  "rule": "A call counts in the headline live score only if it was public before 09:15 IST on its first trading day. Later calls are void: still shown, never counted.",
- "scored_dates": 11,
+ "scored_dates": 12,
  "on_time_dates": 4,
  "excluded": {
-  "scored": 379,
+  "scored": 437,
   "by_label": [
    {
     "label": "Bearish",
-    "n": 48,
-    "target_first": 0.020833333333333332,
-    "stop_first": 0.125,
-    "mean_net": -0.006827779462595247,
-    "hit_up": 0.020833333333333332
+    "n": 61,
+    "target_first": 0.01639344262295082,
+    "stop_first": 0.13114754098360656,
+    "mean_net": -0.009290556666463777,
+    "hit_up": 0.01639344262295082
    },
    {
     "label": "Bullish",
-    "n": 79,
-    "target_first": 0.17721518987341772,
-    "stop_first": 0.11392405063291139,
-    "mean_net": -0.007729154500750189,
-    "hit_up": 0.17721518987341772
+    "n": 81,
+    "target_first": 0.1728395061728395,
+    "stop_first": 0.1111111111111111,
+    "mean_net": -0.007397228702540758,
+    "hit_up": 0.1728395061728395
    },
    {
     "label": "Neutral",
-    "n": 172,
-    "target_first": 0.1744186046511628,
-    "stop_first": 0.03488372093023256,
-    "mean_net": -0.0011170494329915358,
-    "hit_up": 0.1744186046511628
+    "n": 205,
+    "target_first": 0.15121951219512195,
+    "stop_first": 0.04878048780487805,
+    "mean_net": -0.0037904286552743055,
+    "hit_up": 0.15121951219512195
    },
    {
     "label": "Strong Bearish",
-    "n": 35,
-    "target_first": 0.08571428571428572,
-    "stop_first": 0.08571428571428572,
-    "mean_net": -0.007016972839384901,
-    "hit_up": 0.08571428571428572
+    "n": 40,
+    "target_first": 0.075,
+    "stop_first": 0.075,
+    "mean_net": -0.009007069519293993,
+    "hit_up": 0.075
    },
    {
     "label": "Strong Bullish",
-    "n": 45,
-    "target_first": 0.26666666666666666,
-    "stop_first": 0.044444444444444446,
-    "mean_net": -0.00824553938613742,
-    "hit_up": 0.26666666666666666
+    "n": 50,
+    "target_first": 0.24,
+    "stop_first": 0.04,
+    "mean_net": -0.00870531332678184,
+    "hit_up": 0.24
    }
   ]
  },
@@ -587,6 +587,16 @@
    "status": "on_time",
    "source": "commit",
    "evidence": "12b50351db017a2f679a152b411019a9051b3fed",
+   "calls": 58,
+   "scored": 58
+  },
+  {
+   "signal_date": "2026-12-21",
+   "published_at": "2026-12-24T00:48:49+05:30",
+   "first_session_open": "2026-12-22T09:15:00+05:30",
+   "status": "late",
+   "source": "push",
+   "evidence": "https://github.com/Mokshitsharma/Sensei/actions/runs/51416681701",
    "calls": 58,
    "scored": 58
   }
