@@ -420,7 +420,6 @@ def _render_explore_view() -> None:
                     st.rerun()
 
     st.markdown("<div style='margin-top:10px;'></div>", unsafe_allow_html=True)
-    st.caption("More stocks, IPOs and mutual funds are coming soon.")
 
 
 # =====================================================

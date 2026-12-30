@@ -8,8 +8,8 @@ fetched live at startup — that endpoint is unofficial/scrape-only and
 the list changes rarely, so a periodically-refreshed static file is
 more reliable than a live call on every server boot.
 
-To refresh: re-run the generation snippet in NEXT_STEPS.md under
-"Refreshing the NSE stock list".
+To refresh: download EQUITY_L.csv and write {company name: symbol + ".NS"}
+to the JSON file next to this module.
 
 Key:   Human-readable company name
 Value: Yahoo Finance ticker symbol

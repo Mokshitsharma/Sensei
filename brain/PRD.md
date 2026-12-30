@@ -27,4 +27,3 @@ TBD – needs owner input.
 
 ## Open questions
 
-Review `NEXT_STEPS.md` for owner priorities.

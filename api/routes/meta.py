@@ -45,8 +45,8 @@ INDICES = {
 }
 
 # Curated large-cap set for the home page cards + background pre-warming —
-# deliberately NOT the full ~2,400-stock universe (see NEXT_STEPS.md on
-# why pre-warming everything isn't feasible on a single free instance).
+# deliberately NOT the full ~2,400-stock universe: pre-warming everything
+# isn't feasible on a single free instance.
 POPULAR = list(NIFTY_50.items())[:8]
 
 # Full searchable universe: every NSE-listed stock, deduped by ticker (not

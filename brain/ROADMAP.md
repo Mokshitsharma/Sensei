@@ -2,7 +2,7 @@
 
 Author: Mokshit Sharma
 
-See `NEXT_STEPS.md` and the README's future improvements. From this review:
+From the last review:
 
 - Build the frontend on Next.js 16.4.5.
 - Check saved models against the upgraded libraries.

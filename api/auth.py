@@ -24,7 +24,7 @@ def _default_jwks_url() -> str:
     # Fallback derived from the dev Clerk publishable key already checked
     # into frontend/.env.local — publishable keys are not secret. Set
     # CLERK_JWKS_URL explicitly once you claim your own Clerk app
-    # (see PLAN_2026-08-16.md) to override this.
+    # to override this.
     pk = os.environ.get("CLERK_PUBLISHABLE_KEY", "pk_test_ZW5hYmxpbmctZmlyZWZseS0xNi5jbGVyay5hY2NvdW50cy5kZXYk")
     encoded = pk.split("_", 2)[-1]
     domain = base64.b64decode(encoded + "=" * (-len(encoded) % 4)).decode().rstrip("$")

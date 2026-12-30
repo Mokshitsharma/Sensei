@@ -50,4 +50,4 @@ Every number names the saved output it comes from (summarised in `reports/AUDIT.
 
 ### 7. Reproducibility
 - Result files cited above: `audit/out/` (audit scripts) and `reports/data/forecast/` (copied from `SENSEI_HOME/results/forecast` by `scripts/forecast_report.py`).
-- Code, pre-registrations, audit and reports in the repository; `PROGRESS.md` lists every command. Experiments in MLflow (`SENSEI_HOME/mlflow.db`).
+- Code, pre-registrations, audit and reports in the repository; `scripts/README.md` lists the commands. Experiments in MLflow (`SENSEI_HOME/mlflow.db`).

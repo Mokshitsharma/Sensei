@@ -57,4 +57,4 @@ Add the following:
 - **"Does the universe have survivorship bias?"** Yes. It is today's Nifty 50 plus eight recent leavers, so older results are flattered.
 - **"What would you do next?"** Let the live record run 3 to 6 months and compare live calibration with CV. Widen the universe. Add fundamentals. Run the single holdout test only if a rule passes.
 
-Sources for every number: `reports/AUDIT.md`, `reports/FORECAST_ENGINE.md`, `reports/data/forecast/*.json`, `CLIENT_BRIEF.md`.
+Sources for every number: `reports/AUDIT.md`, `reports/FORECAST_ENGINE.md`, `reports/data/forecast/*.json`, `docs/PRODUCT_BRIEF.md`.

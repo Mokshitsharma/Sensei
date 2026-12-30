@@ -21,8 +21,8 @@ pinned: false
 <!-- /headline -->
 
 ![Python](https://img.shields.io/badge/Python-3.13-blue?style=flat-square&logo=python)
-![Streamlit](https://img.shields.io/badge/Streamlit-1.32-red?style=flat-square&logo=streamlit)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.2-orange?style=flat-square&logo=pytorch)
+![Streamlit](https://img.shields.io/badge/Streamlit-1.54+-red?style=flat-square&logo=streamlit)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.13+-orange?style=flat-square&logo=pytorch)
 ![Stable-Baselines3](https://img.shields.io/badge/SB3-2.3-purple?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
 
@@ -125,14 +125,15 @@ Median speed-up from caching: 2.0x. Raw data saved in `results/benchmark_pipelin
 | Category | Tools |
 |---|---|
 | Language | Python 3.13 |
-| Web UI | Streamlit 1.32, streamlit-lightweight-charts |
-| Deep Learning | PyTorch 2.2 (LSTM, Temporal CNN) |
+| Web UI | Next.js (`frontend/`), FastAPI (`api/`), Streamlit 1.54+ (`app.py`) |
+| Deep Learning | PyTorch 2.13+ (LSTM, Temporal CNN) |
 | Reinforcement Learning | Stable-Baselines3 2.3, Gymnasium |
-| Classical ML | Scikit-learn 1.3 (Random Forest) |
+| Classical ML | Scikit-learn 1.5+ (Random Forest) |
 | Explainability | SHAP ≥ 0.44 (TreeExplainer) |
 | Financial NLP | HuggingFace Transformers (FinBERT by ProsusAI) |
 | Regime Detection | hmmlearn 0.3 (GaussianHMM) |
-| Market Data | yfinance 0.2, nsepython 0.0.972 |
+| Forecast engine | LightGBM with isotonic calibration |
+| Market Data | yfinance 1.6, nsepython 0.0.972 |
 | News | feedparser 6.0 (Google News RSS) |
 | Data | Pandas 2.1, NumPy 1.26 |
 | Visualization | Matplotlib 3.8 |
@@ -160,7 +161,9 @@ RSI (normalized), EMA spread, MACD divergence, ATR %, 10-day volatility, 1-day r
 
 ```
 Sensei/
-├── app.py                          # Streamlit UI + orchestration (585 lines)
+├── api/                            # FastAPI backend for the web app
+├── frontend/                       # Next.js web app (forecast cards, Scorecard)
+├── app.py                          # Streamlit UI + orchestration
 ├── requirements.txt                # All dependencies
 ├── runtime.txt                     # Python 3.13
 ├── config/
@@ -170,8 +173,12 @@ Sensei/
 │   ├── lstm_HDFCBANK_NS.pt         # LSTM weights (PyTorch)
 │   ├── tcn_HDFCBANK_NS.pt          # Temporal CNN weights
 │   ├── ppo_hdfc.zip                # PPO agent (SB3)
-│   └── ml_return_model.joblib      # Random Forest
+│   ├── ml_return_model.joblib      # Random Forest
+│   └── forecast/                   # Sensei v3 model bundle
+├── reports/                        # Audit, calibration and trading-test reports
+├── tests/
 └── src/
+    ├── forecast/                   # Sensei v3: calibrated price-target engine
     ├── data/                       # Data ingestion
     │   ├── nifty50.py              # Ticker dictionary (50 stocks)
     │   ├── prices.py               # OHLCV loader
