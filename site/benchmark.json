@@ -1,24 +1,24 @@
 {
  "window_days": 90,
- "from": "2026-09-26",
- "to": "2026-12-25",
+ "from": "2026-10-03",
+ "to": "2027-01-01",
  "rows": [
   {
    "group": "Sensei: bearish",
    "calls": 94,
-   "matured_5": 36,
-   "mean_excess_5": 0.005550435908420321,
-   "hit_5": 0.5277777777777778,
+   "matured_5": 65,
+   "mean_excess_5": 0.003390275665931539,
+   "hit_5": 0.5846153846153846,
    "matured_21": 0,
    "mean_excess_21": null,
    "hit_21": null
   },
   {
    "group": "Sensei: bearish (not on time, void)",
-   "calls": 101,
-   "matured_5": 83,
-   "mean_excess_5": 0.0023008276910469173,
-   "hit_5": 0.4457831325301205,
+   "calls": 137,
+   "matured_5": 101,
+   "mean_excess_5": 0.0022187558940141394,
+   "hit_5": 0.45544554455445546,
    "matured_21": 0,
    "mean_excess_21": null,
    "hit_21": null
@@ -26,23 +26,23 @@
   {
    "group": "Sensei: bullish",
    "calls": 83,
-   "matured_5": 37,
-   "mean_excess_5": 0.0018823948026049267,
-   "hit_5": 0.5405405405405406,
-   "matured_21": 0,
-   "mean_excess_21": null,
-   "hit_21": null
+   "matured_5": 63,
+   "mean_excess_5": 0.00207990530626612,
+   "hit_5": 0.5238095238095238,
+   "matured_21": 19,
+   "mean_excess_21": 0.015492287944585527,
+   "hit_21": 0.631578947368421
   },
   {
    "group": "Sensei: bullish (not on time, void)",
-   "calls": 131,
-   "matured_5": 124,
-   "mean_excess_5": -0.002848480113675419,
-   "hit_5": 0.4596774193548387,
+   "calls": 181,
+   "matured_5": 131,
+   "mean_excess_5": -0.002213220459639136,
+   "hit_5": 0.4732824427480916,
    "matured_21": 0,
    "mean_excess_21": null,
    "hit_21": null
   }
  ],
- "at": "2026-12-25 17:53:13.834349+00:00"
+ "at": "2026-12-31 18:55:24.261798+00:00"
 }

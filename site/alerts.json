@@ -1,65 +1,95 @@
 {
- "day": "2026-12-29",
+ "day": "2026-12-30",
  "rows": [
   {
-   "ticker": "ASIANPAINT.NS",
-   "label": "Bearish",
-   "signal_date": "2026-12-21 00:00:00",
-   "target": 2618.4237715056465,
-   "stop": 2437.3978494430366,
-   "outcome": "stop",
-   "net": -0.04498077938088779,
-   "status": "late"
+   "ticker": "ADANIPORTS.NS",
+   "label": "Strong Bullish",
+   "signal_date": "2026-12-22 00:00:00",
+   "target": 1853.1744086614806,
+   "stop": 1736.171728138266,
+   "outcome": "target",
+   "net": 0.022785610200561465,
+   "status": "on_time"
   },
   {
-   "ticker": "BEL.NS",
+   "ticker": "BAJFINANCE.NS",
    "label": "Neutral",
-   "signal_date": "2026-12-21 00:00:00",
-   "target": 438.75335410508484,
-   "stop": 406.62434350139785,
-   "outcome": "stop",
-   "net": -0.051074220390953606,
-   "status": "late"
+   "signal_date": "2026-12-22 00:00:00",
+   "target": 1110.5015545727717,
+   "stop": 1004.7386539929516,
+   "outcome": "target",
+   "net": 0.05378384176465041,
+   "status": "on_time"
   },
   {
    "ticker": "BRITANNIA.NS",
    "label": "Neutral",
-   "signal_date": "2026-12-21 00:00:00",
-   "target": 5030.190510914382,
-   "stop": 4607.21196230064,
+   "signal_date": "2026-12-22 00:00:00",
+   "target": 4957.622868064689,
+   "stop": 4543.0063031863565,
    "outcome": "stop",
-   "net": -0.0516924941445132,
-   "status": "late"
+   "net": -0.050708562879640144,
+   "status": "on_time"
   },
   {
-   "ticker": "DIVISLAB.NS",
+   "ticker": "BSE.NS",
    "label": "Neutral",
-   "signal_date": "2026-12-21 00:00:00",
-   "target": 13114.003891759847,
-   "stop": 11957.13045646881,
+   "signal_date": "2026-12-22 00:00:00",
+   "target": 4550.394978930831,
+   "stop": 3998.4693591466357,
+   "outcome": "stop",
+   "net": -0.07241891454239513,
+   "status": "on_time"
+  },
+  {
+   "ticker": "COALINDIA.NS",
+   "label": "Neutral",
+   "signal_date": "2026-12-22 00:00:00",
+   "target": 395.53734302314615,
+   "stop": 376.79433013347233,
+   "outcome": "stop",
+   "net": -0.03204806353863589,
+   "status": "on_time"
+  },
+  {
+   "ticker": "GRASIM.NS",
+   "label": "Neutral",
+   "signal_date": "2026-12-22 00:00:00",
+   "target": 3174.5537744958488,
+   "stop": 2906.1731351343897,
    "outcome": "target",
-   "net": 0.036666434710107706,
-   "status": "late"
+   "net": 0.0312715502583151,
+   "status": "on_time"
   },
   {
-   "ticker": "MARUTI.NS",
+   "ticker": "HINDALCO.NS",
    "label": "Neutral",
-   "signal_date": "2026-12-21 00:00:00",
-   "target": 13991.288592987572,
-   "stop": 13035.261646075056,
+   "signal_date": "2026-12-22 00:00:00",
+   "target": 952.0142491334955,
+   "stop": 882.3448681201386,
    "outcome": "stop",
-   "net": -0.048275216181126894,
-   "status": "late"
+   "net": -0.04370313583325556,
+   "status": "on_time"
   },
   {
-   "ticker": "TATACONSUM.NS",
-   "label": "Neutral",
-   "signal_date": "2026-12-21 00:00:00",
-   "target": 1202.8102352526348,
-   "stop": 1100.036479897727,
+   "ticker": "TATASTEEL.NS",
+   "label": "Strong Bearish",
+   "signal_date": "2026-12-22 00:00:00",
+   "target": 167.8131589365723,
+   "stop": 153.41887582456533,
    "outcome": "stop",
-   "net": -0.04854843831096178,
-   "status": "late"
+   "net": -0.04343816219066649,
+   "status": "on_time"
+  },
+  {
+   "ticker": "TRENT.NS",
+   "label": "Neutral",
+   "signal_date": "2026-12-22 00:00:00",
+   "target": 3349.5412943286888,
+   "stop": 3022.6920675785914,
+   "outcome": "target",
+   "net": 0.034828460706380675,
+   "status": "on_time"
   }
  ]
 }
